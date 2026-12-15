@@ -12,6 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Firebase App & Realtime Database Compat SDK v10.12.2 -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     
     <script>
         tailwind.config = {
@@ -22,15 +25,15 @@
                         jp: ['Noto Sans JP', 'sans-serif'],
                     },
                     colors: {
-                        jrBlue: '#0F2C59',
+                        jrBlue: '#0F2942',
                         jrDark: '#091B3A',
                         jrAccent: '#E07A5F',
                         jrGreen: '#2E7D32',
-                        warmBg: '#F6F3EE',
+                        warmBg: '#F1F5F9',
                         warmCard: '#FFFFFF',
-                        warmBorder: '#E5DDD3',
-                        warmBrown: '#5C4033',
-                        warmSand: '#EADBC8'
+                        warmBorder: '#CBD5E1',
+                        warmBrown: '#475569',
+                        warmSand: '#E2E8F0'
                     }
                 }
             }
@@ -38,7 +41,7 @@
     </script>
     <style>
         body {
-            background-color: #F6F3EE;
+            background-color: #F1F5F9;
             color: #1E293B;
             -webkit-tap-highlight-color: transparent;
             padding-bottom: 84px;
@@ -53,11 +56,11 @@
         }
         /* JR 車站牌雙色條紋 */
         .jr-stripe {
-            background: linear-gradient(90deg, #0F2C59 0%, #0F2C59 72%, #E07A5F 72%, #E07A5F 86%, #2E7D32 86%, #2E7D32 100%);
+            background: linear-gradient(90deg, #0F2942 0%, #0F2942 72%, #E07A5F 72%, #E07A5F 86%, #2E7D32 86%, #2E7D32 100%);
         }
         /* 日文放大卡全螢幕質感 */
         .jp-zoom-card {
-            background-image: radial-gradient(#E5DDD3 1px, transparent 1px);
+            background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
             background-size: 16px 16px;
         }
     </style>
@@ -69,33 +72,33 @@
         <!-- 頂部狀態與身分切換列 -->
         <div class="bg-jrBlue text-white px-3 py-1.5 flex items-center justify-between text-xs">
             <div class="flex items-center space-x-2">
-                <span class="bg-amber-400 text-jrDark font-extrabold px-1.5 py-0.5 rounded text-[11px] tracking-wider">JR 山陽線</span>
-                <span id="syncStatusBadge" class="flex items-center text-emerald-300 font-medium">
-                    <i class="fa-solid fa-circle text-[7px] mr-1 animate-pulse"></i> 本地即時儲存
+                <span class="bg-amber-400 text-jrDark font-extrabold px-1.5 py-0.5 rounded text-[11px] tracking-wider">山陽本線・新幹線</span>
+                <span id="syncStatusBadge" class="flex items-center text-amber-300 font-bold">
+                    <i class="fa-solid fa-spinner fa-spin text-[10px] mr-1"></i> 連線中...
                 </span>
             </div>
-            <!-- 身分切換按鈕 (主揪邱子 vs 一般團員) -->
+            <!-- 身分切換按鈕 (團員瀏覽模式 vs 主揪邱子) -->
             <button onclick="toggleUserRole()" id="roleToggleBtn" class="flex items-center space-x-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition px-2.5 py-1 rounded-full text-xs font-bold border border-white/30">
-                <i class="fa-solid fa-crown text-amber-300" id="roleIcon"></i>
-                <span id="roleText">邱子 (主揪管理員)</span>
+                <i class="fa-solid fa-user text-blue-200" id="roleIcon"></i>
+                <span id="roleText">團員瀏覽模式</span>
                 <i class="fa-solid fa-repeat text-[10px] opacity-80"></i>
             </button>
         </div>
 
         <!-- JR 車站牌主視覺區 -->
-        <div class="px-3.5 pt-2.5 pb-2 bg-white">
+        <div class="px-3.5 pt-2.5 pb-2 bg-white max-w-[500px] mx-auto">
             <div class="border-2 border-jrBlue rounded-xl overflow-hidden shadow-sm">
                 <!-- 站牌上半部 -->
                 <div class="px-3 py-2 text-center bg-white relative">
                     <div class="flex justify-between items-center text-[11px] text-slate-500 font-semibold mb-0.5">
-                        <span>2027/05/13 (四) – 05/18 (二)</span>
-                        <span class="bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full font-bold">11大1小・推車友善</span>
+                        <span>山陽本線・新幹線</span>
+                        <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">11大1小・推車友善</span>
                     </div>
                     <h1 class="text-xl sm:text-2xl font-black text-jrBlue tracking-tight leading-tight">
-                        廣島・岡山 6 日慢遊
+                        廣島・岡山 6日慢遊
                     </h1>
-                    <p class="text-[11px] font-jp font-bold text-slate-400 tracking-widest uppercase">
-                        HIROSHIMA & OKAYAMA FAMILY TRIP
+                    <p class="text-[11px] font-bold text-slate-500 mt-0.5">
+                        2027/05/13 (四) – 05/18 (二) ｜ 廣島 IN ➔ 岡山 OUT (15:55)
                     </p>
                 </div>
                 <!-- JR 特色三色分界線 -->
@@ -116,13 +119,13 @@
         </div>
 
         <!-- 天數快速切換膠囊列 -->
-        <div class="px-3 pb-2 flex space-x-1.5 overflow-x-auto no-scrollbar bg-white" id="daySelectorBar">
+        <div class="px-3 pb-2 flex space-x-1.5 overflow-x-auto no-scrollbar bg-white max-w-[500px] mx-auto" id="daySelectorBar">
             <!-- 由 JS 動態渲染 Day 1 ~ Day 6 -->
         </div>
     </header>
 
-    <!-- 主內容區 (SPA 動態切換 5 大分頁) -->
-    <main class="max-w-xl mx-auto px-3.5 pt-3 space-y-4">
+    <!-- 主內容區 (Mobile-First max-w-[500px] 置中容器) -->
+    <main class="max-w-[500px] mx-auto px-3.5 pt-3 space-y-4">
 
         <!-- ==================== 分頁 1：主畫面 (今日動態 & 快捷工具) ==================== -->
         <section id="tab-home" class="tab-content space-y-4">
@@ -132,7 +135,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center space-x-2">
                         <span id="homeDayBadge" class="bg-jrBlue text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">DAY 1</span>
-                        <span id="homeDateLabel" class="text-sm font-bold text-slate-700">5/13 (四) 抵達廣島</span>
+                        <span id="homeDateLabel" class="text-sm font-bold text-slate-700">5/13 (四) 廣島抵達＆市區初探</span>
                     </div>
                     <button onclick="switchTab('schedule')" class="text-xs font-bold text-jrAccent hover:underline flex items-center">
                         完整時間軸 <i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i>
@@ -148,7 +151,7 @@
                 <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
                     <a id="homeMapsLink" href="https://maps.google.com/?q=Randor+Hotel+Hiroshima+Prestige" target="_blank" rel="noopener" class="flex-1 bg-jrBlue hover:bg-jrDark text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center space-x-1.5 shadow-sm active:scale-95 transition">
                         <i class="fa-solid fa-location-dot text-amber-300"></i>
-                        <span>開啟 Google Maps 路線</span>
+                        <span>Google Maps 導航</span>
                     </a>
                     <button onclick="openDayHighlightModal()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center space-x-1 active:scale-95 transition">
                         <i class="fa-solid fa-baby-carriage"></i>
@@ -157,7 +160,7 @@
                 </div>
             </div>
 
-            <!-- 3 大快捷工具卡 (參考 JR 風格三色方塊) -->
+            <!-- 3 大快捷工具卡 -->
             <div class="grid grid-cols-3 gap-2.5">
                 <!-- 緊急資訊卡 -->
                 <button onclick="openModal('modal-emergency')" class="bg-red-50 hover:bg-red-100/80 border-2 border-red-200 rounded-2xl p-3 text-left transition active:scale-95 shadow-sm flex flex-col justify-between h-28">
@@ -166,7 +169,7 @@
                     </div>
                     <div>
                         <div class="font-black text-red-950 text-sm leading-tight">緊急資訊卡</div>
-                        <div class="text-[11px] font-semibold text-red-700 mt-0.5">110/119・飯店日文</div>
+                        <div class="text-[11px] font-semibold text-red-700 mt-0.5">110/119・計程車卡</div>
                     </div>
                 </button>
 
@@ -177,41 +180,41 @@
                     </div>
                     <div>
                         <div class="font-black text-jrBlue text-sm leading-tight">日文常用句</div>
-                        <div class="text-[11px] font-semibold text-blue-700 mt-0.5">12人座・推車・退稅</div>
+                        <div class="text-[11px] font-semibold text-blue-700 mt-0.5">11大1小・推車・退稅</div>
                     </div>
                 </button>
 
-                <!-- 團體備忘錄 -->
-                <button onclick="openModal('modal-memo')" class="bg-amber-50 hover:bg-amber-100/80 border-2 border-amber-300 rounded-2xl p-3 text-left transition active:scale-95 shadow-sm flex flex-col justify-between h-28">
+                <!-- 隨手筆記 (全員可共編) -->
+                <button onclick="openModal('modal-quicknote')" class="bg-amber-50 hover:bg-amber-100/80 border-2 border-amber-300 rounded-2xl p-3 text-left transition active:scale-95 shadow-sm flex flex-col justify-between h-28">
                     <div class="w-8 h-8 rounded-xl bg-amber-600 text-white flex items-center justify-center text-sm shadow-sm">
-                        <i class="fa-solid fa-champagne-glasses"></i>
+                        <i class="fa-solid fa-note-sticky"></i>
                     </div>
                     <div>
-                        <div class="font-black text-amber-950 text-sm leading-tight">宵夜與備忘</div>
-                        <div class="text-[11px] font-semibold text-amber-800 mt-0.5">露台聚會・退稅新制</div>
+                        <div class="font-black text-amber-950 text-sm leading-tight">隨手筆記</div>
+                        <div class="text-[11px] font-semibold text-amber-800 mt-0.5">置物櫃・車廂號碼</div>
                     </div>
                 </button>
             </div>
 
-            <!-- 團體備忘 / 露台宵夜即時公告欄 -->
+            <!-- 主揪公告欄 (Randor 露台宵夜＆集合提醒) -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder">
                 <div class="flex items-center justify-between mb-2">
-                    <h2 class="font-extrabold text-warmBrown text-sm flex items-center">
-                        <i class="fa-solid fa-bullhorn text-jrAccent mr-2"></i> 主揪邱子・團體最新提醒
+                    <h2 class="font-extrabold text-jrBlue text-sm flex items-center">
+                        <i class="fa-solid fa-bullhorn text-jrAccent mr-2"></i> 主揪公告欄 (Randor 露台宵夜＆集合提醒)
                     </h2>
-                    <button onclick="openModal('modal-memo')" class="admin-only text-xs bg-warmSand text-warmBrown font-bold px-2.5 py-1 rounded-lg hover:bg-amber-200 transition">
+                    <button onclick="openModal('modal-memo')" class="admin-only hidden text-xs bg-amber-100 text-amber-900 font-bold px-2.5 py-1 rounded-lg hover:bg-amber-200 transition">
                         <i class="fa-solid fa-pen mr-1"></i>編輯公告
                     </button>
                 </div>
-                <div id="homeMemoPreview" class="text-xs text-slate-700 leading-relaxed bg-warmBg/70 p-3 rounded-xl border border-warmBorder/60 whitespace-pre-line">
+                <div id="homeMemoPreview" class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200 whitespace-pre-line">
                     <!-- JS 動態載入公告 -->
                 </div>
             </div>
 
-            <!-- 住宿資訊總覽卡 -->
+            <!-- 雙城住宿總覽 -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-3">
                 <h2 class="font-extrabold text-jrBlue text-sm flex items-center">
-                    <i class="fa-solid fa-hotel mr-2 text-jrAccent"></i> 雙城住宿資訊總覽（5 晚）
+                    <i class="fa-solid fa-hotel mr-2 text-jrAccent"></i> 雙城住宿總覽（5 晚）
                 </h2>
 
                 <!-- 住宿 1：廣島 -->
@@ -219,17 +222,17 @@
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold bg-jrBlue text-white px-2 py-0.5 rounded">5/13 – 5/16 (3晚)</span>
                         <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                            <i class="fa-solid fa-martini-glass-citrus mr-1"></i>公共露台宵夜據點
+                            <i class="fa-solid fa-martini-glass-citrus mr-1"></i>含公共露台交誼空間
                         </span>
                     </div>
                     <div class="font-black text-slate-900 text-sm">Randor Hotel Hiroshima Prestige</div>
-                    <div class="text-xs text-slate-600">廣島車站旁（步行約 5-7 分鐘），大空間房型適合團體聚會與推車進出。</div>
+                    <div class="text-xs text-slate-600">廣島車站旁，大空間房型適合團體聚會與推車進出。</div>
                     <div class="pt-1 flex gap-2">
                         <a href="https://maps.google.com/?q=Randor+Hotel+Hiroshima+Prestige" target="_blank" rel="noopener" class="text-[11px] font-bold text-jrBlue bg-blue-100 hover:bg-blue-200 px-2.5 py-1 rounded-lg">
                             <i class="fa-solid fa-map-pin mr-1"></i>地圖導航
                         </a>
                         <button onclick="showTaxiCard('広島駅近くの「ランドーホテル広島プレステージ」までお願いします。', 'Randor Hotel Hiroshima Prestige（廣島車站旁）')" class="text-[11px] font-bold text-slate-700 bg-slate-200 hover:bg-slate-300 px-2.5 py-1 rounded-lg">
-                            <i class="fa-solid fa-taxi mr-1"></i>給司機看日文地址
+                            <i class="fa-solid fa-taxi mr-1"></i>司機日文地址卡
                         </button>
                     </div>
                 </div>
@@ -239,34 +242,34 @@
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold bg-jrAccent text-white px-2 py-0.5 rounded">5/16 – 5/18 (2晚)</span>
                         <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
-                            <i class="fa-solid fa-bus mr-1"></i>鄰近機場巴士站
+                            <i class="fa-solid fa-suitcase-rolling mr-1"></i>5/16 上午先寄放行李
                         </span>
                     </div>
-                    <div class="font-black text-slate-900 text-sm">岡山車站周邊飯店（JR 岡山站步行圈）</div>
-                    <div class="text-xs text-slate-600">5/16 中午抵達先寄放全團行李，輕鬆去倉敷；5/18 13:15 西口搭利木津巴士去機場。</div>
+                    <div class="font-black text-slate-900 text-sm">岡山車站附近飯店</div>
+                    <div class="text-xs text-slate-600">5/16 上午先寄放行李再輕鬆逛倉敷；5/18 13:15 西口搭利木津巴士去岡山機場。</div>
                     <div class="pt-1 flex gap-2">
                         <a href="https://maps.google.com/?q=Okayama+Station" target="_blank" rel="noopener" class="text-[11px] font-bold text-jrBlue bg-blue-100 hover:bg-blue-200 px-2.5 py-1 rounded-lg">
                             <i class="fa-solid fa-map-pin mr-1"></i>岡山站地圖
                         </a>
-                        <button onclick="showTaxiCard('JR岡山駅（おかやまえき）までお願いします。', 'JR 岡山車站')" class="text-[11px] font-bold text-slate-700 bg-slate-200 hover:bg-slate-300 px-2.5 py-1 rounded-lg">
-                            <i class="fa-solid fa-taxi mr-1"></i>給司機看日文站名
+                        <button onclick="showTaxiCard('JR岡山駅（おかやまえき）までお願いします。', 'JR 岡山車站 (Okayama Station)')" class="text-[11px] font-bold text-slate-700 bg-slate-200 hover:bg-slate-300 px-2.5 py-1 rounded-lg">
+                            <i class="fa-solid fa-taxi mr-1"></i>司機日文站名卡
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- 底部進度摘要列 (參考楓趣首頁設計) -->
-            <div class="bg-warmBrown text-white rounded-2xl p-3.5 shadow-sm flex items-center justify-between text-xs">
+            <!-- 底部進度摘要列 -->
+            <div class="bg-jrBlue text-white rounded-2xl p-3.5 shadow-sm flex items-center justify-between text-xs">
                 <div>
-                    <span class="text-amber-200 block text-[11px]">行前打包進度</span>
+                    <span class="text-blue-200 block text-[11px]">行前打包進度</span>
                     <span class="font-extrabold text-sm" id="homeChecklistSummary">已完成 0 / 0 項</span>
                 </div>
                 <div class="h-7 w-[1px] bg-white/20"></div>
                 <div>
-                    <span class="text-amber-200 block text-[11px]">團體累計支出</span>
+                    <span class="text-blue-200 block text-[11px]">團體累計支出</span>
                     <span class="font-extrabold text-sm" id="homeExpenseSummary">¥0 (NT$0)</span>
                 </div>
-                <button onclick="switchTab('expense')" class="bg-amber-400 text-warmBrown font-extrabold px-3 py-1.5 rounded-xl text-xs active:scale-95 transition">
+                <button onclick="switchTab('expense')" class="bg-amber-400 text-jrDark font-extrabold px-3 py-1.5 rounded-xl text-xs active:scale-95 transition">
                     記一筆
                 </button>
             </div>
@@ -282,13 +285,13 @@
                             <span id="schedDayTag" class="bg-jrBlue text-white text-xs font-black px-2.5 py-0.5 rounded-md">DAY 1</span>
                             <span id="schedDateText" class="text-xs font-bold text-slate-500">2027/05/13 (四)</span>
                         </div>
-                        <h2 id="schedTitleText" class="text-lg font-black text-slate-900 mt-1">抵達廣島・市區輕鬆逛 & 寶可夢中心</h2>
-                        <p id="schedHotelText" class="text-xs font-semibold text-warmBrown mt-1 flex items-center">
+                        <h2 id="schedTitleText" class="text-lg font-black text-slate-900 mt-1">廣島抵達＆市區初探</h2>
+                        <p id="schedHotelText" class="text-xs font-semibold text-slate-600 mt-1 flex items-center">
                             <i class="fa-solid fa-bed mr-1.5 text-jrAccent"></i> 住宿：Randor Hotel Hiroshima Prestige
                         </p>
                     </div>
                     <!-- 僅主揪邱子可見的新增行程按鈕 -->
-                    <button onclick="openScheduleModal()" class="admin-only shrink-0 bg-jrAccent hover:bg-orange-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition flex items-center">
+                    <button onclick="openScheduleModal()" class="admin-only hidden shrink-0 bg-jrAccent hover:bg-orange-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition flex items-center">
                         <i class="fa-solid fa-plus mr-1"></i> 新增行程
                     </button>
                 </div>
@@ -332,7 +335,7 @@
                     </div>
                 </div>
                 <div class="grid grid-cols-11 gap-2 items-center">
-                    <div class="col-span-5 bg-warmBg p-2.5 rounded-xl border border-warmBorder">
+                    <div class="col-span-5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                         <label class="block text-[10px] font-bold text-slate-500">日幣 JPY (¥)</label>
                         <input type="number" id="calcJpy" placeholder="10000" oninput="convertCurrency('JPY')" class="w-full bg-transparent font-black text-base text-slate-900 focus:outline-none mt-0.5">
                     </div>
@@ -347,26 +350,35 @@
             </div>
 
             <!-- 團體總支出與記帳按鈕 -->
-            <div class="bg-jrBlue text-white rounded-2xl p-4 shadow-md flex items-center justify-between">
-                <div>
-                    <span class="text-xs text-blue-200 font-semibold">團體累計總支出 (11大人分攤基準)</span>
-                    <div class="text-2xl font-black tracking-tight mt-0.5" id="totalJpyDisplay">¥ 0</div>
-                    <div class="text-xs text-amber-300 font-bold mt-0.5" id="totalTwdDisplay">約 NT$ 0（平均每大人 NT$ 0）</div>
+            <div class="bg-jrBlue text-white rounded-2xl p-4 shadow-md space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-blue-200 font-semibold">團體累計總支出 (11大人分攤基準)</span>
+                        <div class="text-2xl font-black tracking-tight mt-0.5" id="totalJpyDisplay">¥ 0</div>
+                        <div class="text-xs text-amber-300 font-bold mt-0.5" id="totalTwdDisplay">約 NT$ 0（平均每大人 NT$ 0）</div>
+                    </div>
+                    <button onclick="openExpenseModal()" class="bg-jrAccent hover:bg-orange-500 text-white font-black text-sm px-4 py-3 rounded-xl shadow-lg active:scale-95 transition flex items-center">
+                        <i class="fa-solid fa-plus mr-1.5"></i> 記一筆
+                    </button>
                 </div>
-                <button onclick="openModal('modal-expense')" class="bg-jrAccent hover:bg-orange-500 text-white font-black text-sm px-4 py-3 rounded-xl shadow-lg active:scale-95 transition flex items-center">
-                    <i class="fa-solid fa-plus mr-1.5"></i> 記一筆
-                </button>
+                <div class="pt-2 border-t border-white/15 flex items-center justify-between text-xs">
+                    <span class="text-blue-200"><i class="fa-solid fa-passport text-amber-300 mr-1"></i> 待機場退稅總金額：</span>
+                    <span class="font-black text-amber-300" id="pendingTaxFreeDisplay">¥ 0 (約 NT$ 0)</span>
+                </div>
             </div>
 
-            <!-- 分組結算一覽表 (情侶組 / 小家庭 / 單身男子 / 主揪) -->
+            <!-- 分組結算一覽表 (7組共11大1小) -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder">
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="font-extrabold text-slate-800 text-sm">
                         <i class="fa-solid fa-scale-balanced text-jrGreen mr-1.5"></i> 各分組代墊與結算狀態
                     </h3>
-                    <span class="text-[11px] text-slate-400 font-semibold">幼兒不計人頭分攤</span>
+                    <button onclick="openModal('modal-groups-edit')" class="admin-only hidden text-[11px] bg-blue-50 text-jrBlue font-bold px-2 py-1 rounded-lg border border-blue-200">
+                        <i class="fa-solid fa-pen mr-1"></i>編輯組別名稱
+                    </button>
                 </div>
-                <div id="groupSettlementList" class="space-y-2">
+                <p class="text-[11px] text-slate-400 mb-2">共 7 組（11 位大人計入均分，未滿 5 歲幼兒不計人頭分攤）</p>
+                <div id="groupSettlementList" class="space-y-1">
                     <!-- JS 動態渲染各組收支平衡 -->
                 </div>
             </div>
@@ -393,9 +405,9 @@
                 <div class="flex items-center justify-between mb-2">
                     <div>
                         <h2 class="font-black text-slate-900 text-base">行前準備與親子檢查表</h2>
-                        <p class="text-xs text-slate-500">11大1小出遊確認清單（點擊即可勾選）</p>
+                        <p class="text-xs text-slate-500">11大1小出遊確認清單（雲端即時勾選同步）</p>
                     </div>
-                    <button onclick="openModal('modal-checklist')" class="bg-warmBrown text-white text-xs font-bold px-3 py-2 rounded-xl active:scale-95 transition">
+                    <button onclick="openModal('modal-checklist')" class="bg-jrBlue text-white text-xs font-bold px-3 py-2 rounded-xl active:scale-95 transition">
                         <i class="fa-solid fa-plus mr-1"></i> 新增項目
                     </button>
                 </div>
@@ -414,100 +426,55 @@
             </div>
         </section>
 
-        <!-- ==================== 分頁 5：票券 & 交通指南 ==================== -->
+        <!-- ==================== 分頁 5：票券 & 交通退稅指南 ==================== -->
         <section id="tab-transport" class="tab-content hidden space-y-4">
             
-            <!-- 日本機場退稅新制重要提醒 -->
+            <!-- 1. 日本機場退稅新制重要提醒 -->
             <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 shadow-sm">
                 <div class="flex items-center space-x-2 text-amber-900 font-black text-sm mb-1.5">
                     <i class="fa-solid fa-passport text-amber-600 text-base"></i>
-                    <span>日本機場退稅新制提醒（5/18 岡山機場離境）</span>
+                    <span>1. 日本機場退稅新制（5/18 岡山機場離境）</span>
                 </div>
                 <ul class="text-xs text-amber-950 space-y-1.5 leading-relaxed list-disc pl-4">
-                    <li><strong>先付含稅價、機場統一退稅：</strong>在日本境內免稅店購物時先支付含稅價格，離境當日於岡山機場出境前辦理海關確認與退稅。</li>
-                    <li><strong>5/18 岡山機場時間軸：</strong>班機 <strong>15:55 起飛</strong>，建議 <strong>13:15 左右</strong>於岡山站西口搭乘利木津巴士（車程約 30–35 分鐘），<strong>13:50–14:00 抵達機場</strong>，預留充裕時間處理退稅確認與團體行李託運。</li>
-                    <li><strong>免稅品隨身規則：</strong>海關可能會抽查免稅商品，請將免稅購物收據與護照收妥，勿在離境前拆封消耗品。</li>
+                    <li><strong>先付含稅價、機場統一退稅：</strong>在日本境內免稅店購物時先支付含稅價格，離境當日於岡山機場行李託運前，前往海關 KIOSK 機台/櫃台掃描護照確認免稅紀錄並辦理退稅。</li>
+                    <li><strong>5/18 岡山機場時間軸：</strong>班機 <strong>15:55 起飛</strong>，務必於 <strong>13:55 左右</strong>抵達岡山機場（OKJ），預留充裕時間處理團體退稅確認與行李託運。</li>
+                    <li><strong>免稅品查驗規則：</strong>免稅商品與購物收據請隨身或方便開箱查驗處放置，離境前切勿拆封消耗品。</li>
                 </ul>
             </div>
 
-            <!-- 交通路線卡片總覽 -->
-            <div class="space-y-3">
-                <h2 class="font-black text-jrBlue text-base px-1 flex items-center">
-                    <i class="fa-solid fa-train-subway mr-2 text-jrAccent"></i> 6 日全程交通動線與時間預估
-                </h2>
-
-                <!-- 1. 廣島市區 -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-black text-slate-900 text-sm">1. 廣島市區移動（和平公園 / 本通）</span>
-                        <span class="text-xs font-bold bg-blue-100 text-jrBlue px-2 py-0.5 rounded">約 15–20 分鐘</span>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        <strong>廣島電鐵（路面電車）或市區巴士：</strong>從廣島站南口搭乘 2 號或 6 號線至「原爆ドーム前」或「紙屋町」。全團可直接刷 <strong>ICOCA / Suica</strong>（6歲以下幼兒免費）。
-                    </p>
-                    <div class="bg-slate-50 p-2 rounded-lg text-[11px] text-slate-500">
-                        <i class="fa-solid fa-baby-carriage text-jrAccent mr-1"></i> 推車提示：路面電車優先選擇「低底盤連接車（Green Mover）」，推車可直接平推進車廂。
-                    </div>
+            <!-- 2. 新幹線特大行李席規定 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-black text-jrBlue text-sm"><i class="fa-solid fa-suitcase-rolling text-jrAccent mr-1.5"></i>2. 新幹線特大行李放置處附帶席規定</span>
+                    <span class="text-xs font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded">5/16 廣島➔岡山</span>
                 </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    攜帶長寬高總和 <strong>160cm – 250cm</strong> 之大型行李箱搭乘山陽新幹線（如 5/16 廣島至岡山移動），必須事先預約車廂最後一排的<strong>「特大行李放置處附帶席」</strong>。若未預約直接帶上車，將被現場收取 1,000 日圓手續費並由乘務員指定放置位置。
+                </p>
+            </div>
 
-                <!-- 2. 宮島 JR + 渡輪 -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-black text-slate-900 text-sm">2. 廣島站 ⇄ 宮島（嚴島神社）</span>
-                        <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">單程約 45 分鐘</span>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        <strong>JR 山陽本線（約 28 分）＋ 宮島渡輪（約 10 分）：</strong>搭至「宮島口站」，步行 3 分鐘到碼頭轉乘 <strong>JR 西日本宮島渡輪</strong>（航線較靠近大鳥居，方便拍照）。
-                    </p>
-                    <div class="bg-slate-50 p-2 rounded-lg text-[11px] text-slate-500">
-                        <i class="fa-solid fa-circle-info text-jrBlue mr-1"></i> 登島需另付宮島訪問稅（100日圓），可直接使用交通 IC 卡感應搭船。
-                    </div>
+            <!-- 3. 交通 IC 卡與幼兒免費規定 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-black text-jrBlue text-sm"><i class="fa-solid fa-mobile-screen-button text-jrGreen mr-1.5"></i>3. ICOCA / Suica 手機交通卡＆幼兒免費</span>
+                    <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">6歲以下免費</span>
                 </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    • <strong>手機交通卡：</strong>iPhone 可直接於 Apple 錢包新增「ICOCA」或「Suica」並用信用卡儲值，搭乘廣島路面電車、JR 在來線、宮島渡輪皆可直接感應過閘。<br>
+                    • <strong>幼兒票價規定：</strong>未滿 6 歲（學齡前）幼兒搭乘 JR、路面電車、宮島渡輪與機場巴士，在大人陪同下皆為<strong>免費</strong>（不佔獨立對號座）。
+                </p>
+            </div>
 
-                <!-- 3. 廣島 -> 岡山 新幹線 -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-black text-slate-900 text-sm">3. 廣島站 ➔ 岡山站（5/16 換飯店）</span>
-                        <span class="text-xs font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded">新幹線約 40 分鐘</span>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        <strong>山陽新幹線（のぞみ Nozomi / さくら Sakura）：</strong>班次極密集，建議提前劃位「特大行李放置處附帶席（車廂最後一排）」放置大型行李箱，抵達岡山後先至車站旁飯店寄放行李。
-                    </p>
+            <!-- 4. 岡山站西口 21 號乘車處利木津巴士時刻 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-black text-jrBlue text-sm"><i class="fa-solid fa-bus text-jrAccent mr-1.5"></i>4. 岡山站西口 21號乘車處 ➔ 岡山機場巴士</span>
+                    <span class="text-xs font-bold bg-blue-100 text-jrBlue px-2 py-0.5 rounded">車程約 30–35 分</span>
                 </div>
-
-                <!-- 4. 岡山 <-> 倉敷美觀地區 -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-black text-slate-900 text-sm">4. 岡山站 ⇄ 倉敷美觀地區（5/16 下午）</span>
-                        <span class="text-xs font-bold bg-blue-100 text-jrBlue px-2 py-0.5 rounded">JR 僅約 17 分鐘</span>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        <strong>JR 山陽本線 / 伯備線：</strong>從岡山站搭普通或快速列車至「倉敷站」，出南口沿著商店街平緩步行約 10–12 分鐘即達倉敷美觀運河區。
-                    </p>
-                </div>
-
-                <!-- 5. 岡山 <-> 尾道 -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-black text-slate-900 text-sm">5. 岡山站 ⇄ 尾道（5/17 港邊散策）</span>
-                        <span class="text-xs font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded">約 50–80 分鐘</span>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        • <strong>快速轉乘（約 50 分）：</strong>岡山搭新幹線至「福山站（16分）」，同站轉乘 JR 山陽本線至「尾道站（20分）」。<br>
-                        • <strong>直達免轉車（約 80 分）：</strong>直接從岡山搭 JR 山陽本線普通車一路坐到尾道，帶小孩與推車免上下樓梯換月台更輕鬆。
-                    </p>
-                </div>
-
-                <!-- 6. 岡山站 -> 岡山機場 -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-black text-slate-900 text-sm">6. 岡山站西口 ➔ 岡山機場（5/18 返台）</span>
-                        <span class="text-xs font-bold bg-red-100 text-red-800 px-2 py-0.5 rounded">巴士約 30–35 分鐘</span>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        <strong>岡山機場利木津巴士（21號乘車處）：</strong>位於岡山站西口巴士總站，配合國際線航班起飛前約 2 小時發車（目標搭乘 <strong>13:15 左右班次</strong>），大型行李可直接放巴士下層行李艙。
-                    </p>
-                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    • <strong>乘車地點：</strong>JR 岡山站西口巴士總站 <strong>21 號乘車處</strong>（大型行李可直接交給司機放入車身下層行李艙）。<br>
+                    • <strong>5/18 返台推薦班次（配合 15:55 虎航班機）：</strong>建議搭乘 <strong>13:10 或 13:25</strong> 發車的利木津巴士，約 <strong>13:45 – 14:00</strong> 抵達岡山機場，時間最從容。
+                </p>
             </div>
         </section>
 
@@ -515,7 +482,7 @@
 
     <!-- 底部固定 5 大核心分頁導航列 -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-warmBorder shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
-        <div class="max-w-xl mx-auto grid grid-cols-5 h-16">
+        <div class="max-w-[500px] mx-auto grid grid-cols-5 h-16">
             <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center space-y-1 text-jrBlue font-black border-t-2 border-jrBlue bg-blue-50/40">
                 <i class="fa-solid fa-house text-base"></i>
                 <span class="text-[11px]">主畫面</span>
@@ -543,7 +510,7 @@
 
     <!-- Modal 1: 緊急資訊卡 -->
     <div id="modal-emergency" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+        <div class="bg-white w-full max-w-[460px] rounded-3xl p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-lg font-black text-red-700 flex items-center">
                     <i class="fa-solid fa-kit-medical mr-2"></i> 日本緊急聯絡資訊卡
@@ -566,21 +533,21 @@
 
             <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2 text-xs">
                 <div class="font-black text-slate-800 text-sm">台北駐大阪經濟文化辦事處（管轄廣島・岡山）</div>
-                <p class="text-slate-600">緊急聯絡電話（旅外國人急難救助）：</p>
+                <p class="text-slate-600">旅外國人急難救助專線：</p>
                 <a href="tel:+819087944568" class="block bg-white border border-slate-300 font-black text-jrBlue text-sm py-2 px-3 rounded-xl text-center">
-                    <i class="fa-solid fa-phone mr-1"></i> +81-90-8794-4568（日本境內直撥 090-8794-4568）
+                    <i class="fa-solid fa-phone mr-1"></i> +81-90-8794-4568
                 </a>
             </div>
 
             <!-- 給計程車司機看的日文卡 -->
             <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 space-y-2">
-                <div class="text-xs font-black text-amber-900">🚕 計程車司機日文地址卡（點擊放大）</div>
+                <div class="text-xs font-black text-amber-900">🚕 計程車司機日文目的地卡（點擊放大）</div>
                 <button onclick="showTaxiCard('広島駅近くの「ランドーホテル広島プレステージ」までお願いします。', '廣島住宿：Randor Hotel Hiroshima Prestige')" class="w-full text-left bg-white p-2.5 rounded-xl border border-amber-300 text-xs font-bold text-slate-800 flex justify-between items-center">
                     <span>5/13–5/16 廣島飯店（Randor Hotel）</span>
                     <i class="fa-solid fa-expand text-amber-600"></i>
                 </button>
-                <button onclick="showTaxiCard('JR岡山駅（おかやまえき）までお願いします。', '岡山住宿：JR 岡山車站附近')" class="w-full text-left bg-white p-2.5 rounded-xl border border-amber-300 text-xs font-bold text-slate-800 flex justify-between items-center">
-                    <span>5/16–5/18 岡山車站附近住宿</span>
+                <button onclick="showTaxiCard('JR岡山駅（おかやまえき）までお願いします。', '岡山住宿：JR 岡山車站 (Okayama Station)')" class="w-full text-left bg-white p-2.5 rounded-xl border border-amber-300 text-xs font-bold text-slate-800 flex justify-between items-center">
+                    <span>5/16–5/18 岡山車站 (JR岡山駅)</span>
                     <i class="fa-solid fa-expand text-amber-600"></i>
                 </button>
             </div>
@@ -589,11 +556,11 @@
 
     <!-- Modal 2: 日文常用句 (點擊可全螢幕放大) -->
     <div id="modal-japanese" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto">
+        <div class="bg-white w-full max-w-[460px] rounded-3xl p-5 shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="text-lg font-black text-jrBlue">日文溝通手指書</h3>
-                    <p class="text-[11px] text-slate-500">點擊任意句子可全螢幕放大給店員看</p>
+                    <p class="text-[11px] text-slate-500">點擊「全螢幕放大給店員看」可顯示高對比大字卡</p>
                 </div>
                 <button onclick="closeModal('modal-japanese')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
@@ -606,45 +573,67 @@
         </div>
     </div>
 
-    <!-- Modal 2-B: 日文全螢幕放大顯示卡 -->
-    <div id="modal-jp-zoom" onclick="closeModal('modal-jp-zoom')" class="modal-backdrop hidden fixed inset-0 z-[60] bg-jrBlue/95 flex items-center justify-center p-5 cursor-pointer">
-        <div class="jp-zoom-card bg-white w-full max-w-md rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-400 space-y-4">
-            <div class="inline-block bg-jrBlue text-white text-xs font-bold px-3 py-1 rounded-full" id="jpZoomCategory">餐廳座位</div>
-            <div class="font-jp font-black text-2xl sm:text-3xl text-slate-900 leading-snug py-2" id="jpZoomText">
-                大人11名と子供1名です。席はありますか？
+    <!-- Modal 2-B: 日文全螢幕放大顯示卡 (白字黑底高對比) -->
+    <div id="modal-jp-zoom" onclick="closeModal('modal-jp-zoom')" class="modal-backdrop hidden fixed inset-0 z-[60] bg-black flex items-center justify-center p-5 cursor-pointer">
+        <div class="w-full max-w-[460px] rounded-3xl p-6 text-center border-2 border-amber-400 bg-slate-950 space-y-5 shadow-2xl">
+            <div class="inline-block bg-amber-400 text-slate-950 text-xs font-black px-3 py-1 rounded-full" id="jpZoomCategory">餐廳座位</div>
+            <div class="font-jp font-black text-3xl sm:text-4xl text-white leading-snug py-3 tracking-wide" id="jpZoomText">
+                大人11名と5歳未満の子供1名です。席はありますか？
             </div>
-            <div class="text-sm font-bold text-jrAccent border-t border-slate-200 pt-3" id="jpZoomMeaning">
-                我們有 11 位大人和 1 位小孩，請問有座位嗎？
+            <div class="text-sm font-bold text-emerald-300 border-t border-slate-800 pt-4" id="jpZoomMeaning">
+                我們有 11 位大人和 1 位未滿 5 歲的小孩，請問有座位嗎？
             </div>
-            <div class="text-[11px] text-slate-400 pt-2">點擊畫面任意處關閉</div>
+            <div class="text-xs text-slate-400 pt-2">點擊螢幕任意處關閉</div>
         </div>
     </div>
 
-    <!-- Modal 3: 團體備忘錄 / 宵夜與露台提醒 -->
+    <!-- Modal 3: 主揪公告欄編輯 (僅限邱子) -->
     <div id="modal-memo" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="bg-white w-full max-w-[460px] rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-lg font-black text-warmBrown flex items-center">
-                    <i class="fa-solid fa-champagne-glasses text-jrAccent mr-2"></i> 團體備忘與宵夜公告
+                <h3 class="text-lg font-black text-jrBlue flex items-center">
+                    <i class="fa-solid fa-bullhorn text-jrAccent mr-2"></i> 編輯主揪公告欄
                 </h3>
                 <button onclick="closeModal('modal-memo')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1.5">公告內容（主揪邱子可隨時修改同步給全團）：</label>
-                <textarea id="memoTextarea" rows="7" class="w-full rounded-2xl border border-warmBorder bg-warmBg p-3 text-xs text-slate-800 leading-relaxed focus:outline-none focus:border-jrBlue"></textarea>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">公告內容（儲存後即時同步至全團手機）：</label>
+                <textarea id="memoTextarea" rows="7" class="w-full rounded-2xl border border-slate-300 bg-slate-50 p-3 text-xs text-slate-800 leading-relaxed focus:outline-none focus:border-jrBlue"></textarea>
             </div>
             <div class="flex justify-end gap-2">
                 <button onclick="closeModal('modal-memo')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">取消</button>
-                <button onclick="saveGroupMemo()" class="admin-only px-4 py-2 rounded-xl text-xs font-bold text-white bg-jrBlue">儲存公告</button>
+                <button onclick="saveGroupMemo()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-jrBlue">雲端儲存公告</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3-B: 隨手筆記 (全員可即時共編) -->
+    <div id="modal-quicknote" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white w-full max-w-[460px] rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-black text-amber-800 flex items-center">
+                    <i class="fa-solid fa-note-sticky text-amber-500 mr-2"></i> 團體共用隨手筆記
+                </h3>
+                <button onclick="closeModal('modal-quicknote')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">紀錄置物櫃密碼、新幹線車廂/座位號或臨時集合點（全員皆可編輯）：</label>
+                <textarea id="quickNoteTextarea" rows="7" class="w-full rounded-2xl border border-amber-300 bg-amber-50/60 p-3 text-xs text-slate-800 leading-relaxed focus:outline-none focus:border-amber-600"></textarea>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-quicknote')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">取消</button>
+                <button onclick="saveQuickNote()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-amber-600">同步筆記</button>
             </div>
         </div>
     </div>
 
     <!-- Modal 4: 主揪新增/編輯行程 -->
     <div id="modal-schedule-edit" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+        <div class="bg-white w-full max-w-[460px] rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                 <h3 class="text-base font-black text-jrBlue" id="schedModalHeading">新增行程項目</h3>
                 <button onclick="closeModal('modal-schedule-edit')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
@@ -658,9 +647,9 @@
                     <input type="text" id="editItemTime" placeholder="例如 14:30" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">活動分類</label>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">推車 / 活動標籤</label>
                     <select id="editItemTag" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
-                        <option value="景點漫遊">景點漫遊</option>
+                        <option value="推車友善・平緩">推車友善・平緩</option>
                         <option value="美食餐廳">美食餐廳</option>
                         <option value="交通移動">交通移動</option>
                         <option value="購物採買">購物採買</option>
@@ -670,7 +659,7 @@
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">行程標題</label>
-                <input type="text" id="editItemTitle" placeholder="例如：逛廣島站 ekie 寶可夢中心" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
+                <input type="text" id="editItemTitle" placeholder="例如：廣島站 ekie 寶可夢中心" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">詳細說明與親子備註</label>
@@ -682,23 +671,35 @@
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('modal-schedule-edit')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">取消</button>
-                <button onclick="saveScheduleItem()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-jrAccent">儲存行程</button>
+                <button onclick="saveScheduleItem()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-jrAccent">雲端儲存行程</button>
             </div>
         </div>
     </div>
 
     <!-- Modal 5: 新增分帳支出 -->
     <div id="modal-expense" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+        <div class="bg-white w-full max-w-[460px] rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                 <h3 class="text-base font-black text-jrBlue">記一筆團體支出</h3>
                 <button onclick="closeModal('modal-expense')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">消費項目名稱</label>
-                <input type="text" id="expTitle" placeholder="例如：廣島燒晚餐、宮島渡輪船票" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
+            <div class="grid grid-cols-3 gap-2">
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">消費項目名稱</label>
+                    <input type="text" id="expTitle" placeholder="例如：廣島燒晚餐、宮島渡輪" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">消費分類</label>
+                    <select id="expCategory" class="w-full rounded-xl border border-slate-300 px-2 py-2 text-xs font-bold bg-white">
+                        <option value="餐飲美食">餐飲美食</option>
+                        <option value="交通票券">交通票券</option>
+                        <option value="購物伴手禮">購物伴手禮</option>
+                        <option value="宵夜超市">宵夜超市</option>
+                        <option value="其他雜支">其他雜支</option>
+                    </select>
+                </div>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
@@ -706,45 +707,67 @@
                     <input type="number" id="expAmount" placeholder="15000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-black">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">先墊付的人 / 分組</label>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">先墊付組別</label>
                     <select id="expPayer" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
-                        <option value="邱子 (主揪)">邱子 (主揪)</option>
-                        <option value="情侶組 1">情侶組 1 (2人)</option>
-                        <option value="情侶組 2">情侶組 2 (2人)</option>
-                        <option value="情侶組 3">情侶組 3 (2人)</option>
-                        <option value="小家庭 3人組">小家庭 3人組 (2大1小)</option>
-                        <option value="單身男子組">單身男子組 (2人)</option>
+                        <!-- 由 JS 動態填入 7 組名稱 -->
                     </select>
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">稅務狀態（機場退稅追蹤）</label>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">機場退稅標記</label>
                     <select id="expTax" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
                         <option value="一般含稅">一般含稅消費</option>
-                        <option value="待機場退稅">免稅店購物（待機場退稅）</option>
+                        <option value="待機場退稅">待機場退稅 (Tax-Free)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">分攤方式</label>
-                    <select id="expSplit" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
-                        <option value="11">全團 11 位大人均分</option>
-                        <option value="2">僅 2 人平分</option>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">分攤模式</label>
+                    <select id="expSplitMode" onchange="toggleCustomSplitCheckboxes()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
+                        <option value="all">全體 11 位大人均分</option>
+                        <option value="custom">指定分攤組別</option>
                     </select>
+                </div>
+            </div>
+            <!-- 指定分攤組別勾選區 -->
+            <div id="customSplitGroupBox" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                <div class="text-[11px] font-bold text-slate-600">勾選參與此筆分攤的組別（依大人數比例計算）：</div>
+                <div id="customSplitCheckboxes" class="grid grid-cols-2 gap-1.5">
+                    <!-- JS 動態生成 -->
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('modal-expense')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">取消</button>
-                <button onclick="addExpenseRecord()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-jrBlue">儲存記帳</button>
+                <button onclick="addExpenseRecord()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-jrBlue">雲端儲存記帳</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5-B: 主揪編輯 7 組名稱 -->
+    <div id="modal-groups-edit" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white w-full max-w-[460px] rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="text-base font-black text-jrBlue">編輯分帳組別名稱（共 11 大 1 小）</h3>
+                <button onclick="closeModal('modal-groups-edit')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-[11px] text-slate-500">可將預設代號改為各組真實暱稱，大人計入分攤人數。</p>
+            <div id="groupRenameInputs" class="space-y-2">
+                <!-- JS 動態生成 -->
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-groups-edit')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">取消</button>
+                <button onclick="saveGroupNames()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-jrBlue">儲存組別名稱</button>
             </div>
         </div>
     </div>
 
     <!-- Modal 6: 新增行前清單項目 -->
     <div id="modal-checklist" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="bg-white w-full max-w-[460px] rounded-3xl p-5 shadow-2xl space-y-3.5">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h3 class="text-base font-black text-warmBrown">新增打包準備項目</h3>
+                <h3 class="text-base font-black text-jrBlue">新增打包準備項目</h3>
                 <button onclick="closeModal('modal-checklist')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -752,9 +775,9 @@
             <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">所屬分類</label>
                 <select id="chkCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
-                    <option value="group">團體共同確認</option>
-                    <option value="kids">帶小孩必備清單（推車/常備藥）</option>
-                    <option value="docs">證件與退稅 / 交通卡</option>
+                    <option value="group">團體與住宿確認</option>
+                    <option value="kids">帶未滿5歲小孩必備</option>
+                    <option value="docs">證件・退稅・日本交通卡</option>
                 </select>
             </div>
             <div>
@@ -763,267 +786,242 @@
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('modal-checklist')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">取消</button>
-                <button onclick="addChecklistItem()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-warmBrown">加入清單</button>
+                <button onclick="addChecklistItem()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-jrBlue">加入清單</button>
             </div>
         </div>
     </div>
 
-    <!-- Toast 訊息提示框 (取代 alert) -->
+    <!-- Toast 訊息提示框 -->
     <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 flex items-center space-x-2">
         <i class="fa-solid fa-circle-check text-emerald-400"></i>
         <span id="toastMessage">已儲存變更</span>
     </div>
 
-    <!-- Firebase SDK 與應用程式主邏輯 -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // ==================== 預設團體旅遊資料庫 ====================
-        const DEFAULT_DAYS = [
-            {
-                day: 1,
-                date: "5/13 (四)",
-                shortTitle: "抵達廣島・寶可夢中心",
-                title: "抵達廣島・市區輕鬆逛 & 寶可夢中心初探",
-                hotel: "Randor Hotel Hiroshima Prestige（廣島車站旁）",
-                kidTip: "第一天搭機抵達先回飯店放行李與整頓，市區和平公園與本通商店街皆為平坦無障礙路面，推車非常好推。",
-                items: [
-                    { id: "d1-1", time: "上午–中午", tag: "交通移動", title: "抵達廣島機場 ➔ 飯店寄放行李", desc: "搭乘機場利木津巴士直達廣島站，前往 Randor Hotel Hiroshima Prestige 寄放全團行李、讓小朋友上廁所休息。", map: "Randor Hotel Hiroshima Prestige" },
-                    { id: "d1-2", time: "14:00", tag: "景點漫遊", title: "和平紀念公園 & 原爆圓頂館平緩散步", desc: "搭乘路面電車（低底盤車廂推車免收折）前往市中心。廣島城天守閣已永久閉館，因此把時間留給開闊的和平公園綠地散步。", map: "Hiroshima Peace Memorial Park" },
-                    { id: "d1-3", time: "16:00", tag: "購物採買", title: "本通商店街悠閒逛街", desc: "有遮雨棚的全天候平坦商店街，藥妝、童裝與伴手禮店集中，累了隨時有咖啡廳可坐。", map: "Hiroshima Hondori Shopping Street" },
-                    { id: "d1-4", time: "18:00", tag: "美食餐廳", title: "晚餐享用正宗廣島燒", desc: "前往廣島站 ekie 內或市區廣島燒名店（建議分桌入座更快速）。", map: "ekie Hiroshima" },
-                    { id: "d1-5", time: "19:30", tag: "購物採買", title: "Pokémon Center Hiroshima 寶可夢中心初探", desc: "位於廣島站 2F ekie 商場！必拍穿著紅色鯉魚王披風的皮卡丘與暴鯉龍，挑選廣島限定周邊。", map: "Pokemon Center Hiroshima" }
-                ]
-            },
-            {
-                day: 2,
-                date: "5/14 (五)",
-                shortTitle: "宮島半日慢遊",
-                title: "宮島半日慢遊（嚴島神社・不硬衝彌山）",
-                hotel: "Randor Hotel Hiroshima Prestige（廣島車站旁）",
-                kidTip: "宮島小鹿較多，請牽好小朋友並勿在鹿群前拿紙張或食物；今日不硬爬彌山，依小孩體力彈性決定搭船回程時間。",
-                items: [
-                    { id: "d2-1", time: "09:15", tag: "交通移動", title: "廣島站搭 JR 至宮島口 ➔ 轉乘宮島渡輪", desc: "JR 山陽本線約 28 分鐘抵達宮島口，轉搭 JR 西日本渡輪（約 10 分鐘），船程平穩小朋友看海超開心。", map: "Miyajimaguchi Ferry Terminal" },
-                    { id: "d2-2", time: "10:15", tag: "景點漫遊", title: "參拜世界遺產「嚴島神社」與海上大鳥居", desc: "沿著海濱步道平緩推車前往嚴島神社，欣賞朱紅色迴廊與海中大鳥居。", map: "Itsukushima Shrine" },
-                    { id: "d2-3", time: "12:00", tag: "美食餐廳", title: "表參道商店街午餐：穴子飯、現烤生蠔與紅葉饅頭", desc: "邊走邊吃現烤紅葉饅頭與廣島牡蠣，午餐品嚐宮島名物星鰻飯（穴子飯）。", map: "Omotesando Shopping Street Miyajima" },
-                    { id: "d2-4", time: "14:30", tag: "親子休息", title: "返回廣島市區午睡休息 / 自由活動", desc: "午後搭船返回廣島站，帶小孩回 Randor Hotel 午睡充電，大人可自由逛廣島站周邊。", map: "Hiroshima Station" }
-                ]
-            },
-            {
-                day: 3,
-                date: "5/15 (六)",
-                shortTitle: "廣島市區完全放空",
-                title: "廣島市區完全放空日（零長途拉車・露台宵夜）",
-                hotel: "Randor Hotel Hiroshima Prestige（廣島車站旁）",
-                kidTip: "今天完全不搭跨城火車！睡飽再出門，晚上在飯店公共露台舉辦宵夜聚會，大人小酌聊天、小孩在旁玩耍最自在。",
-                items: [
-                    { id: "d3-1", time: "10:00", tag: "親子休息", title: "睡到自然醒・水岸公園散步與咖啡時光", desc: "沿著京橋川或元安川水岸綠地散步，找間氣氛悠閒的咖啡廳吃早午餐。", map: "Kyobashi River Hiroshima" },
-                    { id: "d3-2", time: "14:00", tag: "購物採買", title: "紙屋町 / 八丁堀百貨悠閒血拼", desc: "逛福屋百貨、SOGO 或 PARCO，百貨公司哺乳室與電梯設施完善，適合慢慢採買。", map: "Hatchobori Hiroshima" },
-                    { id: "d3-3", time: "17:30", tag: "購物採買", title: "超市與百貨地下街採購宵夜食材", desc: "回飯店前在廣島站超市買齊廣島地酒、和牛串、炸物與水果點心。", map: "ekie Hiroshima" },
-                    { id: "d3-4", time: "20:00", tag: "美食餐廳", title: "Randor Hotel 公共露台宵夜聚會", desc: "全團聚在飯店公共露台或大房型開宵夜派對，不用擔心餐廳時間限制與小孩坐不住！", map: "Randor Hotel Hiroshima Prestige" }
-                ]
-            },
-            {
-                day: 4,
-                date: "5/16 (日)",
-                shortTitle: "移防岡山・倉敷美觀",
-                title: "移防岡山 ＋ 倉敷美觀地區浪漫散策",
-                hotel: "岡山車站附近住宿",
-                kidTip: "務必先將行李寄放在岡山車站旁飯店，再輕裝搭 JR 去倉敷！倉敷運河兩岸石板路平坦，推車非常順暢。",
-                items: [
-                    { id: "d4-1", time: "09:30", tag: "交通移動", title: "廣島退房 ➔ 新幹線直達岡山站（約 40 分）", desc: "搭乘山陽新幹線快速移動至岡山，抵達後直接將全團行李推進岡山車站旁飯店寄放。", map: "Okayama Station" },
-                    { id: "d4-2", time: "11:30", tag: "美食餐廳", title: "岡山車站周邊享用午餐", desc: "在岡山站一番街或 AEON Mall 岡山用餐，餐廳選擇多、座位寬敞。", map: "AEON Mall Okayama" },
-                    { id: "d4-3", time: "13:30", tag: "景點漫遊", title: "JR 17分鐘抵達「倉敷美觀地區」白壁運河漫遊", desc: "漫步柳樹垂蔭的運河老街、看運河小鴨與天鵝、逛倉敷帆布與文青小店，累了就吃岡山白桃聖代。", map: "Kurashiki Bikan Historical Quarter" },
-                    { id: "d4-4", time: "18:00", tag: "美食餐廳", title: "返回岡山辦理 Check-in 與晚餐", desc: "傍晚搭 JR 返回岡山站（僅 17 分鐘），輕鬆享用晚餐並早點休息。", map: "Okayama Station" }
-                ]
-            },
-            {
-                day: 5,
-                date: "5/17 (一)",
-                shortTitle: "尾道港邊輕鬆逛",
-                title: "尾道港邊輕鬆逛（避開硬爬坡・文創倉庫）",
-                hotel: "岡山車站附近住宿",
-                kidTip: "尾道山城階梯極多，今天以港邊平地與 Onomichi U2 為主，不帶推車硬爬千光寺長階梯，保留大家體力。",
-                items: [
-                    { id: "d5-1", time: "09:30", tag: "交通移動", title: "岡山出發前往尾道（新幹線轉車 50分 / JR直達 80分）", desc: "輕裝出門！若不想上下樓梯換月台，推薦從岡山搭 JR 山陽本線直達車一路坐到尾道站。", map: "Onomichi Station" },
-                    { id: "d5-2", time: "11:00", tag: "景點漫遊", title: "海邊文創倉庫 Onomichi U2 & 海岸通散步", desc: "就在尾道站旁海邊！由舊海運倉庫改建，內部挑高寬敞、推車極度友善，有質感麵包坊、咖啡與單車選物。", map: "Onomichi U2" },
-                    { id: "d5-3", time: "12:30", tag: "美食餐廳", title: "品嚐道地尾道拉麵", desc: "週一前往大幅避開假日排隊人潮，品嚐醬油背脂湯頭的經典尾道拉麵。", map: "Onomichi Ramen" },
-                    { id: "d5-4", time: "14:30", tag: "景點漫遊", title: "海濱步道看瀨戶內海（或彈性搭千光寺纜車）", desc: "想看海景的人可搭纜車上山頂展望台（山頂平台平坦，勿走階梯下山），其餘團員可在港邊喝咖啡放空。", map: "Senkoji Ropeway" },
-                    { id: "d5-5", time: "17:30", tag: "購物採買", title: "返回岡山站採買伴手禮（吉備糰子、白桃果凍）", desc: "回到岡山站最後掃貨，晚上享受 6 天來最後一頓聚餐。", map: "Okayama Station" }
-                ]
-            },
-            {
-                day: 6,
-                date: "5/18 (二)",
-                shortTitle: "岡山早晨・15:55返台",
-                title: "岡山悠閒早晨 ✈️ 15:55 岡山機場返台",
-                hotel: "溫暖的家（台北）",
-                kidTip: "15:55 班機完全不用早起！13:15 再去岡山站西口搭機場巴士即可，預留時間在機場處理新制退稅確認。",
-                items: [
-                    { id: "d6-1", time: "09:30", tag: "親子休息", title: "睡到自然醒・退房並寄放行李於飯店", desc: "悠閒整理戰利品與行李，退房後將行李寄放櫃台，輕鬆在岡山市區走走。", map: "Okayama Station" },
-                    { id: "d6-2", time: "10:30", tag: "景點漫遊", title: "岡山後樂園初夏新綠散步（或站前午餐逛街）", desc: "5 月初夏的岡山後樂園綠意盎然且草坪開闊，非常適合拍全團 12 人大合照！", map: "Okayama Korakuen" },
-                    { id: "d6-3", time: "13:15", tag: "交通移動", title: "岡山站西口搭乘利木津巴士前往岡山機場", desc: "至岡山站西口 21 號乘車處搭車（車程約 30–35 分鐘），大型行李放巴士下層。", map: "Okayama Airport Limousine Bus Stop" },
-                    { id: "d6-4", time: "13:55", tag: "交通移動", title: "抵達岡山機場：辦理機場退稅確認 & 登機報到", desc: "依日本退稅新制至海關機台/櫃台確認免稅購物紀錄，隨後辦理託運與出境。", map: "Okayama Momotaro Airport" },
-                    { id: "d6-5", time: "15:55", tag: "交通移動", title: "搭乘 15:55 班機平安飛返台北", desc: "滿載廣島與岡山的美好回憶回家！", map: "Taiwan Taoyuan International Airport" }
-                ]
-            }
-        ];
-
-        const DEFAULT_EXPENSES = [
-            { id: "e1", title: "宮島渡輪＋訪問稅 (11大)", amount: 4400, payer: "邱子 (主揪)", tax: "一般含稅", split: "11", date: "5/14" },
-            { id: "e2", title: "Randor Hotel 露台宵夜超市採購", amount: 18500, payer: "單身男子組", tax: "一般含稅", split: "11", date: "5/15" },
-            { id: "e3", title: "藥妝店免稅採購 (待機場退稅)", amount: 32000, payer: "情侶組 1", tax: "待機場退稅", split: "2", date: "5/15" }
-        ];
-
-        const DEFAULT_CHECKLIST = [
-            { id: "c1", category: "group", text: "確認 12 人機票姓名拼音與護照效期（6個月以上）", done: true },
-            { id: "c2", category: "group", text: "預約 5/16 廣島➔岡山新幹線「特大行李放置處附帶席」", done: false },
-            { id: "c3", category: "group", text: "確認 Randor Hotel 公共露台開放時間與宵夜清潔規範", done: false },
-            { id: "c4", category: "kids", text: "輕便型可折疊嬰兒推車（含雨罩與掛勾）", done: false },
-            { id: "c5", category: "kids", text: "幼兒常備藥品（退燒藥水、腸胃藥、耳溫槍、OK繃）", done: false },
-            { id: "c6", category: "kids", text: "備用換洗衣物 2 套＋隨身安撫小零食與水壺", done: false },
-            { id: "c7", category: "docs", text: "全團填寫 Visit Japan Web（入境審查＋海關申報 QR Code）", done: false },
-            { id: "c8", category: "docs", text: "準備交通 IC 卡（ICOCA / Suica，幼兒 6 歲以下免費）", done: true },
-            { id: "c9", category: "docs", text: "免稅購物收據集中收納袋（5/18 岡山機場退稅確認用）", done: false }
-        ];
-
-        const DEFAULT_MEMO = `🍢【5/15 廣島露台宵夜聚會】
-晚上 20:00 在 Randor Hotel Hiroshima Prestige 公共露台集合！傍晚先在廣島站超市買廣島牡蠣、和牛串、水果與飲料，小朋友可在旁邊活動，大人輕鬆聊天。
-
-🛂【5/18 岡山機場退稅提醒】
-日本實施機場退稅新制，在免稅店結帳時先付含稅價，5/18 下午 13:15 準時在岡山站西口搭巴士去機場，預留時間在機場海關辦理退稅確認！`;
-
-        const JP_PHRASES = [
-            { cat: "餐廳 12 人座位", jp: "大人11名と子供1名です。席はありますか？", tw: "我們有 11 位大人和 1 位小孩，請問有座位嗎？（可分桌坐）" },
-            { cat: "嬰兒推車入店", jp: "ベビーカーのまま入ってもいいですか？", tw: "請問嬰兒推車可以直接推進去嗎？" },
-            { cat: "兒童餐具與座椅", jp: "子供用の椅子と取り皿をお願いします。", tw: "請給我兒童餐椅和兒童分食小碗。" },
-            { cat: "飯店寄放行李", jp: "チェックイン前ですが、荷物を預かってもらえますか？", tw: "雖然還沒到入住時間，請問可以先寄放行李嗎？" },
-            { cat: "免稅與機場退稅", jp: "免税（タックスフリー）の手続きをお願いします。", tw: "請幫我辦理免稅手續（索取機場退稅單據）。" },
-            { cat: "不加蔥/生食確認", jp: "子供が食べるので、生ものは抜いてください。", tw: "因為要給小孩吃的，請不要放生食。" }
-        ];
-
-        const GROUPS = [
-            { name: "邱子 (主揪)", heads: 1 },
-            { name: "情侶組 1", heads: 2 },
-            { name: "情侶組 2", heads: 2 },
-            { name: "情侶組 3", heads: 2 },
-            { name: "小家庭 3人組", heads: 2 }, // 2大1小，幼兒不計人頭分攤
-            { name: "單身男子組", heads: 2 }
-        ];
-
-        // ==================== 狀態管理與雲端/本地同步 ====================
-        let appState = {
-            currentTab: "home",
-            selectedDay: 1,
-            isAdmin: true, // 預設為主揪邱子，可一鍵切換一般團員檢視
-            exchangeRate: 0.215,
-            days: JSON.parse(JSON.stringify(DEFAULT_DAYS)),
-            expenses: JSON.parse(JSON.stringify(DEFAULT_EXPENSES)),
-            checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
-            memo: DEFAULT_MEMO
+    <!-- Firebase Compat Realtime Database 與應用程式主邏輯 -->
+    <script>
+        // ==================== 1. Firebase 初始化設定 ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyD2cdIT50WAruDBu0Y2IpfKDbU7jpVN3Lk",
+            authDomain: "xmas-gift-2026-19216.firebaseapp.com",
+            databaseURL: "https://xmas-gift-2026-19216-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "xmas-gift-2026-19216",
+            storageBucket: "xmas-gift-2026-19216.firebasestorage.app",
+            messagingSenderId: "263929204527",
+            appId: "1:263929204527:web:f10ae5fe01492a2b689bda"
         };
 
-        let db = null;
-        let tripDocRef = null;
-        let isFirebaseReady = false;
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        // 獨立路徑隔離：避免影響既有交換禮物資料
+        const tripRef = database.ref('hiroshima_trip_2027');
 
-        // 初始化 Firebase (若環境有提供 __firebase_config 則自動連線，否則無縫使用 localStorage)
-        async function initStorage() {
-            // 先從 localStorage 讀取備援資料
-            const savedLocal = localStorage.getItem("hiroshima_okayama_2027_v1");
-            if (savedLocal) {
-                try {
-                    const parsed = JSON.parse(savedLocal);
-                    appState.days = parsed.days || appState.days;
-                    appState.expenses = parsed.expenses || appState.expenses;
-                    appState.checklist = parsed.checklist || appState.checklist;
-                    appState.memo = parsed.memo || appState.memo;
-                    appState.exchangeRate = parsed.exchangeRate || appState.exchangeRate;
-                } catch (e) {
-                    console.warn("Local storage parse error:", e);
+        // ==================== 2. 預設團體旅遊資料庫 (DEFAULT_TRIP_DATA) ====================
+        const DEFAULT_TRIP_DATA = {
+            exchangeRate: 0.215,
+            groups: [
+                { id: "g1", name: "邱子", adults: 1 },
+                { id: "g2", name: "情侶組 1", adults: 2 },
+                { id: "g3", name: "情侶組 2", adults: 2 },
+                { id: "g4", name: "情侶組 3", adults: 2 },
+                { id: "g5", name: "小家庭 (2大1小)", adults: 2 },
+                { id: "g6", name: "單身男子 A", adults: 1 },
+                { id: "g7", name: "單身男子 B", adults: 1 }
+            ],
+            days: [
+                {
+                    day: 1,
+                    date: "5/13 (四)",
+                    shortTitle: "廣島抵達＆市區初探",
+                    title: "廣島抵達＆市區初探",
+                    hotel: "Randor Hotel Hiroshima Prestige（廣島車站旁）",
+                    kidTip: "和平公園與本通商店街皆為平坦無障礙路面，推車非常好推；廣島城天守閣已於2026/3永久閉館故略過。",
+                    items: [
+                        { id: "d1-1", time: "12:00", tag: "交通移動", title: "抵達廣島機場搭利木津巴士至廣島站", desc: "入境後搭乘機場利木津巴士直達廣島站新幹線口（車程約 45 分鐘），大型行李可放巴士下層。", map: "Hiroshima Airport" },
+                        { id: "d1-2", time: "13:30", tag: "親子休息", title: "Randor Hotel Hiroshima Prestige 寄放行李整頓", desc: "飯店位於廣島車站旁，先寄放全團行李、讓小朋友上廁所與補給水壺。", map: "Randor Hotel Hiroshima Prestige" },
+                        { id: "d1-3", time: "15:00", tag: "推車友善・平緩", title: "和平紀念公園＆原爆圓頂館散步", desc: "搭乘路面電車（低底盤車廂推車免收折）前往市中心。平坦推車友善；廣島城天守閣已於2026/3永久閉館故略過。", map: "Hiroshima Peace Memorial Park" },
+                        { id: "d1-4", time: "16:30", tag: "美食餐廳", title: "本通商店街散步＆晚餐廣島燒", desc: "有遮雨棚的全天候平坦商店街，藥妝與伴手禮集中，晚餐享用道地廣島燒。", map: "Hiroshima Hondori Shopping Street" },
+                        { id: "d1-5", time: "19:30", tag: "購物採買", title: "廣島站 ekie 2F「Pokémon Center Hiroshima」巡禮", desc: "必拍穿著紅色鯉魚王披風的皮卡丘與暴鯉龍，挑選廣島限定寶可夢周邊。", map: "Pokemon Center Hiroshima" }
+                    ]
+                },
+                {
+                    day: 2,
+                    date: "5/14 (五)",
+                    shortTitle: "宮島半日慢遊",
+                    title: "宮島半日慢遊（不硬爬彌山）",
+                    hotel: "Randor Hotel Hiroshima Prestige（廣島車站旁）",
+                    kidTip: "宮島小鹿較多，請牽好小朋友並勿在鹿群前拿紙張或食物；今日不爬彌山保留體力，午後回飯店午睡充電。",
+                    items: [
+                        { id: "d2-1", time: "09:15", tag: "交通移動", title: "廣島站搭 JR 至宮島口轉渡輪", desc: "搭 JR 山陽本線至宮島口（約 28 分），轉搭 JR 西日本宮島渡輪（約 10 分），船程平穩小朋友看海超開心。", map: "Miyajimaguchi Ferry Terminal" },
+                        { id: "d2-2", time: "10:15", tag: "推車友善・平緩", title: "嚴島神社＆海上大鳥居", desc: "沿著海濱步道平緩推車前往世界遺產嚴島神社，欣賞朱紅色迴廊與海中大鳥居。", map: "Itsukushima Shrine" },
+                        { id: "d2-3", time: "11:45", tag: "美食餐廳", title: "表參道吃烤生蠔、紅葉饅頭＆穴子飯午餐", desc: "邊走邊吃現烤紅葉饅頭與廣島牡蠣，午餐品嚐宮島名物穴子飯（不爬彌山保留體力）。", map: "Omotesando Shopping Street Miyajima" },
+                        { id: "d2-4", time: "14:00", tag: "親子休息", title: "搭渡輪回廣島市區午睡休息／自由逛街", desc: "午後搭船返回廣島站，帶小孩回飯店午睡休息，大人可自由逛廣島站周邊。", map: "Hiroshima Station" },
+                        { id: "d2-5", time: "18:30", tag: "美食餐廳", title: "市區晚餐或廣島沾麵", desc: "晚餐自由品嚐廣島特色辛口沾麵或居酒屋料理。", map: "Hiroshima Station" }
+                    ]
+                },
+                {
+                    day: 3,
+                    date: "5/15 (六)",
+                    shortTitle: "廣島市區完全放空日",
+                    title: "廣島市區完全放空日",
+                    hotel: "Randor Hotel Hiroshima Prestige（廣島車站旁）",
+                    kidTip: "零長途拉車日！晚上 20:30 在 Randor Hotel 公共露台舉辦宵夜聚會，大人喝酒聊天、小孩在旁玩耍最自在。",
+                    items: [
+                        { id: "d3-1", time: "10:00", tag: "親子休息", title: "睡到自然醒，中町／袋町老宅咖啡廳早午餐", desc: "睡飽再出門，漫步文青街區中町與袋町，找間氣氛悠閒的老宅咖啡廳享用早午餐。", map: "Fukuromachi Hiroshima" },
+                        { id: "d3-2", time: "13:30", tag: "購物採買", title: "元安川水岸散步＆紙屋町／八丁堀百貨購物", desc: "沿著水岸綠地散步，下午在福屋百貨、SOGO 或 PARCO 悠閒購物（百貨哺乳室與電梯完善）。", map: "Hatchobori Hiroshima" },
+                        { id: "d3-3", time: "17:00", tag: "購物採買", title: "廣島站 ekie 伴手禮＆寶可夢中心補貨", desc: "回飯店前在廣島站 ekie 買齊生 Mochi、檸檬蛋糕伴手禮，順便採買晚上露台宵夜食材與酒水。", map: "ekie Hiroshima" },
+                        { id: "d3-4", time: "20:30", tag: "美食餐廳", title: "Randor Hotel 公共露台宵夜＆喝酒聊天聚會", desc: "全團聚在 Randor Hotel 公共露台開宵夜派對，不用擔心餐廳時間限制與小孩坐不住！", map: "Randor Hotel Hiroshima Prestige" }
+                    ]
+                },
+                {
+                    day: 4,
+                    date: "5/16 (日)",
+                    shortTitle: "移防岡山＋倉敷美觀",
+                    title: "移防岡山 ＋ 倉敷美觀地區",
+                    hotel: "岡山車站附近飯店",
+                    kidTip: "務必先將行李寄放在岡山車站旁飯店，再輕裝搭 JR 去倉敷！倉敷運河兩岸石板路平坦，推車非常順暢。",
+                    items: [
+                        { id: "d4-1", time: "09:30", tag: "交通移動", title: "Randor Hotel 退房 ➔ 廣島站搭新幹線直達岡山（約40分）", desc: "搭乘山陽新幹線快速移動至岡山（建議提前預約特大行李放置處附帶席）。", map: "Hiroshima Station" },
+                        { id: "d4-2", time: "10:45", tag: "親子休息", title: "先至岡山車站附近飯店寄放全團行李（輕裝出發）", desc: "抵達岡山站後先把所有大行李推進飯店寄放，兩手空空輕鬆出發。", map: "Okayama Station" },
+                        { id: "d4-3", time: "12:00", tag: "美食餐廳", title: "岡山站周邊午餐（AEON Mall 岡山）", desc: "步行即可抵達 AEON Mall 岡山，美食街與餐廳座位寬敞，適合 12 人分桌用餐。", map: "AEON Mall Okayama" },
+                        { id: "d4-4", time: "13:30", tag: "推車友善・平緩", title: "搭 JR 至倉敷（約17分）逛倉敷美觀地區", desc: "漫步白壁運河、平坦路面推車友善、體驗川舟、逛丹寧與文青小店，累了就吃岡山白桃聖代。", map: "Kurashiki Bikan Historical Quarter" },
+                        { id: "d4-5", time: "18:00", tag: "美食餐廳", title: "返回岡山車站吃晚餐休息", desc: "傍晚搭 JR 返回岡山站（僅 17 分鐘），辦理飯店入住並輕鬆享用晚餐。", map: "Okayama Station" }
+                    ]
+                },
+                {
+                    day: 5,
+                    date: "5/17 (一)",
+                    shortTitle: "尾道港都輕鬆散策",
+                    title: "尾道港都輕鬆散策（避開長階梯）",
+                    hotel: "岡山車站附近飯店",
+                    kidTip: "尾道山城階梯極多，今日以海邊平地與 Onomichi U2 為主，不硬走長階梯，保留大家體力。",
+                    items: [
+                        { id: "d5-1", time: "09:30", tag: "交通移動", title: "岡山站出發前往尾道（新幹線轉乘約50分 / JR直達約80分）", desc: "輕裝出門！若帶推車不想上下樓梯換月台，推薦從岡山搭 JR 山陽本線直達車一路坐到尾道站。", map: "Onomichi Station" },
+                        { id: "d5-2", time: "11:00", tag: "推車友善・平緩", title: "臨海文創倉庫「Onomichi U2」喝咖啡＆海邊散步", desc: "就在尾道站旁海邊！舊海運倉庫改建，挑高寬敞、推車極度友善，有質感麵包坊與單車選物。", map: "Onomichi U2" },
+                        { id: "d5-3", time: "12:30", tag: "美食餐廳", title: "午餐吃尾道拉麵", desc: "週一前往大幅避開假日排隊人潮，品嚐醬油背脂湯頭的道地尾道拉麵。", map: "Onomichi Ramen" },
+                        { id: "d5-4", time: "14:00", tag: "推車友善・平緩", title: "視小孩體力搭千光寺山纜車俯瞰瀨戶內海", desc: "搭乘纜車直達山頂展望台俯瞰瀨戶內海島嶼（不硬走長階梯），其餘團員可在港邊吹海風放空。", map: "Senkoji Ropeway" },
+                        { id: "d5-5", time: "16:30", tag: "購物採買", title: "返回岡山採買伴手禮＆最後一晚聚餐", desc: "回到岡山站採買吉備糰子、白桃果凍等伴手禮，晚上享受最後一晚聚餐。", map: "Okayama Station" }
+                    ]
+                },
+                {
+                    day: 6,
+                    date: "5/18 (二)",
+                    shortTitle: "岡山悠閒早晨➔15:55返台",
+                    title: "岡山悠閒早晨 ➔ 15:55 返台",
+                    hotel: "溫暖的家（台北）",
+                    kidTip: "15:55 虎航班機完全不用早起！13:15 再去岡山站西口搭巴士，13:55 抵達機場辦理退稅與託運即可。",
+                    items: [
+                        { id: "d6-1", time: "09:30", tag: "親子休息", title: "睡飽退房並寄放行李", desc: "睡到自然醒，悠閒整理戰利品與行李，退房後將行李寄放飯店櫃台。", map: "Okayama Station" },
+                        { id: "d6-2", time: "10:15", tag: "推車友善・平緩", title: "岡山後樂園散步拍照（初夏新綠）或站前悠閒早午餐", desc: "5 月初夏的岡山後樂園綠意盎然且草坪開闊，非常適合拍全團 12 人大合照！", map: "Okayama Korakuen" },
+                        { id: "d6-3", time: "13:15", tag: "交通移動", title: "岡山站西口搭乘利木津巴士前往岡山機場", desc: "至岡山站西口 21 號乘車處搭車（車程約 30–35 分鐘），大型行李放巴士下層行李艙。", map: "Okayama Airport Limousine Bus Stop" },
+                        { id: "d6-4", time: "13:55", tag: "交通移動", title: "抵達岡山機場（OKJ）辦理機場退稅確認＆登機託運", desc: "依日本退稅新制至海關 KIOSK 機台/櫃台確認免稅購物紀錄，隨後辦理託運與出境。", map: "Okayama Momotaro Airport" },
+                        { id: "d6-5", time: "15:55", tag: "交通移動", title: "搭乘虎航班機返回台北", desc: "平安飛返台北，結束愉快的 6 天 5 夜廣島岡山之旅！", map: "Taiwan Taoyuan International Airport" }
+                    ]
                 }
-            }
+            ],
+            expenses: [
+                { id: "e1", title: "宮島渡輪＋訪問稅 (11大人)", category: "交通票券", amount: 4400, payerId: "g1", splitMode: "all", splitGroups: ["g1","g2","g3","g4","g5","g6","g7"], taxFree: false, date: "5/14" },
+                { id: "e2", title: "Randor Hotel 露台宵夜超市採購", category: "宵夜超市", amount: 18500, payerId: "g6", splitMode: "all", splitGroups: ["g1","g2","g3","g4","g5","g6","g7"], taxFree: false, date: "5/15" },
+                { id: "e3", title: "藥妝店免稅採購 (待機場退稅)", category: "購物伴手禮", amount: 32000, payerId: "g2", splitMode: "custom", splitGroups: ["g2"], taxFree: true, date: "5/15" }
+            ],
+            checklist: [
+                { id: "c1", category: "group", text: "確認 12 人機票姓名拼音與護照效期（6個月以上）", done: true },
+                { id: "c2", category: "group", text: "預約 5/16 廣島➔岡山新幹線「特大行李放置處附帶席」", done: false },
+                { id: "c3", category: "group", text: "確認 Randor Hotel Hiroshima Prestige 公共露台使用規範", done: false },
+                { id: "c4", category: "kids", text: "輕便型可折疊嬰兒推車（含雨罩與推車掛勾）", done: false },
+                { id: "c5", category: "kids", text: "未滿 5 歲幼兒常備藥（退燒藥水、腸胃藥、耳溫槍、OK繃）", done: false },
+                { id: "c6", category: "kids", text: "備用換洗衣物 2 套＋隨身安撫小零食與保溫水壺", done: false },
+                { id: "c7", category: "docs", text: "全團填寫 Visit Japan Web（入境審查＋海關申報 QR Code）", done: false },
+                { id: "c8", category: "docs", text: "準備手機 ICOCA / Suica（未滿 6 歲幼兒搭車搭船免費）", done: true },
+                { id: "c9", category: "docs", text: "免稅購物收據集中收納袋（5/18 岡山機場退稅確認用）", done: false }
+            ],
+            memo: `🍢【5/15 (六) 20:30 Randor 露台宵夜聚會】
+晚上 20:30 在 Randor Hotel Hiroshima Prestige 公共露台集合！17:00 先在廣島站 ekie 超市採買廣島牡蠣、和牛串、零食與飲料，小朋友可在旁活動，大人輕鬆聊天。
 
-            // 檢查是否存在 Firebase 環境變數
-            if (typeof __firebase_config !== "undefined" && __firebase_config) {
+🧳【5/16 (日) 10:45 岡山站先寄放行李】
+廣島搭新幹線抵達岡山後，全團先推行李到岡山車站附近飯店寄放，兩手空空再搭 JR 去倉敷美觀地區！`,
+            quickNote: `📌 團體共用隨手筆記（置物櫃編號、新幹線車廂與座位號可寫在這裡）：
+• 5/16 廣島➔岡山新幹線車次／車廂：待填寫
+• 5/18 岡山機場巴士集合點：岡山站西口 21 號乘車處（13:15 前集合）`
+        };
+
+        const JP_PHRASES = [
+            { cat: "餐廳 11大1小座位", jp: "大人11名と5歳未満の子供1名です。席はありますか？", romaji: "Otona jūichi-mei to go-sai miman no kodomo ichi-mei desu. Seki wa arimasu ka?", tw: "我們有 11 位大人和 1 位未滿 5 歲的小孩，請問有座位嗎？（可分桌坐）" },
+            { cat: "嬰兒推車入店", jp: "ベビーカーのまま入ってもいいですか？", romaji: "Bebīkā no mama haitte mo ii desu ka?", tw: "請問嬰兒推車可以直接推進去嗎？" },
+            { cat: "兒童餐椅與分食碗", jp: "子供用の椅子と取り皿をお願いします。", romaji: "Kodomo-yō no isu to torizara o onegaishimasu.", tw: "請給我兒童餐椅和兒童分食小碗。" },
+            { cat: "飯店提前寄放行李", jp: "チェックイン前ですが、荷物を預かってもらえますか？", romaji: "Chekkuin mae desu ga, nimotsu o azukatte moraemasu ka?", tw: "雖然還沒到入住時間，請問可以先寄放行李嗎？" },
+            { cat: "免稅購物與機場退稅", jp: "免税（タックスフリー）の手続きをお願いします。", romaji: "Menzei (Takkusu Furī) no tetsuzuki o onegaishimasu.", tw: "請幫我辦理免稅手續（索取機場退稅單據）。" },
+            { cat: "結帳分開算", jp: "お会計は別々でお願いします。", romaji: "Okaikei wa betsubetsu de onegaishimasu.", tw: "結帳請幫我們分開計算。" }
+        ];
+
+        // ==================== 3. 應用程式狀態與即時雙向同步 ====================
+        let uiState = {
+            currentTab: "home",
+            selectedDay: 1,
+            isAdmin: false // 預設為「團員瀏覽模式」，點擊右上角切換「邱子 (主揪管理員)」
+        };
+
+        let tripData = JSON.parse(JSON.stringify(DEFAULT_TRIP_DATA));
+
+        function initFirebaseSync() {
+            // 1. 先從 localStorage 載入快取，確保離線或載入瞬間畫面立即可用
+            const cached = localStorage.getItem("hiroshima_trip_2027_cache");
+            if (cached) {
                 try {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    const auth = getAuth(app);
-                    db = getFirestore(app);
-                    const appId = typeof __app_id !== "undefined" ? __app_id : "hiroshima-okayama-trip";
-
-                    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-
-                    // 遵循規範路徑: /artifacts/{appId}/public/data/{collectionName}/{docId}
-                    tripDocRef = doc(db, "artifacts", appId, "public", "data", "trips", "hiroshima_2027_main");
-                    isFirebaseReady = true;
-
-                    const badge = document.getElementById("syncStatusBadge");
-                    badge.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-[10px] mr-1"></i> 12人雲端同步中`;
-                    badge.className = "flex items-center text-emerald-300 font-bold";
-
-                    // 即時監聽雲端資料變更
-                    onSnapshot(tripDocRef, (snapshot) => {
-                        if (snapshot.exists()) {
-                            const remoteData = snapshot.data();
-                            if (remoteData.days) appState.days = remoteData.days;
-                            if (remoteData.expenses) appState.expenses = remoteData.expenses;
-                            if (remoteData.checklist) appState.checklist = remoteData.checklist;
-                            if (remoteData.memo) appState.memo = remoteData.memo;
-                            if (remoteData.exchangeRate) appState.exchangeRate = remoteData.exchangeRate;
-                            saveToLocalOnly();
-                            renderAll();
-                        } else {
-                            // 首次建立雲端文件
-                            persistData();
-                        }
-                    }, (err) => {
-                        console.warn("Firestore snapshot error, using local fallback:", err);
-                    });
-                } catch (err) {
-                    console.warn("Firebase init skipped, running in local mode:", err);
+                    const parsed = JSON.parse(cached);
+                    tripData = { ...DEFAULT_TRIP_DATA, ...parsed };
+                } catch (e) {
+                    console.warn("Cache parse error:", e);
                 }
             }
             renderAll();
-        }
 
-        function saveToLocalOnly() {
-            const payload = {
-                days: appState.days,
-                expenses: appState.expenses,
-                checklist: appState.checklist,
-                memo: appState.memo,
-                exchangeRate: appState.exchangeRate
-            };
-            localStorage.setItem("hiroshima_okayama_2027_v1", JSON.stringify(payload));
-        }
-
-        async function persistData() {
-            saveToLocalOnly();
-            if (isFirebaseReady && tripDocRef) {
-                try {
-                    await setDoc(tripDocRef, {
-                        days: appState.days,
-                        expenses: appState.expenses,
-                        checklist: appState.checklist,
-                        memo: appState.memo,
-                        exchangeRate: appState.exchangeRate,
-                        updatedAt: Date.now()
-                    }, { merge: true });
-                } catch (e) {
-                    console.warn("Cloud sync error:", e);
+            // 2. 監聽 Firebase 連線狀態 (.info/connected)
+            const connectedRef = database.ref(".info/connected");
+            connectedRef.on("value", (snap) => {
+                const badge = document.getElementById("syncStatusBadge");
+                if (snap.val() === true) {
+                    badge.innerHTML = `🟢 雲端同步中`;
+                    badge.className = "flex items-center text-emerald-300 font-extrabold";
+                } else {
+                    badge.innerHTML = `🔴 離線模式`;
+                    badge.className = "flex items-center text-red-300 font-extrabold";
                 }
-            }
+            });
+
+            // 3. 監聽 hiroshima_trip_2027 節點即時資料變更
+            tripRef.on("value", (snapshot) => {
+                const val = snapshot.val();
+                if (val === null) {
+                    // 首次載入資料庫為空，自動寫入預設行程與分帳結構
+                    tripRef.set(DEFAULT_TRIP_DATA);
+                } else {
+                    tripData = {
+                        exchangeRate: val.exchangeRate || DEFAULT_TRIP_DATA.exchangeRate,
+                        groups: val.groups || DEFAULT_TRIP_DATA.groups,
+                        days: val.days || DEFAULT_TRIP_DATA.days,
+                        expenses: val.expenses || [],
+                        checklist: val.checklist || [],
+                        memo: val.memo !== undefined ? val.memo : DEFAULT_TRIP_DATA.memo,
+                        quickNote: val.quickNote !== undefined ? val.quickNote : DEFAULT_TRIP_DATA.quickNote
+                    };
+                    localStorage.setItem("hiroshima_trip_2027_cache", JSON.stringify(tripData));
+                    renderAll();
+                }
+            }, (error) => {
+                console.warn("Firebase read error:", error);
+                showToast("目前處於離線快取模式");
+            });
         }
 
-        // ==================== UI 渲染函數 ====================
+        function syncToCloud() {
+            localStorage.setItem("hiroshima_trip_2027_cache", JSON.stringify(tripData));
+            tripRef.set(tripData).catch(err => {
+                console.warn("Firebase write error:", err);
+                showToast("雲端寫入失敗，已暫存於本機");
+            });
+        }
+
+        // ==================== 4. UI 渲染與權限切換邏輯 ====================
         function renderAll() {
             renderDaySelector();
             renderHomeTab();
@@ -1034,11 +1032,10 @@
             updateRoleUI();
         }
 
-        // 切換使用者角色 (邱子主揪管理員 vs 一般團員)
         window.toggleUserRole = function() {
-            appState.isAdmin = !appState.isAdmin;
+            uiState.isAdmin = !uiState.isAdmin;
             updateRoleUI();
-            showToast(appState.isAdmin ? "已切換為：邱子 (主揪管理員模式)" : "已切換為：一般團員檢視模式");
+            showToast(uiState.isAdmin ? "已切換為：邱子 (主揪管理員)" : "已切換為：團員瀏覽模式");
         };
 
         function updateRoleUI() {
@@ -1047,7 +1044,7 @@
             const text = document.getElementById("roleText");
             const adminElements = document.querySelectorAll(".admin-only");
 
-            if (appState.isAdmin) {
+            if (uiState.isAdmin) {
                 btn.className = "flex items-center space-x-1.5 bg-amber-400 text-jrDark px-2.5 py-1 rounded-full text-xs font-black shadow-sm active:scale-95 transition";
                 icon.className = "fa-solid fa-crown text-jrDark";
                 text.textContent = "邱子 (主揪管理員)";
@@ -1055,15 +1052,15 @@
             } else {
                 btn.className = "flex items-center space-x-1.5 bg-white/15 text-white px-2.5 py-1 rounded-full text-xs font-bold border border-white/30 active:scale-95 transition";
                 icon.className = "fa-solid fa-user text-blue-200";
-                text.textContent = "一般團員模式";
+                text.textContent = "團員瀏覽模式";
                 adminElements.forEach(el => el.classList.add("hidden"));
             }
             renderScheduleTab();
+            renderExpenseTab();
         }
 
-        // 切換底部 5 大分頁
         window.switchTab = function(tabName) {
-            appState.currentTab = tabName;
+            uiState.currentTab = tabName;
             document.querySelectorAll(".tab-content").forEach(sec => sec.classList.add("hidden"));
             document.getElementById(`tab-${tabName}`).classList.remove("hidden");
 
@@ -1077,47 +1074,47 @@
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
 
-        // 渲染頂部 Day 1 ~ Day 6 膠囊選擇器
         function renderDaySelector() {
             const bar = document.getElementById("daySelectorBar");
-            bar.innerHTML = appState.days.map(d => {
-                const active = d.day === appState.selectedDay;
+            const dayLabels = ["D1 5/13 四", "D2 5/14 五", "D3 5/15 六", "D4 5/16 日", "D5 5/17 一", "D6 5/18 二"];
+            bar.innerHTML = tripData.days.map((d, idx) => {
+                const active = d.day === uiState.selectedDay;
                 return `
-                    <button onclick="selectDay(${d.day})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex flex-col items-center border ${
+                    <button onclick="selectDay(${d.day})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition border ${
                         active 
                         ? "bg-jrBlue text-white border-jrBlue shadow-xs" 
-                        : "bg-warmBg text-slate-600 border-warmBorder hover:bg-amber-50"
+                        : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-blue-50"
                     }">
-                        <span class="text-[10px] ${active ? "text-amber-300" : "text-slate-400"}">${d.date.split(" ")[0]}</span>
-                        <span>Day ${d.day}</span>
+                        ${dayLabels[idx] || `Day ${d.day}`}
                     </button>
                 `;
             }).join("");
         }
 
         window.selectDay = function(dayNum) {
-            appState.selectedDay = dayNum;
+            uiState.selectedDay = dayNum;
             renderDaySelector();
             renderHomeTab();
             renderScheduleTab();
         };
 
         window.changeDay = function(delta) {
-            const next = appState.selectedDay + delta;
-            if (next >= 1 && next <= appState.days.length) {
+            const next = uiState.selectedDay + delta;
+            if (next >= 1 && next <= tripData.days.length) {
                 selectDay(next);
                 window.scrollTo({ top: 0, behavior: "smooth" });
             }
         };
 
-        // 渲染分頁 1：主畫面
+        // ==================== 5. 主畫面渲染 ====================
         function renderHomeTab() {
-            const currentDayObj = appState.days.find(d => d.day === appState.selectedDay) || appState.days[0];
+            const currentDayObj = tripData.days.find(d => d.day === uiState.selectedDay) || tripData.days[0];
             document.getElementById("homeDayBadge").textContent = `DAY ${currentDayObj.day}`;
             document.getElementById("homeDateLabel").textContent = `${currentDayObj.date}・${currentDayObj.shortTitle}`;
 
-            const firstItem = currentDayObj.items[0] || { time: "全天", title: currentDayObj.title, desc: currentDayObj.kidTip, map: "Hiroshima Station" };
-            const secondItem = currentDayObj.items[1];
+            const items = currentDayObj.items || [];
+            const firstItem = items[0] || { time: "全天", title: currentDayObj.title, desc: currentDayObj.kidTip, map: "Hiroshima Station" };
+            const secondItem = items[1];
 
             document.getElementById("homeFocusBox").innerHTML = `
                 <div class="text-[11px] font-bold text-jrGreen uppercase tracking-wider mb-0.5">當日焦點行程</div>
@@ -1129,38 +1126,58 @@
             const mapQuery = encodeURIComponent(firstItem.map || currentDayObj.hotel);
             document.getElementById("homeMapsLink").href = `https://maps.google.com/?q=${mapQuery}`;
 
-            // 公告與進度摘要
-            document.getElementById("homeMemoPreview").textContent = appState.memo;
-            document.getElementById("memoTextarea").value = appState.memo;
+            document.getElementById("homeMemoPreview").textContent = tripData.memo;
+            document.getElementById("memoTextarea").value = tripData.memo;
+            document.getElementById("quickNoteTextarea").value = tripData.quickNote;
 
-            const doneCount = appState.checklist.filter(c => c.done).length;
-            document.getElementById("homeChecklistSummary").textContent = `已完成 ${doneCount} / ${appState.checklist.length} 項`;
+            const checklist = tripData.checklist || [];
+            const doneCount = checklist.filter(c => c.done).length;
+            document.getElementById("homeChecklistSummary").textContent = `已完成 ${doneCount} / ${checklist.length} 項`;
 
-            const totalJpy = appState.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-            const totalTwd = Math.round(totalJpy * appState.exchangeRate);
+            const expenses = tripData.expenses || [];
+            const totalJpy = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+            const totalTwd = Math.round(totalJpy * tripData.exchangeRate);
             document.getElementById("homeExpenseSummary").textContent = `¥${totalJpy.toLocaleString()} (NT$${totalTwd.toLocaleString()})`;
         }
 
         window.openDayHighlightModal = function() {
-            const currentDayObj = appState.days.find(d => d.day === appState.selectedDay) || appState.days[0];
+            const currentDayObj = tripData.days.find(d => d.day === uiState.selectedDay) || tripData.days[0];
             showToast(`Day ${currentDayObj.day} 親子提醒：${currentDayObj.kidTip}`);
         };
 
-        // 渲染分頁 2：每日安排時間軸
+        window.saveGroupMemo = function() {
+            const val = document.getElementById("memoTextarea").value.trim();
+            if (val) {
+                tripData.memo = val;
+                syncToCloud();
+                renderHomeTab();
+                closeModal("modal-memo");
+                showToast("主揪公告已同步至雲端！");
+            }
+        };
+
+        window.saveQuickNote = function() {
+            tripData.quickNote = document.getElementById("quickNoteTextarea").value;
+            syncToCloud();
+            closeModal("modal-quicknote");
+            showToast("隨手筆記已雲端同步！");
+        };
+
+        // ==================== 6. 每日行程表渲染與管理 ====================
         function renderScheduleTab() {
-            const dayObj = appState.days.find(d => d.day === appState.selectedDay) || appState.days[0];
+            const dayObj = tripData.days.find(d => d.day === uiState.selectedDay) || tripData.days[0];
             document.getElementById("schedDayTag").textContent = `DAY ${dayObj.day}`;
             document.getElementById("schedDateText").textContent = `2027/0${dayObj.date}`;
             document.getElementById("schedTitleText").textContent = dayObj.title;
             document.getElementById("schedHotelText").innerHTML = `<i class="fa-solid fa-bed mr-1.5 text-jrAccent"></i> 住宿：${dayObj.hotel}`;
             document.getElementById("schedKidTipText").textContent = dayObj.kidTip;
 
-            document.getElementById("dayIndicatorText").textContent = `第 ${dayObj.day} / ${appState.days.length} 天`;
+            document.getElementById("dayIndicatorText").textContent = `第 ${dayObj.day} / ${tripData.days.length} 天`;
             document.getElementById("prevDayBtn").disabled = dayObj.day === 1;
-            document.getElementById("nextDayBtn").disabled = dayObj.day === appState.days.length;
+            document.getElementById("nextDayBtn").disabled = dayObj.day === tripData.days.length;
 
             const tagColors = {
-                "景點漫遊": "bg-emerald-100 text-emerald-800",
+                "推車友善・平緩": "bg-emerald-100 text-emerald-800",
                 "美食餐廳": "bg-orange-100 text-orange-800",
                 "交通移動": "bg-blue-100 text-jrBlue",
                 "購物採買": "bg-purple-100 text-purple-800",
@@ -1168,7 +1185,8 @@
             };
 
             const listEl = document.getElementById("scheduleTimelineList");
-            listEl.innerHTML = dayObj.items.map((item, idx) => {
+            const items = dayObj.items || [];
+            listEl.innerHTML = items.map(item => {
                 const badgeClass = tagColors[item.tag] || "bg-slate-100 text-slate-700";
                 const mapHref = item.map ? `https://maps.google.com/?q=${encodeURIComponent(item.map)}` : null;
 
@@ -1179,13 +1197,13 @@
                                 <span class="font-black text-jrBlue text-xs bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">${item.time}</span>
                                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badgeClass}">${item.tag}</span>
                             </div>
-                            ${appState.isAdmin ? `
+                            ${uiState.isAdmin ? `
                                 <div class="flex items-center space-x-1">
-                                    <button onclick="openScheduleModal('${item.id}')" class="p-1.5 text-slate-400 hover:text-jrBlue" title="編輯">
-                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                    <button onclick="openScheduleModal('${item.id}')" class="px-2 py-1 rounded bg-slate-100 text-jrBlue text-[11px] font-bold hover:bg-blue-100">
+                                        編輯
                                     </button>
-                                    <button onclick="deleteScheduleItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-red-600" title="刪除">
-                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    <button onclick="deleteScheduleItem('${item.id}')" class="px-2 py-1 rounded bg-red-50 text-red-600 text-[11px] font-bold hover:bg-red-100">
+                                        刪除
                                     </button>
                                 </div>
                             ` : ""}
@@ -1204,10 +1222,11 @@
             }).join("");
         }
 
-        // 開啟新增/編輯行程視窗
         window.openScheduleModal = function(itemId = null) {
-            if (!appState.isAdmin) return;
-            const dayObj = appState.days.find(d => d.day === appState.selectedDay);
+            if (!uiState.isAdmin) return;
+            const dayObj = tripData.days.find(d => d.day === uiState.selectedDay);
+            if (!dayObj.items) dayObj.items = [];
+
             if (itemId) {
                 const item = dayObj.items.find(i => i.id === itemId);
                 document.getElementById("schedModalHeading").textContent = `編輯 Day ${dayObj.day} 行程`;
@@ -1221,7 +1240,7 @@
                 document.getElementById("schedModalHeading").textContent = `新增 Day ${dayObj.day} 行程`;
                 document.getElementById("editItemId").value = "";
                 document.getElementById("editItemTime").value = "15:00";
-                document.getElementById("editItemTag").value = "景點漫遊";
+                document.getElementById("editItemTag").value = "推車友善・平緩";
                 document.getElementById("editItemTitle").value = "";
                 document.getElementById("editItemDesc").value = "";
                 document.getElementById("editItemMap").value = "";
@@ -1242,7 +1261,9 @@
                 return;
             }
 
-            const dayObj = appState.days.find(d => d.day === appState.selectedDay);
+            const dayObj = tripData.days.find(d => d.day === uiState.selectedDay);
+            if (!dayObj.items) dayObj.items = [];
+
             if (id) {
                 const idx = dayObj.items.findIndex(i => i.id === id);
                 if (idx !== -1) {
@@ -1255,39 +1276,27 @@
                 });
             }
 
-            persistData();
+            syncToCloud();
             closeModal("modal-schedule-edit");
             renderAll();
-            showToast("行程已更新並同步！");
+            showToast("行程已儲存並同步至雲端！");
         };
 
         window.deleteScheduleItem = function(itemId) {
-            if (!appState.isAdmin) return;
-            const dayObj = appState.days.find(d => d.day === appState.selectedDay);
-            dayObj.items = dayObj.items.filter(i => i.id !== itemId);
-            persistData();
+            if (!uiState.isAdmin) return;
+            const dayObj = tripData.days.find(d => d.day === uiState.selectedDay);
+            dayObj.items = (dayObj.items || []).filter(i => i.id !== itemId);
+            syncToCloud();
             renderAll();
             showToast("已刪除該筆行程");
         };
 
-        // 儲存團體備忘錄
-        window.saveGroupMemo = function() {
-            const val = document.getElementById("memoTextarea").value.trim();
-            if (val) {
-                appState.memo = val;
-                persistData();
-                renderHomeTab();
-                closeModal("modal-memo");
-                showToast("團體公告已更新！");
-            }
-        };
-
-        // ==================== 分頁 3：分帳與匯率計算邏輯 ====================
+        // ==================== 7. 多人分帳與匯率計算邏輯 ====================
         window.updateExchangeRate = function(val) {
             const num = parseFloat(val);
             if (num > 0) {
-                appState.exchangeRate = num;
-                persistData();
+                tripData.exchangeRate = num;
+                syncToCloud();
                 renderExpenseTab();
                 renderHomeTab();
                 showToast(`匯率已更新為 ${num}`);
@@ -1297,7 +1306,7 @@
         window.convertCurrency = function(source) {
             const jpyEl = document.getElementById("calcJpy");
             const twdEl = document.getElementById("calcTwd");
-            const rate = appState.exchangeRate;
+            const rate = tripData.exchangeRate;
 
             if (source === "JPY") {
                 const jpy = parseFloat(jpyEl.value);
@@ -1309,82 +1318,126 @@
         };
 
         function renderExpenseTab() {
-            document.getElementById("exchangeRateInput").value = appState.exchangeRate;
-            const rate = appState.exchangeRate;
+            document.getElementById("exchangeRateInput").value = tripData.exchangeRate;
+            const rate = tripData.exchangeRate;
+            const groups = tripData.groups || DEFAULT_TRIP_DATA.groups;
+            const expenses = tripData.expenses || [];
 
-            // 計算總金額與各分組收支
+            // 填充新增支出視窗的付款人與自訂分攤組別
+            const payerSelect = document.getElementById("expPayer");
+            if (payerSelect) {
+                payerSelect.innerHTML = groups.map(g => `<option value="${g.id}">${g.name}</option>`).join("");
+            }
+            const customBoxes = document.getElementById("customSplitCheckboxes");
+            if (customBoxes) {
+                customBoxes.innerHTML = groups.map(g => `
+                    <label class="flex items-center space-x-1.5 text-xs font-bold text-slate-700 bg-white p-1.5 rounded-lg border border-slate-200">
+                        <input type="checkbox" value="${g.id}" checked class="custom-split-chk rounded text-jrBlue">
+                        <span class="truncate">${g.name}</span>
+                    </label>
+                `).join("");
+            }
+
+            // 填充主揪編輯組別名稱表單
+            const renameContainer = document.getElementById("groupRenameInputs");
+            if (renameContainer) {
+                renameContainer.innerHTML = groups.map(g => `
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-bold text-slate-400 w-14 shrink-0">${g.adults}大人</span>
+                        <input type="text" data-gid="${g.id}" value="${g.name}" class="group-name-input flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-800">
+                    </div>
+                `).join("");
+            }
+
+            // 計算總支出、待退稅與各組應收應付
             let totalJpy = 0;
+            let pendingTaxFreeJpy = 0;
             const paidByGroup = {};
-            const owedByGroup = {};
-            GROUPS.forEach(g => {
-                paidByGroup[g.name] = 0;
-                owedByGroup[g.name] = 0;
+            const shareByGroup = {};
+            groups.forEach(g => {
+                paidByGroup[g.id] = 0;
+                shareByGroup[g.id] = 0;
             });
 
-            appState.expenses.forEach(exp => {
+            const totalAdultsAll = groups.reduce((acc, g) => acc + g.adults, 0) || 11;
+
+            expenses.forEach(exp => {
                 const amt = Number(exp.amount || 0);
                 totalJpy += amt;
-                if (paidByGroup[exp.payer] !== undefined) {
-                    paidByGroup[exp.payer] += amt;
+                if (exp.taxFree) pendingTaxFreeJpy += amt;
+
+                if (paidByGroup[exp.payerId] !== undefined) {
+                    paidByGroup[exp.payerId] += amt;
                 }
 
-                if (exp.split === "11") {
-                    const perHead = amt / 11;
-                    GROUPS.forEach(g => {
-                        owedByGroup[g.name] += perHead * g.heads;
+                // 依據分攤組別的「大人數比例」計算每組應攤金額
+                const targetIds = (exp.splitMode === "custom" && Array.isArray(exp.splitGroups) && exp.splitGroups.length > 0)
+                    ? exp.splitGroups
+                    : groups.map(g => g.id);
+
+                const participatingGroups = groups.filter(g => targetIds.includes(g.id));
+                const totalParticipatingAdults = participatingGroups.reduce((sum, g) => sum + g.adults, 0);
+
+                if (totalParticipatingAdults > 0) {
+                    const perAdultCost = amt / totalParticipatingAdults;
+                    participatingGroups.forEach(g => {
+                        shareByGroup[g.id] += perAdultCost * g.adults;
                     });
-                } else {
-                    // 僅 2 人小額分攤預設歸在墊付組別自身
-                    if (owedByGroup[exp.payer] !== undefined) {
-                        owedByGroup[exp.payer] += amt;
-                    }
                 }
             });
 
             const totalTwd = Math.round(totalJpy * rate);
-            const avgAdultTwd = Math.round((totalJpy / 11) * rate);
+            const avgAdultTwd = Math.round((totalJpy / totalAdultsAll) * rate);
             document.getElementById("totalJpyDisplay").textContent = `¥ ${totalJpy.toLocaleString()}`;
             document.getElementById("totalTwdDisplay").textContent = `約 NT$ ${totalTwd.toLocaleString()}（平均每大人 NT$ ${avgAdultTwd.toLocaleString()}）`;
+            document.getElementById("pendingTaxFreeDisplay").textContent = `¥ ${pendingTaxFreeJpy.toLocaleString()} (約 NT$ ${Math.round(pendingTaxFreeJpy * rate).toLocaleString()})`;
 
-            // 渲染各分組結算
+            // 渲染 7 組結算面板
             const settlementEl = document.getElementById("groupSettlementList");
-            settlementEl.innerHTML = GROUPS.map(g => {
-                const netJpy = Math.round(paidByGroup[g.name] - owedByGroup[g.name]);
+            settlementEl.innerHTML = groups.map(g => {
+                const paid = Math.round(paidByGroup[g.id]);
+                const share = Math.round(shareByGroup[g.id]);
+                const netJpy = paid - share;
                 const netTwd = Math.round(Math.abs(netJpy) * rate);
-                let statusBadge = `<span class="text-slate-500 font-bold">已結清 ¥0</span>`;
+
+                let statusBadge = `<span class="text-slate-500 font-bold text-[11px]">已結清 ¥0</span>`;
                 if (netJpy > 0) {
-                    statusBadge = `<span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg font-black">應收 +¥${netJpy.toLocaleString()} (NT$${netTwd.toLocaleString()})</span>`;
+                    statusBadge = `<span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg font-black text-[11px]">應收 +¥${netJpy.toLocaleString()} (NT$${netTwd.toLocaleString()})</span>`;
                 } else if (netJpy < 0) {
-                    statusBadge = `<span class="text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-lg font-black">應付 -¥${Math.abs(netJpy).toLocaleString()} (NT$${netTwd.toLocaleString()})</span>`;
+                    statusBadge = `<span class="text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-lg font-black text-[11px]">應付 -¥${Math.abs(netJpy).toLocaleString()} (NT$${netTwd.toLocaleString()})</span>`;
                 }
 
                 return `
-                    <div class="flex items-center justify-between text-xs py-2 border-b border-slate-100 last:border-0">
+                    <div class="py-2 border-b border-slate-100 last:border-0 flex items-center justify-between gap-2">
                         <div>
-                            <span class="font-extrabold text-slate-800">${g.name}</span>
-                            <span class="text-[10px] text-slate-400 ml-1">(${g.heads}人份)</span>
+                            <div class="font-extrabold text-slate-800 text-xs">${g.name} <span class="text-[10px] font-normal text-slate-400">(${g.adults}大)</span></div>
+                            <div class="text-[10px] text-slate-400">已墊 ¥${paid.toLocaleString()} ｜ 應攤 ¥${share.toLocaleString()}</div>
                         </div>
-                        <div>${statusBadge}</div>
+                        <div class="shrink-0">${statusBadge}</div>
                     </div>
                 `;
             }).join("");
 
             // 渲染支出明細
-            document.getElementById("expenseCountLabel").textContent = `共 ${appState.expenses.length} 筆`;
+            document.getElementById("expenseCountLabel").textContent = `共 ${expenses.length} 筆`;
             const historyEl = document.getElementById("expenseHistoryList");
-            historyEl.innerHTML = appState.expenses.slice().reverse().map(exp => {
+            historyEl.innerHTML = expenses.slice().reverse().map(exp => {
                 const amt = Number(exp.amount || 0);
                 const twd = Math.round(amt * rate);
-                const isTaxFree = exp.tax === "待機場退稅";
+                const payerObj = groups.find(g => g.id === exp.payerId);
+                const payerName = payerObj ? payerObj.name : "團員";
+                const splitLabel = exp.splitMode === "custom" ? `指定 ${(exp.splitGroups || []).length} 組分攤` : "全體11位大人均分";
+
                 return `
-                    <div class="p-3 rounded-xl bg-warmBg/60 border border-warmBorder flex items-center justify-between gap-2">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
                         <div class="space-y-1">
                             <div class="flex items-center flex-wrap gap-1.5">
+                                <span class="text-[10px] font-bold bg-blue-100 text-jrBlue px-1.5 py-0.5 rounded">${exp.category || "消費"}</span>
                                 <span class="font-black text-slate-900 text-xs">${exp.title}</span>
-                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isTaxFree ? "bg-amber-200 text-amber-950" : "bg-slate-200 text-slate-700"}">${exp.tax}</span>
+                                ${exp.taxFree ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-200 text-amber-950">待機場退稅</span>` : ""}
                             </div>
                             <div class="text-[11px] text-slate-500">
-                                墊付：<strong class="text-slate-700">${exp.payer}</strong> ｜ ${exp.split === "11" ? "11大人均分" : "個人/雙人帳"}
+                                墊付：<strong class="text-slate-700">${payerName}</strong> ｜ ${splitLabel}
                             </div>
                         </div>
                         <div class="text-right shrink-0 flex items-center space-x-2">
@@ -1392,8 +1445,8 @@
                                 <div class="font-black text-jrBlue text-sm">¥${amt.toLocaleString()}</div>
                                 <div class="text-[10px] font-bold text-slate-400">NT$${twd.toLocaleString()}</div>
                             </div>
-                            ${appState.isAdmin ? `
-                                <button onclick="deleteExpense('${exp.id}')" class="text-slate-300 hover:text-red-500 p-1">
+                            ${uiState.isAdmin ? `
+                                <button onclick="deleteExpense('${exp.id}')" class="text-red-400 hover:text-red-600 p-1" title="刪除">
                                     <i class="fa-solid fa-trash text-xs"></i>
                                 </button>
                             ` : ""}
@@ -1403,47 +1456,93 @@
             }).join("");
         }
 
+        window.openExpenseModal = function() {
+            openModal("modal-expense");
+        };
+
+        window.toggleCustomSplitCheckboxes = function() {
+            const mode = document.getElementById("expSplitMode").value;
+            const box = document.getElementById("customSplitGroupBox");
+            if (mode === "custom") {
+                box.classList.remove("hidden");
+            } else {
+                box.classList.add("hidden");
+            }
+        };
+
         window.addExpenseRecord = function() {
             const title = document.getElementById("expTitle").value.trim();
+            const category = document.getElementById("expCategory").value;
             const amount = parseFloat(document.getElementById("expAmount").value);
-            const payer = document.getElementById("expPayer").value;
-            const tax = document.getElementById("expTax").value;
-            const split = document.getElementById("expSplit").value;
+            const payerId = document.getElementById("expPayer").value;
+            const taxFree = document.getElementById("expTax").value === "待機場退稅";
+            const splitMode = document.getElementById("expSplitMode").value;
+
+            let splitGroups = (tripData.groups || []).map(g => g.id);
+            if (splitMode === "custom") {
+                splitGroups = Array.from(document.querySelectorAll(".custom-split-chk:checked")).map(el => el.value);
+                if (splitGroups.length === 0) {
+                    showToast("請至少勾選一個分攤組別");
+                    return;
+                }
+            }
 
             if (!title || isNaN(amount) || amount <= 0) {
                 showToast("請輸入項目名稱與正確日幣金額");
                 return;
             }
 
-            appState.expenses.push({
+            if (!tripData.expenses) tripData.expenses = [];
+            tripData.expenses.push({
                 id: "exp-" + Date.now(),
                 title,
+                category,
                 amount,
-                payer,
-                tax,
-                split,
+                payerId,
+                splitMode,
+                splitGroups,
+                taxFree,
                 date: "5月"
             });
 
             document.getElementById("expTitle").value = "";
             document.getElementById("expAmount").value = "";
-            persistData();
+            syncToCloud();
             closeModal("modal-expense");
             renderAll();
-            showToast("已新增支出紀錄！");
+            showToast("支出紀錄已同步至雲端！");
         };
 
         window.deleteExpense = function(id) {
-            appState.expenses = appState.expenses.filter(e => e.id !== id);
-            persistData();
+            if (!uiState.isAdmin) return;
+            tripData.expenses = (tripData.expenses || []).filter(e => e.id !== id);
+            syncToCloud();
             renderAll();
             showToast("已刪除該筆支出");
         };
 
-        // ==================== 分頁 4：行前清單邏輯 ====================
+        window.saveGroupNames = function() {
+            if (!uiState.isAdmin) return;
+            const inputs = document.querySelectorAll(".group-name-input");
+            inputs.forEach(inp => {
+                const gid = inp.dataset.gid;
+                const newName = inp.value.trim();
+                const grp = (tripData.groups || []).find(g => g.id === gid);
+                if (grp && newName) {
+                    grp.name = newName;
+                }
+            });
+            syncToCloud();
+            closeModal("modal-groups-edit");
+            renderAll();
+            showToast("組別名稱已更新並同步！");
+        };
+
+        // ==================== 8. 行前清單渲染與同步 ====================
         function renderChecklistTab() {
-            const total = appState.checklist.length;
-            const done = appState.checklist.filter(c => c.done).length;
+            const checklist = tripData.checklist || [];
+            const total = checklist.length;
+            const done = checklist.filter(c => c.done).length;
             const pct = total === 0 ? 0 : Math.round((done / total) * 100);
 
             document.getElementById("checklistProgressBar").style.width = `${pct}%`;
@@ -1451,14 +1550,14 @@
             document.getElementById("checklistPercentText").textContent = `${pct}%`;
 
             const categories = [
-                { key: "group", title: "團體共同確認", icon: "fa-users", color: "text-jrBlue" },
-                { key: "kids", title: "帶小孩必備清單（推車 / 常備藥）", icon: "fa-baby-carriage", color: "text-jrAccent" },
-                { key: "docs", title: "證件與退稅 / 交通卡", icon: "fa-passport", color: "text-jrGreen" }
+                { key: "group", title: "團體與住宿確認", icon: "fa-users", color: "text-jrBlue" },
+                { key: "kids", title: "帶未滿5歲小孩必備", icon: "fa-baby-carriage", color: "text-jrAccent" },
+                { key: "docs", title: "證件・退稅・日本交通卡", icon: "fa-passport", color: "text-jrGreen" }
             ];
 
             const container = document.getElementById("checklistContainer");
             container.innerHTML = categories.map(cat => {
-                const items = appState.checklist.filter(c => c.category === cat.key);
+                const items = checklist.filter(c => c.category === cat.key);
                 return `
                     <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2.5">
                         <h3 class="font-black text-sm flex items-center ${cat.color}">
@@ -1471,7 +1570,7 @@
                                         <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleChecklistItem('${item.id}')" class="mt-0.5 w-4 h-4 rounded text-jrBlue focus:ring-jrBlue">
                                         <span class="text-xs font-bold leading-snug ${item.done ? "line-through text-slate-400" : "text-slate-800"}">${item.text}</span>
                                     </label>
-                                    ${appState.isAdmin ? `
+                                    ${uiState.isAdmin ? `
                                         <button onclick="deleteChecklistItem('${item.id}')" class="text-slate-300 hover:text-red-500 px-1">
                                             <i class="fa-solid fa-xmark text-xs"></i>
                                         </button>
@@ -1485,10 +1584,10 @@
         }
 
         window.toggleChecklistItem = function(id) {
-            const item = appState.checklist.find(c => c.id === id);
+            const item = (tripData.checklist || []).find(c => c.id === id);
             if (item) {
                 item.done = !item.done;
-                persistData();
+                syncToCloud();
                 renderChecklistTab();
                 renderHomeTab();
             }
@@ -1501,37 +1600,43 @@
                 showToast("請輸入準備項目名稱");
                 return;
             }
-            appState.checklist.push({
+            if (!tripData.checklist) tripData.checklist = [];
+            tripData.checklist.push({
                 id: "chk-" + Date.now(),
                 category,
                 text,
                 done: false
             });
             document.getElementById("chkText").value = "";
-            persistData();
+            syncToCloud();
             closeModal("modal-checklist");
             renderAll();
-            showToast("已加入行前清單！");
+            showToast("已加入清單並同步至雲端！");
         };
 
         window.deleteChecklistItem = function(id) {
-            appState.checklist = appState.checklist.filter(c => c.id !== id);
-            persistData();
+            if (!uiState.isAdmin) return;
+            tripData.checklist = (tripData.checklist || []).filter(c => c.id !== id);
+            syncToCloud();
             renderAll();
         };
 
-        // ==================== 日文常用句與全螢幕放大卡 ====================
+        // ==================== 9. 日文常用句與全螢幕放大卡 ====================
         function renderJapanesePhrases() {
             const list = document.getElementById("jpPhraseList");
             list.innerHTML = JP_PHRASES.map(p => `
-                <button onclick="openJpZoom('${p.cat}', '${p.jp}', '${p.tw}')" class="w-full text-left bg-warmBg/70 hover:bg-blue-50 border border-warmBorder rounded-2xl p-3 transition flex items-center justify-between gap-2">
-                    <div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
+                    <div class="flex items-center justify-between">
                         <span class="text-[10px] font-extrabold bg-jrBlue text-white px-2 py-0.5 rounded">${p.cat}</span>
-                        <div class="font-jp font-black text-slate-900 text-sm mt-1">${p.jp}</div>
-                        <div class="text-xs text-slate-500 mt-0.5">${p.tw}</div>
+                        <button onclick="openJpZoom('${p.cat}', '${p.jp}', '${p.tw}')" class="text-[11px] font-black text-jrBlue bg-blue-100 hover:bg-blue-200 px-2.5 py-1 rounded-lg flex items-center space-x-1">
+                            <i class="fa-solid fa-expand"></i>
+                            <span>點擊全螢幕放大給店員看</span>
+                        </button>
                     </div>
-                    <i class="fa-solid fa-up-right-and-down-left-from-center text-jrBlue text-xs shrink-0"></i>
-                </button>
+                    <div class="font-jp font-black text-slate-900 text-sm">${p.jp}</div>
+                    <div class="text-[11px] text-slate-400 italic">${p.romaji}</div>
+                    <div class="text-xs font-semibold text-slate-600">${p.tw}</div>
+                </div>
             `).join("");
         }
 
@@ -1546,7 +1651,7 @@
             openJpZoom("計程車司機請看這張", jpAddr, twTitle);
         };
 
-        // ==================== 通用 Modal 與 Toast 控制 ====================
+        // ==================== 10. 通用 Modal 與 Toast 控制 ====================
         window.openModal = function(id) {
             document.getElementById(id).classList.remove("hidden");
         };
@@ -1566,8 +1671,8 @@
             }, 2600);
         };
 
-        // 啟動應用程式
-        initStorage();
+        // 啟動 Firebase 雲端同步與頁面渲染
+        initFirebaseSync();
     </script>
 </body>
 </html>
