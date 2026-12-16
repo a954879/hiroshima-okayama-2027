@@ -72,7 +72,7 @@
                     🟡 連線中...
                 </span>
             </div>
-            <!-- 身分切換按鈕 (團員瀏覽模式 vs 主揪邱子) -->
+            <!-- 身分切換按鈕 (一般團員模式 vs 主揪邱子) -->
             <button onclick="toggleUserRole()" id="roleToggleBtn" class="flex items-center space-x-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition px-2.5 py-1 rounded-full text-xs font-bold border border-white/30">
                 <i class="fa-solid fa-user text-blue-200" id="roleIcon"></i>
                 <span id="roleText">一般團員模式</span>
@@ -92,7 +92,7 @@
                         廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-bold text-slate-500 mt-0.5">
-                        2027/05/13 (四) – 05/18 (二) ｜ 廣島 IN ⇄ 岡山 OUT (15:55)
+                        2027/05/13 (四) – 05/18 (二) ｜ 廣島 IN ➔ 岡山 OUT (15:55)
                     </p>
                 </div>
                 <div class="h-1.5 w-full jr-stripe"></div>
@@ -168,7 +168,7 @@
                     </div>
                     <div>
                         <div class="font-black text-jrBlue text-sm leading-tight">日文常用句</div>
-                        <div class="text-[11px] font-semibold text-blue-700 mt-0.5">11大1小・推車・公費</div>
+                        <div class="text-[11px] font-semibold text-blue-700 mt-0.5">11大1小・推車・退稅</div>
                     </div>
                 </button>
 
@@ -249,7 +249,7 @@
                 </div>
                 <div class="h-7 w-[1px] bg-white/20"></div>
                 <div>
-                    <span class="text-blue-200 block text-[11px]">邱子公費剩餘現金</span>
+                    <span class="text-blue-200 block text-[11px]">邱子手頭剩餘公費</span>
                     <span class="font-extrabold text-sm text-amber-300" id="homePoolRemainSummary">¥110,000</span>
                 </div>
                 <button onclick="switchTab('expense')" class="bg-amber-400 text-jrDark font-extrabold px-3 py-1.5 rounded-xl text-xs active:scale-95 transition">
@@ -296,7 +296,7 @@
             </div>
         </section>
 
-        <!-- ==================== 分頁 3：公費與分帳 (公費池 + 多退少補結算) ==================== -->
+        <!-- ==================== 分頁 3：公費分帳 (公費池 + 合理收款 + 多退少補結算) ==================== -->
         <section id="tab-expense" class="tab-content hidden space-y-4">
             
             <!-- 1. 公費池核心儀表板 -->
@@ -321,7 +321,7 @@
                     </div>
                 </div>
 
-                <!-- 3 欄統計小卡：公費總額 / 公費已支出 / 目前每人平均花費 -->
+                <!-- 3 欄統計小卡：公費總額 / 公費已支出 / 平均每人花費 -->
                 <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-center">
                     <div class="bg-white/10 rounded-xl p-2">
                         <div class="text-[10px] text-blue-200">公費總額</div>
@@ -344,21 +344,25 @@
                 </div>
             </div>
 
-            <!-- 2. 公費收款確認區 (7 組收齊狀態) -->
+            <!-- 2. 公費收款確認區 (邱子為保管人免向自己收款，僅勾選其他 6 組) -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-extrabold text-jrBlue text-sm flex items-center">
-                        <i class="fa-solid fa-hand-holding-dollar text-jrGreen mr-1.5"></i> 公費收款確認區（交給邱子）
-                    </h3>
-                    <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full" id="poolCollectedBadge">已收齊 0 / 11 人</span>
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h3 class="font-extrabold text-jrBlue text-sm flex items-center">
+                            <i class="fa-solid fa-hand-holding-dollar text-jrGreen mr-1.5"></i> 公費收款確認區
+                        </h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">追蹤其他團員是否已將日圓現金交給保管人邱子（幼兒免繳）。</p>
+                    </div>
+                    <span class="shrink-0 text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full text-right" id="poolCollectedBadge">
+                        其他團員已收齊 0 / 10 人（另含邱子自備 1 人）
+                    </span>
                 </div>
-                <p class="text-[11px] text-slate-500">點擊勾選確認各組是否已將預繳日圓現金交給主揪邱子（未滿 5 歲幼兒免繳）。</p>
                 <div id="poolCollectionList" class="divide-y divide-slate-100">
-                    <!-- JS 動態渲染 7 組公費繳交勾選 -->
+                    <!-- JS 動態渲染：邱子固定為「主揪自備・免向自己收款」，其餘 6 組可勾選 -->
                 </div>
             </div>
 
-            <!-- 3. 「多退少補」各組最終結算表 -->
+            <!-- 3. 「多退少補」最終結算表 -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-warmBorder space-y-2.5">
                 <div class="flex items-center justify-between">
                     <h3 class="font-extrabold text-slate-900 text-sm flex items-center">
@@ -369,7 +373,7 @@
                     </button>
                 </div>
                 <p class="text-[11px] text-slate-500 leading-relaxed">
-                    公式：<strong>已繳公費 ＋ 個人自費代墊 － 應分攤總額</strong>。正數由邱子從公費餘額退還，負數需補繳給邱子。
+                    公式：<strong>已繳公費 ＋ 個人自費代墊 － 應分攤總額</strong>。邱子本人顯示自留結餘／補貼；其他團員顯示由邱子退還或補繳給邱子。
                 </p>
                 <div id="groupSettlementList" class="divide-y divide-slate-100">
                     <!-- JS 動態渲染 7 組退補計算結果 -->
@@ -445,7 +449,7 @@
             <div id="checklistContainer" class="space-y-4"></div>
         </section>
 
-        <!-- ==================== 分頁 5：票券 & 交通退稅指南 ==================== -->
+        <!-- ==================== 分頁 5：交通退稅指南 ==================== -->
         <section id="tab-transport" class="tab-content hidden space-y-4">
             <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 shadow-sm">
                 <div class="flex items-center space-x-2 text-amber-900 font-black text-sm mb-1.5">
@@ -692,16 +696,16 @@
                 </button>
             </div>
 
-            <!-- 付款來源選擇 (核心模式切換) -->
+            <!-- 付款來源選擇 -->
             <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">付款來源</label>
                 <select id="expPaymentSource" onchange="togglePaymentSourceUI()" class="w-full rounded-xl border-2 border-jrBlue/30 bg-blue-50/50 px-3 py-2 text-xs font-black text-jrBlue">
                     <option value="pool">💰 公費現金支付（從邱子公費包扣款）</option>
-                    <option value="advance">💳 團員個人/分組代墊（先刷卡或自費代付）</option>
+                    <option value="advance">💳 團員個人／分組代墊（先刷卡或自費代付）</option>
                 </select>
             </div>
 
-            <!-- 僅在「團員個人/分組代墊」時顯示的代墊人選擇 -->
+            <!-- 僅在「團員個人／分組代墊」時顯示的代墊人選擇 -->
             <div id="expAdvancerBox" class="hidden">
                 <label class="block text-xs font-bold text-slate-600 mb-1">誰先自費/刷卡代墊？</label>
                 <select id="expPayer" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white"></select>
@@ -854,7 +858,7 @@
 
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
-        // 獨立路徑隔離：hiroshima_trip_2027
+        // 獨立路徑隔離：hiroshima_trip_2027（絕不影響舊專案資料）
         const tripRef = database.ref('hiroshima_trip_2027');
 
         // 安全轉換 Firebase 物件/陣列工具（徹底避免 RTDB 刪除空陣列造成的假資料重生問題）
@@ -881,12 +885,12 @@
             poolPerAdult: 10000, // 每位大人預繳公費 ¥10,000（共 11 大人 = ¥110,000）
             groups: [
                 { id: "g1", name: "邱子 (主揪)", adults: 1, poolPaid: true },
-                { id: "g2", name: "單身男 2", adults: 1, poolPaid: false },
-                { id: "g3", name: "單身男 3", adults: 1, poolPaid: false },
-                { id: "g4", name: "情侶組 A", adults: 2, poolPaid: false },
-                { id: "g5", name: "情侶組 B", adults: 2, poolPaid: false },
-                { id: "g6", name: "情侶組 C", adults: 2, poolPaid: false },
-                { id: "g7", name: "小家庭組 (2大1小)", adults: 2, poolPaid: false }
+                { id: "g2", name: "情侶組 1", adults: 2, poolPaid: false },
+                { id: "g3", name: "情侶組 2", adults: 2, poolPaid: false },
+                { id: "g4", name: "情侶組 3", adults: 2, poolPaid: false },
+                { id: "g5", name: "小家庭 (2大1小)", adults: 2, poolPaid: false },
+                { id: "g6", name: "單身男子 A", adults: 1, poolPaid: false },
+                { id: "g7", name: "單身男子 B", adults: 1, poolPaid: false }
             ],
             days: [
                 {
@@ -1021,8 +1025,7 @@
         let tripData = JSON.parse(JSON.stringify(DEFAULT_TRIP_DATA));
 
         function initFirebaseSync() {
-            // 1. 先從 localStorage 載入快取，確保離線或載入瞬間畫面立即可用
-            const cached = localStorage.getItem("hiroshima_trip_2027_v2_cache");
+            const cached = localStorage.getItem("hiroshima_trip_2027_v3_cache");
             if (cached) {
                 try {
                     const parsed = JSON.parse(cached);
@@ -1038,9 +1041,11 @@
                     console.warn("Cache parse error:", e);
                 }
             }
+            // 強制確保邱子 (g1) 身為公費保管人始終標記為已自備公費
+            normalizeGroups(tripData.groups);
             renderAll();
 
-            // 2. 監聽 Firebase 連線狀態 (.info/connected)
+            // 監聽 Firebase 連線狀態 (.info/connected)
             const connectedRef = database.ref(".info/connected");
             connectedRef.on("value", (snap) => {
                 const badge = document.getElementById("syncStatusBadge");
@@ -1053,18 +1058,17 @@
                 }
             });
 
-            // 3. 監聽 hiroshima_trip_2027 節點即時資料變更
+            // 監聽 hiroshima_trip_2027 節點即時資料變更
             tripRef.on("value", (snapshot) => {
                 const val = snapshot.val();
                 if (val === null) {
-                    // 首次建立雲端節點，寫入初始結構（expenses 為空物件 {}，絕不塞入任何假帳）
                     const initialPayload = {
                         ...DEFAULT_TRIP_DATA,
-                        expensesMap: {}
+                        expensesMap: {},
+                        checklistMap: toIdMap(DEFAULT_TRIP_DATA.checklist)
                     };
                     tripRef.set(initialPayload);
                 } else {
-                    // 優先讀取 expensesMap（物件字典，徹底防止 Firebase 刪除空陣列問題），同時相容 expenses
                     const loadedExpenses = val.expensesMap !== undefined
                         ? toSafeArray(val.expensesMap)
                         : toSafeArray(val.expenses);
@@ -1075,10 +1079,13 @@
                         ? toSafeArray(val.checklistMap)
                         : toSafeArray(val.checklist);
 
+                    const finalGroups = loadedGroups.length > 0 ? loadedGroups : DEFAULT_TRIP_DATA.groups;
+                    normalizeGroups(finalGroups);
+
                     tripData = {
                         exchangeRate: Number(val.exchangeRate) || DEFAULT_TRIP_DATA.exchangeRate,
                         poolPerAdult: val.poolPerAdult !== undefined ? Number(val.poolPerAdult) : DEFAULT_TRIP_DATA.poolPerAdult,
-                        groups: loadedGroups.length > 0 ? loadedGroups : DEFAULT_TRIP_DATA.groups,
+                        groups: finalGroups,
                         days: loadedDays.length > 0 ? loadedDays : DEFAULT_TRIP_DATA.days,
                         expenses: loadedExpenses,
                         checklist: loadedChecklist,
@@ -1086,7 +1093,7 @@
                         quickNote: val.quickNote !== undefined ? val.quickNote : DEFAULT_TRIP_DATA.quickNote
                     };
 
-                    localStorage.setItem("hiroshima_trip_2027_v2_cache", JSON.stringify(tripData));
+                    localStorage.setItem("hiroshima_trip_2027_v3_cache", JSON.stringify(tripData));
                     renderAll();
                 }
             }, (error) => {
@@ -1095,9 +1102,18 @@
             });
         }
 
+        // 確保主揪邱子 (g1) 始終為保管人自備狀態
+        function normalizeGroups(groupsArr) {
+            (groupsArr || []).forEach(g => {
+                if (g && g.id === "g1") {
+                    g.poolPaid = true;
+                }
+            });
+        }
+
         function syncToCloud() {
-            localStorage.setItem("hiroshima_trip_2027_v2_cache", JSON.stringify(tripData));
-            // 同時將 expenses 與 checklist 轉成 ID Map 寫入，確保刪除至 0 筆時在雲端狀態完全精準
+            normalizeGroups(tripData.groups);
+            localStorage.setItem("hiroshima_trip_2027_v3_cache", JSON.stringify(tripData));
             const payload = {
                 exchangeRate: tripData.exchangeRate,
                 poolPerAdult: tripData.poolPerAdult,
@@ -1227,7 +1243,6 @@
             const doneCount = checklist.filter(c => c.done).length;
             document.getElementById("homeChecklistSummary").textContent = `已完成 ${doneCount} / ${checklist.length} 項`;
 
-            // 計算公費剩餘現金摘要
             const groups = toSafeArray(tripData.groups);
             const totalAdults = groups.reduce((s, g) => s + Number(g.adults || 0), 0) || 11;
             const poolTotal = totalAdults * Number(tripData.poolPerAdult || 10000);
@@ -1389,7 +1404,7 @@
             showToast("已刪除該筆行程");
         };
 
-        // ==================== 7. 公費池 ＋ 多退少補結算邏輯 ====================
+        // ==================== 7. 公費池 ＋ 合理收款 ＋ 多退少補結算邏輯 ====================
         window.updateExchangeRate = function(val) {
             const num = parseFloat(val);
             if (num > 0) {
@@ -1433,13 +1448,15 @@
         };
 
         window.togglePoolPaid = function(groupId) {
+            // 邱子 (g1) 為保管人本人，不可取消勾選
+            if (groupId === "g1") return;
             const groups = toSafeArray(tripData.groups);
             const grp = groups.find(g => g.id === groupId);
             if (grp) {
                 grp.poolPaid = !grp.poolPaid;
                 syncToCloud();
                 renderExpenseTab();
-                showToast(`${grp.name} 公費狀態已更新`);
+                showToast(`${grp.name} 公費繳交狀態已更新`);
             }
         };
 
@@ -1448,6 +1465,7 @@
             const rate = Number(tripData.exchangeRate) || 0.215;
             const poolPerAdult = Number(tripData.poolPerAdult) || 10000;
             const groups = toSafeArray(tripData.groups);
+            normalizeGroups(groups);
             const expenses = toSafeArray(tripData.expenses);
 
             // 填充新增支出視窗的代墊人與自訂分攤組別
@@ -1529,32 +1547,59 @@
             document.getElementById("avgPerAdultJpy").textContent = `¥${avgPerAdultJpy.toLocaleString()}`;
             document.getElementById("pendingTaxFreeDisplay").textContent = `¥ ${pendingTaxFreeJpy.toLocaleString()} (約 NT$ ${Math.round(pendingTaxFreeJpy * rate).toLocaleString()})`;
 
-            // 2. 渲染公費收款確認區
-            const paidAdultsCount = groups.filter(g => g.poolPaid).reduce((sum, g) => sum + Number(g.adults || 0), 0);
-            document.getElementById("poolCollectedBadge").textContent = `已收齊 ${paidAdultsCount} / ${totalAdultsAll} 人`;
+            // 2. 渲染公費收款確認區（徹底修正：邱子本人不出現「尚未收款」與勾選框）
+            const otherGroups = groups.filter(g => g.id !== "g1");
+            const otherTotalAdults = otherGroups.reduce((sum, g) => sum + Number(g.adults || 0), 0);
+            const otherPaidAdults = otherGroups.filter(g => g.poolPaid).reduce((sum, g) => sum + Number(g.adults || 0), 0);
+            const keeperGroup = groups.find(g => g.id === "g1");
+            const keeperAdults = keeperGroup ? Number(keeperGroup.adults || 1) : 1;
+
+            document.getElementById("poolCollectedBadge").textContent = `其他團員已收齊 ${otherPaidAdults} / ${otherTotalAdults} 人（另含邱子自備 ${keeperAdults} 人）`;
 
             const collectionEl = document.getElementById("poolCollectionList");
             collectionEl.innerHTML = groups.map(g => {
                 const requiredJpy = Number(g.adults || 1) * poolPerAdult;
+
+                // 邱子本人（g1）專屬固定資訊列：無勾選框，明確標示主揪自備並計入公費總額
+                if (g.id === "g1") {
+                    return `
+                        <div class="py-2.5 px-2.5 my-1 rounded-xl bg-amber-50/90 border border-amber-200 flex items-center justify-between gap-2">
+                            <div class="flex items-center space-x-2.5">
+                                <div class="w-5 h-5 rounded-md bg-jrBlue text-amber-300 flex items-center justify-center text-[11px] shrink-0">
+                                    <i class="fa-solid fa-crown"></i>
+                                </div>
+                                <div>
+                                    <div class="font-black text-xs text-jrBlue">${g.name}（公費保管人）</div>
+                                    <div class="text-[10px] text-amber-900 font-semibold">主揪自備 ¥${requiredJpy.toLocaleString()}・已直接計入公費總額（免向自己收款）</div>
+                                </div>
+                            </div>
+                            <span class="shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full bg-jrBlue text-amber-300">
+                                保管人自備
+                            </span>
+                        </div>
+                    `;
+                }
+
+                // 其他 6 組團員：可勾選確認是否已交給邱子
                 return `
-                    <div class="py-2 flex items-center justify-between gap-2">
+                    <div class="py-2.5 flex items-center justify-between gap-2">
                         <label class="flex items-center space-x-2.5 cursor-pointer flex-1">
                             <input type="checkbox" ${g.poolPaid ? "checked" : ""} onchange="togglePoolPaid('${g.id}')" class="w-4 h-4 rounded text-jrGreen focus:ring-jrGreen">
                             <div>
-                                <div class="font-extrabold text-xs ${g.poolPaid ? "text-slate-800" : "text-slate-600"}">${g.name}</div>
+                                <div class="font-extrabold text-xs ${g.poolPaid ? "text-slate-900" : "text-slate-600"}">${g.name}</div>
                                 <div class="text-[10px] text-slate-400">應繳 ¥${requiredJpy.toLocaleString()} (${g.adults}大人)</div>
                             </div>
                         </label>
                         <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
                             g.poolPaid ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"
                         }">
-                            ${g.poolPaid ? "已繳給邱子" : "尚未收款"}
+                            ${g.poolPaid ? "已交給邱子" : "尚未繳交"}
                         </span>
                     </div>
                 `;
             }).join("");
 
-            // 3. 渲染「多退少補」最終結算表
+            // 3. 渲染「多退少補」最終結算表（徹底修正：邱子本人不出現「邱子退還給自己」）
             // 公式：已繳公費 + 個人自費代墊 - 應分攤總額
             const settlementEl = document.getElementById("groupSettlementList");
             settlementEl.innerHTML = groups.map(g => {
@@ -1563,12 +1608,27 @@
                 const share = Math.round(shareByGroup[g.id] || 0);
                 const netJpy = deposited + advanced - share;
                 const netTwd = Math.round(Math.abs(netJpy) * rate);
+                const isKeeper = g.id === "g1";
 
-                let resultBadge = `<span class="text-slate-500 font-bold text-[11px]">剛好打平 ¥0</span>`;
-                if (netJpy > 0) {
-                    resultBadge = `<span class="text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-xl font-black text-xs">邱子退還 ¥${netJpy.toLocaleString()}</span>`;
-                } else if (netJpy < 0) {
-                    resultBadge = `<span class="text-red-800 bg-red-100 border border-red-300 px-2.5 py-1 rounded-xl font-black text-xs">需補繳給邱子 ¥${Math.abs(netJpy).toLocaleString()}</span>`;
+                let resultBadge = "";
+                if (isKeeper) {
+                    // 邱子本人結算語意：自留結餘 / 自掏補貼 / 剛好打平
+                    if (netJpy > 0) {
+                        resultBadge = `<span class="text-jrBlue bg-blue-100 border border-blue-300 px-2.5 py-1 rounded-xl font-black text-xs">邱子自留結餘 ¥${netJpy.toLocaleString()}</span>`;
+                    } else if (netJpy < 0) {
+                        resultBadge = `<span class="text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-xl font-black text-xs">邱子自掏補貼 ¥${Math.abs(netJpy).toLocaleString()}</span>`;
+                    } else {
+                        resultBadge = `<span class="text-slate-600 bg-slate-100 px-2.5 py-1 rounded-xl font-bold text-xs">剛好打平 ¥0</span>`;
+                    }
+                } else {
+                    // 其他團員結算語意：邱子退還 / 需補繳給邱子 / 已結清
+                    if (netJpy > 0) {
+                        resultBadge = `<span class="text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-xl font-black text-xs">邱子退還 ¥${netJpy.toLocaleString()}</span>`;
+                    } else if (netJpy < 0) {
+                        resultBadge = `<span class="text-red-800 bg-red-100 border border-red-300 px-2.5 py-1 rounded-xl font-black text-xs">需補繳給邱子 ¥${Math.abs(netJpy).toLocaleString()}</span>`;
+                    } else {
+                        resultBadge = `<span class="text-slate-600 bg-slate-100 px-2.5 py-1 rounded-xl font-bold text-xs">已結清 ¥0</span>`;
+                    }
                 }
 
                 return `
@@ -1576,7 +1636,7 @@
                         <div class="space-y-0.5">
                             <div class="font-black text-slate-900 text-xs">${g.name}</div>
                             <div class="text-[10px] text-slate-500">
-                                公費 ¥${deposited.toLocaleString()} ${advanced > 0 ? `+ 代墊 ¥${advanced.toLocaleString()}` : ""} － 應攤 ¥${share.toLocaleString()}
+                                ${isKeeper ? "自備公費" : "已繳公費"} ¥${deposited.toLocaleString()} ${advanced > 0 ? `+ 代墊 ¥${advanced.toLocaleString()}` : ""} － 應攤 ¥${share.toLocaleString()}
                             </div>
                             ${netJpy !== 0 ? `<div class="text-[10px] text-slate-400">約合台幣 NT$ ${netTwd.toLocaleString()}</div>` : ""}
                         </div>
