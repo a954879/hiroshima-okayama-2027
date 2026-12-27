@@ -189,4 +189,2057 @@
                         <span class="bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-md">有露台</span>
                     </div>
                     <div class="grid grid-cols-2 gap-1.5 pt-1">
-                        <button onclick="copyText('広島県広島市南区西荒神町 1-38', '已複製廣島飯店地址')" class="bg-paper hover:bg-
+                        <button onclick="copyText('広島県広島市南区西荒神町 1-38', '已複製廣島飯店地址')" class="bg-paper hover:bg-stone-200 text-jrNavy border border-stone-300 text-[11px] font-bold py-1.5 rounded-lg">複製日文地址</button>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Randor+Hotel+Hiroshima+Prestige" target="_blank" rel="noopener noreferrer" class="bg-jrNavy text-white text-[11px] font-bold py-1.5 rounded-lg text-center">Google Maps</a>
+                    </div>
+                </div>
+
+                <div class="ticket-card rounded-2xl p-3.5 space-y-2 border-l-4 border-l-jrRed">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black bg-jrBlue text-white px-2 py-0.5 rounded">5/16–5/18（2 晚）</span>
+                        <span class="text-[10px] font-bold text-jrRed">15:00 後自助入住</span>
+                    </div>
+                    <div class="font-black text-sm text-jrNavy">GRAND BASE Okayama Ekimae</div>
+                    <div class="text-[11px] text-slate-600 mono">岡山県岡山市北区駅前町 1-10-7-1</div>
+                    <div class="flex flex-wrap gap-1">
+                        <span class="bg-red-50 text-jrRed border border-red-200 text-[10px] font-black px-2 py-0.5 rounded-md">無寄放行李</span>
+                        <span class="bg-red-50 text-jrRed border border-red-200 text-[10px] font-black px-2 py-0.5 rounded-md">無洗衣機</span>
+                        <span class="bg-red-50 text-jrRed border border-red-200 text-[10px] font-black px-2 py-0.5 rounded-md">禁宅急便</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                        <button onclick="copyText('岡山県岡山市北区駅前町 1-10-7-1', '已複製岡山飯店地址')" class="bg-paper hover:bg-stone-200 text-jrNavy border border-stone-300 text-[11px] font-bold py-1.5 rounded-lg">複製日文地址</button>
+                        <a href="https://www.google.com/maps/search/?api=1&query=GRAND+BASE+Okayama+Ekimae" target="_blank" rel="noopener noreferrer" class="bg-jrNavy text-white text-[11px] font-bold py-1.5 rounded-lg text-center">Google Maps</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- D1–D6 日期切換列 -->
+            <div id="dayTabsBar" class="flex space-x-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+            <!-- 單日詳細時間軸 -->
+            <div id="dayDetailContainer" class="ticket-card rounded-2xl p-4 space-y-3"></div>
+        </section>
+
+        <!-- ==================== 分頁二：美食探索 (food) ==================== -->
+        <section id="tab-food" class="tab-panel hidden space-y-4">
+
+            <!-- 核心主入口卡片 -->
+            <div class="ticket-card rounded-2xl p-4 space-y-3 border-t-4 border-t-jrBlue">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h2 class="font-black text-jrNavy text-base flex items-center">
+                            <i data-lucide="utensils" class="w-4 h-4 text-stationAmber mr-1.5"></i>美食探索與口袋名單
+                        </h2>
+                        <p class="text-[11px] text-slate-500 mt-0.5">無認領看板負擔，找到想吃的店可直接複製丟 LINE 揪團。</p>
+                    </div>
+                </div>
+                <button onclick="openTabelogModal()" class="w-full bg-jrBlue hover:bg-jrNavy text-white font-black text-sm py-3 px-4 rounded-xl shadow-sm active:scale-[0.99] transition flex items-center justify-center">
+                    🔎 Tabelog 條件搜尋模板（v6.1）
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="quickGoogleMapsNearby()" class="bg-setoTeal hover:opacity-90 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center active:scale-95 transition">
+                        📍 GPS 附近找店
+                    </button>
+                    <button onclick="openFoodModal(null)" class="bg-stationAmber hover:opacity-90 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center active:scale-95 transition">
+                        ➕ 新增口袋餐廳
+                    </button>
+                </div>
+            </div>
+
+            <!-- 口袋名單篩選列 -->
+            <div class="ticket-card rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <button onclick="sortFoodsByGps()" class="flex-1 bg-jrNavy hover:opacity-90 text-white text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center active:scale-95 transition">
+                        📍 GPS 由近到遠排序
+                    </button>
+                    <span id="foodGpsStatus" class="shrink-0 text-[10px] font-bold mono bg-paper border border-stone-300 text-slate-600 px-2.5 py-1.5 rounded-full">未定位</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <select id="foodFilterArea" onchange="renderFoodList()" class="rounded-lg border border-stone-300 bg-paper px-2 py-1.5 text-[11px] font-bold">
+                        <option value="all">全部區域</option>
+                        <option value="hiroshima_station">廣島站周邊</option>
+                        <option value="hiroshima_city">廣島市區</option>
+                        <option value="onomichi">尾道</option>
+                        <option value="miyajima">宮島</option>
+                        <option value="kurashiki">倉敷</option>
+                        <option value="okayama_city">岡山</option>
+                    </select>
+                    <select id="foodFilterStatus" onchange="renderFoodList()" class="rounded-lg border border-stone-300 bg-paper px-2 py-1.5 text-[11px] font-bold">
+                        <option value="all">全部狀態</option>
+                        <option value="口袋名單">口袋名單</option>
+                        <option value="已預約確認">已預約確認</option>
+                        <option value="現場候位">現場候位</option>
+                        <option value="已吃過">已吃過</option>
+                    </select>
+                    <input type="text" id="foodFilterSearch" oninput="renderFoodList()" placeholder="關鍵字搜尋..." class="rounded-lg border border-stone-300 bg-paper px-2 py-1.5 text-[11px] font-semibold focus:outline-none focus:border-jrBlue">
+                </div>
+                <div id="foodTagFilterRow" class="flex flex-wrap gap-1"></div>
+            </div>
+
+            <!-- 口袋名單卡片容器 -->
+            <div id="foodListContainer" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== 分頁三：交通票券試算 (transit) ==================== -->
+        <section id="tab-transit" class="tab-panel hidden space-y-4">
+
+            <!-- 清楚結論卡 -->
+            <div class="ticket-card rounded-2xl p-4 border-l-4 border-l-setoTeal space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="bg-setoTeal text-white text-[10px] font-black px-2 py-0.5 rounded">最佳 CP 值結論</span>
+                    <span class="text-[11px] font-bold text-setoTeal">不買 JR 周遊券</span>
+                </div>
+                <h2 class="font-black text-jrNavy text-base">全程單買 ＋ 5/14 尾道巴士套票 ＋ 渡輪團體票最省</h2>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    每位大人基礎總計約 <strong class="mono text-jrBlue">¥14,530</strong>（<span class="mono" id="transitPlan1Twd"></span>）；含 D1+D3 市區廣電預估約 <strong class="mono text-jrBlue">¥14,890</strong>。
+                    相較於 JR 岡山・廣島・山口 5 日周遊券方案（<strong class="mono">¥20,230</strong>），每人省下約 <strong class="mono text-setoTeal">¥5,340–¥5,700</strong>，11 位大人合計省下約 <strong class="mono text-setoTeal">¥62,700</strong>（<span class="mono" id="transitSaveGroupTwd"></span>）。
+                </p>
+            </div>
+
+            <!-- 3 方案完整比較表 -->
+            <div class="ticket-card rounded-2xl p-4 space-y-2.5">
+                <h3 class="font-black text-jrNavy text-sm">3 方案成人單人總成本比較</h3>
+                <div class="overflow-x-auto rounded-xl border border-stone-200">
+                    <table class="w-full text-[11px] text-left border-collapse">
+                        <thead class="bg-jrNavy text-white">
+                            <tr>
+                                <th class="p-2 whitespace-nowrap">方案</th>
+                                <th class="p-2 whitespace-nowrap">日幣總額</th>
+                                <th class="p-2 whitespace-nowrap">約合台幣</th>
+                                <th class="p-2">內容摘要</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-200">
+                            <tr class="bg-emerald-50/70">
+                                <td class="p-2 font-black text-setoTeal whitespace-nowrap">★ 方案一（冠軍）<br>尾道套票＋單買</td>
+                                <td class="p-2 font-black mono text-setoTeal whitespace-nowrap">¥14,530</td>
+                                <td class="p-2 font-bold mono whitespace-nowrap" id="tblPlan1Twd">NT$ 3,124</td>
+                                <td class="p-2 text-slate-700">含機場巴士 ¥2,500、尾道套票 ¥3,900、廣電 ¥600、宮島 ¥1,260、新幹線自由席 ¥5,610、倉敷 ¥660。</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-jrNavy whitespace-nowrap">方案二<br>全單買新幹線</td>
+                                <td class="p-2 font-bold mono whitespace-nowrap">¥18,200</td>
+                                <td class="p-2 mono whitespace-nowrap" id="tblPlan2Twd">NT$ 3,913</td>
+                                <td class="p-2 text-slate-600">D2 經新尾道自由席＋轉公車＋纜車團體價 ¥7,570，較方案一貴 ¥3,670／人。</td>
+                            </tr>
+                            <tr class="bg-stone-50">
+                                <td class="p-2 font-bold text-jrNavy whitespace-nowrap">方案三<br>JR 5 日周遊券</td>
+                                <td class="p-2 font-bold mono whitespace-nowrap">¥20,230</td>
+                                <td class="p-2 mono whitespace-nowrap" id="tblPlan3Twd">NT$ 4,349</td>
+                                <td class="p-2 text-slate-600">周遊券本體 ¥17,000＋機場巴士 ¥2,500＋訪問稅 ¥100＋纜車 ¥630，11 大多花 ¥62,700。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 實用交通備註卡 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="ticket-card rounded-2xl p-3.5 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black bg-jrBlue text-white px-2 py-0.5 rounded">D2 尾道套票</span>
+                        <span class="mono font-black text-xs text-jrNavy">¥3,900 / 人</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">「おのみち散策きっぷ」含廣島站新幹線口高速巴士往返＋尾道市內公車＋千光寺山纜車來回，免轉車最省力。</p>
+                </div>
+                <div class="ticket-card rounded-2xl p-3.5 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black bg-jrNavy text-white px-2 py-0.5 rounded">廣島電鐵</span>
+                        <span class="mono font-black text-xs text-jrNavy">¥240 vs ¥600</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">均一價單趟 ¥240（來回 2 趟僅 ¥480 刷 IC 卡）；當天確定會搭 3 趟以上再買數位 8 小時券 ¥600。</p>
+                </div>
+                <div class="ticket-card rounded-2xl p-3.5 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black bg-setoTeal text-white px-2 py-0.5 rounded">宮島渡輪團體票</span>
+                        <span class="mono font-black text-xs text-jrNavy">¥320 + 稅 ¥100</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">8 人以上同船可買 JR 西日本宮島渡輪普通團體票來回 ¥320／人，另付宮島訪問稅 ¥100／人（未滿 5 歲免）。</p>
+                </div>
+                <div class="ticket-card rounded-2xl p-3.5 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black bg-stationAmber text-white px-2 py-0.5 rounded">Smart EX 新幹線</span>
+                        <span class="mono font-black text-xs text-jrNavy">¥5,940–¥6,260</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">指定席免搶自由席連座；若帶三邊合計 160–250cm 特大行李箱，務必預約「特大行李放置處附帶席」。</p>
+                </div>
+                <div class="ticket-card rounded-2xl p-3.5 space-y-1 sm:col-span-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black bg-slate-200 text-jrNavy px-2 py-0.5 rounded">D5 岡山 ⇄ 倉敷</span>
+                        <span class="mono font-black text-xs text-jrNavy">JR 來回 ¥660 / 人</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">JR 山陽本線普通車單程約 17 分鐘（¥330），直接刷 IC 卡進站即可，無須購買任何地方周遊パス。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 分頁四：公費池與分帳 (expenses) ==================== -->
+        <section id="tab-expenses" class="tab-panel hidden space-y-4">
+
+            <!-- 公費池總覽黑藍卡 -->
+            <div class="bg-jrNavy text-white rounded-2xl p-4 shadow-md space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="bg-amber-300 text-jrNavy text-[10px] font-black px-2 py-0.5 rounded-full">11 位計費大人 × ¥10,000 = ¥110,000</span>
+                        <div class="text-[11px] text-slate-300 mt-2">剩餘公費現金（池內總投入 − 公費池支出）</div>
+                        <div class="text-3xl font-black mono text-amber-300" id="poolRemainJpy">¥10,000</div>
+                        <div class="text-xs font-bold text-emerald-300 mono" id="poolRemainTwd">約 NT$ 2,150</div>
+                    </div>
+                    <button onclick="openExpenseModal()" class="bg-stationAmber hover:opacity-90 text-white text-xs font-black px-3.5 py-2.5 rounded-xl active:scale-95 transition">
+                        ➕ 新增支出
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-center">
+                    <div class="bg-white/10 rounded-xl p-2">
+                        <div class="text-[10px] text-slate-300">池內總投入</div>
+                        <div class="font-black mono text-xs text-emerald-300 mt-0.5" id="poolTotalIn">¥10,000</div>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-2">
+                        <div class="text-[10px] text-slate-300">公費池支出</div>
+                        <div class="font-black mono text-xs text-rose-300 mt-0.5" id="poolTotalSpent">¥0</div>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-2">
+                        <div class="text-[10px] text-slate-300">個人代墊總額</div>
+                        <div class="font-black mono text-xs text-amber-200 mt-0.5" id="advTotalSpent">¥0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 常用公費快填模板 -->
+            <div class="ticket-card rounded-2xl p-3.5 space-y-2">
+                <div class="text-xs font-black text-jrNavy">常用公費快填模板：</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="openQuickExpense('D2 尾道散策套票（11大）', 'D2 5/14', 42900)" class="text-[10px] font-bold bg-paper hover:bg-stone-200 border border-stone-300 text-jrNavy px-2.5 py-1.5 rounded-lg">D2 尾道套票 ¥42,900</button>
+                    <button onclick="openQuickExpense('D4 宮島渡輪團體票（11大）', 'D4 5/16', 3520)" class="text-[10px] font-bold bg-paper hover:bg-stone-200 border border-stone-300 text-jrNavy px-2.5 py-1.5 rounded-lg">D4 渡輪團體票 ¥3,520</button>
+                    <button onclick="openQuickExpense('D4 宮島訪問稅（11大）', 'D4 5/16', 1100)" class="text-[10px] font-bold bg-paper hover:bg-stone-200 border border-stone-300 text-jrNavy px-2.5 py-1.5 rounded-lg">D4 訪問稅 ¥1,100</button>
+                    <button onclick="openQuickExpense('D6 岡山車站寄物櫃（預估）', 'D6 5/18', 9600)" class="text-[10px] font-bold bg-paper hover:bg-stone-200 border border-stone-300 text-jrNavy px-2.5 py-1.5 rounded-lg">D6 岡山寄物 ¥9,600</button>
+                    <button onclick="openQuickExpense('D1 Sobakiri Gin 蕎麥麵現金', 'D1 5/13', 16500)" class="text-[10px] font-bold bg-paper hover:bg-stone-200 border border-stone-300 text-jrNavy px-2.5 py-1.5 rounded-lg">D1 蕎麥麵現金 ¥16,500</button>
+                </div>
+            </div>
+
+            <!-- 公費繳交勾選板（情侶並排、資料獨立） -->
+            <div class="ticket-card rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h3 class="font-black text-jrNavy text-sm">公費繳交勾選板（10 個計費單位）</h3>
+                        <p class="text-[10px] text-slate-500">情侶組視覺並排顯示「&amp;」，資料層各自獨立勾選</p>
+                    </div>
+                    <span id="poolPaidSummaryBadge" class="shrink-0 text-[10px] font-black bg-emerald-100 text-setoTeal px-2 py-0.5 rounded-full">1 / 11 人</span>
+                </div>
+                <div id="poolPaidGrid" class="space-y-2"></div>
+            </div>
+
+            <!-- 支出明細 -->
+            <div class="ticket-card rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-black text-jrNavy text-sm">支出明細</h3>
+                    <span id="expenseCountLabel" class="text-[11px] font-bold text-slate-500 mono">0 筆</span>
+                </div>
+                <div id="expenseListContainer" class="space-y-2"></div>
+            </div>
+
+            <!-- 數學檢核列 & 多退少補結算表（最少轉帳筆數） -->
+            <div class="ticket-card rounded-2xl p-4 space-y-3">
+                <h3 class="font-black text-jrNavy text-sm">多退少補結算表（零矛盾數學檢核）</h3>
+                <div id="mathCheckBanner" class="bg-emerald-50 border border-emerald-200 text-setoTeal rounded-xl p-2.5 text-[11px] font-bold space-y-0.5 mono">
+                    <div>✓ 池內總投入 = 各單位實繳加總</div>
+                    <div>✓ 剩餘公費 = 池內總投入 − 公費池支出</div>
+                    <div>✓ 個人應收應付淨額總和 = ¥0</div>
+                </div>
+                <div id="memberBalancesContainer" class="divide-y divide-stone-200"></div>
+                <div class="pt-2 border-t border-stone-200 space-y-1.5">
+                    <div class="text-xs font-black text-jrNavy">建議最少轉帳筆數：</div>
+                    <div id="minTransfersContainer" class="space-y-1.5 text-xs"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 分頁五：行前清單 (checklist) ==================== -->
+        <section id="tab-checklist" class="tab-panel hidden space-y-4">
+            <div class="ticket-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="font-black text-jrNavy text-base">行前準備清單</h2>
+                        <p class="text-[11px] text-slate-500">同步 Firebase；可隨時新增或勾選</p>
+                    </div>
+                    <button onclick="openChecklistModal()" class="bg-jrBlue text-white text-xs font-bold px-3 py-2 rounded-xl">➕ 新增項目</button>
+                </div>
+                <div class="w-full bg-stone-200 h-2.5 rounded-full overflow-hidden">
+                    <div id="checklistProgressBar" class="bg-setoTeal h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-bold text-slate-500 mono">
+                    <span id="checklistProgressText">已完成 0 / 0</span>
+                    <span id="checklistPercentText">0%</span>
+                </div>
+                <div id="checklistContainer" class="space-y-3 pt-1"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== 手機底部固定導覽列 ==================== -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-stone-300 shadow-[0_-4px_12px_rgba(22,50,79,0.08)]">
+        <div class="grid grid-cols-5 h-16">
+            <button onclick="switchTab('itinerary')" data-tab="itinerary" class="mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-jrBlue font-black border-t-2 border-jrBlue bg-paper">
+                <i data-lucide="map" class="w-4 h-4"></i><span class="text-[10px]">行程</span>
+            </button>
+            <button onclick="switchTab('food')" data-tab="food" class="mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-slate-500 font-semibold border-t-2 border-transparent">
+                <i data-lucide="utensils" class="w-4 h-4"></i><span class="text-[10px]">美食</span>
+            </button>
+            <button onclick="switchTab('transit')" data-tab="transit" class="mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-slate-500 font-semibold border-t-2 border-transparent">
+                <i data-lucide="ticket" class="w-4 h-4"></i><span class="text-[10px]">票券</span>
+            </button>
+            <button onclick="switchTab('expenses')" data-tab="expenses" class="mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-slate-500 font-semibold border-t-2 border-transparent">
+                <i data-lucide="wallet" class="w-4 h-4"></i><span class="text-[10px]">公費</span>
+            </button>
+            <button onclick="switchTab('checklist')" data-tab="checklist" class="mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-slate-500 font-semibold border-t-2 border-transparent">
+                <i data-lucide="check-square" class="w-4 h-4"></i><span class="text-[10px]">清單</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== 【v6.1 核心】仿 Tabelog 條件搜尋彈窗 ==================== -->
+    <div id="modal-tabelog" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-3">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+            <!-- 彈窗頂欄 -->
+            <div class="bg-jrNavy text-white px-4 py-3 flex items-center justify-between shrink-0">
+                <div>
+                    <div class="font-black text-sm flex items-center">🔎 Tabelog 條件搜尋模板</div>
+                    <div class="text-[10px] text-amber-300 mono">DOM Verified v6.1・依評分高到低排序 (SrtT=rt)</div>
+                </div>
+                <button onclick="closeModal('modal-tabelog')" class="p-1.5 rounded-full bg-white/15 hover:bg-white/25"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <!-- 捲動條件區 -->
+            <div class="p-4 space-y-4 overflow-y-auto flex-1">
+
+                <!-- 1. 行程快選列 -->
+                <div class="space-y-1.5">
+                    <div class="text-[11px] font-black text-jrNavy">快速套用行程當天</div>
+                    <div id="tbDayChips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 2. 地區＋站點扁平選單 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-black text-jrNavy mb-1">地區</label>
+                        <select id="tbAreaSelect" onchange="onTabelogAreaChange()" class="w-full rounded-xl border border-stone-300 bg-paper px-3 py-2 text-xs font-bold"></select>
+                    </div>
+                    <div id="tbStationWrap">
+                        <label class="block text-[11px] font-black text-jrNavy mb-1">車站／子站</label>
+                        <div id="tbStationControl"></div>
+                    </div>
+                </div>
+
+                <!-- 3. 菜系分類兩層設計 -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-black text-jrNavy">菜系分類</span>
+                        <button type="button" onclick="toggleTbMoreCats()" id="tbMoreCatsBtn" class="text-[11px] font-bold text-jrBlue hover:underline">展開更多菜系 ▾</button>
+                    </div>
+                    <div id="tbTopCats" class="flex flex-wrap gap-1.5"></div>
+                    <div id="tbAllCatsPanel" class="hidden space-y-2.5 pt-2 border-t border-stone-200">
+                        <div id="tbGroupedCats" class="space-y-2"></div>
+                        <details class="bg-paper rounded-xl border border-stone-200 p-2.5">
+                            <summary id="tbExtraCatsSummary" class="text-[11px] font-black text-jrNavy cursor-pointer">進階細項分類（17 項）</summary>
+                            <div id="tbExtraCats" class="flex flex-wrap gap-1.5 pt-2"></div>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- 4. 預算區塊 -->
+                <div class="bg-paper rounded-xl border border-stone-200 p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black text-jrNavy">預算</span>
+                        <div class="flex rounded-lg overflow-hidden border border-stone-300 text-xs font-bold">
+                            <button type="button" id="tbMealDinnerBtn" onclick="setTbMealType('2')" class="px-3 py-1 bg-jrNavy text-white">🌙 晚餐</button>
+                            <button type="button" id="tbMealLunchBtn" onclick="setTbMealType('1')" class="px-3 py-1 bg-white text-slate-600">☀️ 午餐</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 items-center">
+                        <select id="tbBudgetMin" onchange="updateTabelogPreview()" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold mono"></select>
+                        <select id="tbBudgetMax" onchange="updateTabelogPreview()" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold mono"></select>
+                    </div>
+                </div>
+
+                <!-- 5. 查看空位・網上預訂（預設 OFF） -->
+                <div class="bg-paper rounded-xl border border-stone-200 p-3 space-y-2">
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-[11px] font-black text-jrNavy">查看空位・網上預訂</span>
+                        <input type="checkbox" id="tbVacNetToggle" onchange="onTbVacNetToggle()" class="w-4 h-4 rounded text-jrBlue">
+                    </label>
+                    <div id="tbVacNetFields" class="hidden space-y-2 pt-1">
+                        <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-lg p-2 text-[10px] font-bold leading-snug">
+                            若 2027 年 5 月遠期尚未開放網訂導致筆數過少，請先關閉『指定空位・網訂』改看全店高分榜。
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="date" id="tbVacDate" onchange="updateTabelogPreview()" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold mono">
+                            <input type="time" id="tbVacTime" onchange="updateTabelogPreview()" value="19:00" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold mono">
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1">
+                            <span class="text-[10px] font-bold text-slate-500 mr-1">人數：</span>
+                            <div id="tbPartySizeChips" class="flex flex-wrap gap-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. 營業時間 & 週日營業 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-black text-jrNavy mb-1">營業時間</label>
+                        <select id="tbOpenHour" onchange="updateTabelogPreview()" class="w-full rounded-xl border border-stone-300 bg-paper px-3 py-2 text-xs font-bold">
+                            <option value="0">無指定</option>
+                            <option value="4">早餐</option>
+                            <option value="1">午餐</option>
+                            <option value="2">營業至晚間10點以後</option>
+                            <option value="5">營業至深夜(午夜以後)</option>
+                            <option value="6">營業至第一班車</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <label class="w-full flex items-center space-x-2 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 cursor-pointer">
+                            <input type="checkbox" id="tbSundayOpen" onchange="updateTabelogPreview()" class="w-4 h-4 rounded text-stationAmber">
+                            <span class="text-xs font-black text-jrNavy">僅看週日營業</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 7. 自訂關鍵字（供 Google Maps 搜尋） -->
+                <div class="space-y-1.5">
+                    <label class="block text-[11px] font-black text-jrNavy">自訂關鍵字（Google Maps 附近搜尋專用）</label>
+                    <input type="text" id="tbKeyword" placeholder="留空則自動使用目前菜系關鍵字..." class="w-full rounded-xl border border-stone-300 bg-paper px-3 py-2 text-xs font-semibold">
+                    <div class="flex flex-wrap gap-1">
+                        <button type="button" onclick="setTbKeyword('尾道ラーメン')" class="text-[10px] font-bold bg-paper border border-stone-300 px-2 py-0.5 rounded-full">尾道ラーメン</button>
+                        <button type="button" onclick="setTbKeyword('牡蠣')" class="text-[10px] font-bold bg-paper border border-stone-300 px-2 py-0.5 rounded-full">牡蠣</button>
+                        <button type="button" onclick="setTbKeyword('穴子飯')" class="text-[10px] font-bold bg-paper border border-stone-300 px-2 py-0.5 rounded-full">穴子飯</button>
+                        <button type="button" onclick="setTbKeyword('デミカツ丼')" class="text-[10px] font-bold bg-paper border border-stone-300 px-2 py-0.5 rounded-full">デミカツ丼</button>
+                        <button type="button" onclick="setTbKeyword('フルーツパフェ')" class="text-[10px] font-bold bg-paper border border-stone-300 px-2 py-0.5 rounded-full">フルーツパフェ</button>
+                    </div>
+                </div>
+
+                <!-- 8. 折疊式 URL 即時預覽 -->
+                <details class="bg-paper rounded-xl border border-stone-200 p-2.5">
+                    <summary class="text-[11px] font-black text-slate-600 cursor-pointer">URL 即時預覽（開發者檢查）</summary>
+                    <div class="mt-2 space-y-1.5">
+                        <div id="tbUrlPreview" class="mono text-[10px] break-all bg-white border border-stone-200 rounded-lg p-2 text-jrBlue"></div>
+                        <button type="button" onclick="copyText(getCurrentTabelogUrl(), '已複製 Tabelog 搜尋網址')" class="text-[10px] font-bold bg-jrNavy text-white px-2.5 py-1 rounded-lg">複製網址</button>
+                    </div>
+                </details>
+
+                <p class="text-[10px] text-slate-500 text-center">
+                    小提示：若篩選後筆數為 0，建議先關閉「指定空位・網訂」或改回「無指定營業時間」。
+                </p>
+            </div>
+
+            <!-- 底部 3 顆行動按鈕 -->
+            <div class="border-t border-stone-200 p-3 bg-white space-y-2 shrink-0">
+                <button type="button" onclick="launchTabelogSearch()" class="w-full bg-jrBlue hover:bg-jrNavy text-white text-sm font-black py-2.5 rounded-xl active:scale-[0.99] transition">
+                    🔍 開 Tabelog 高分榜
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="launchGoogleMapsFromModal()" class="bg-setoTeal hover:opacity-90 text-white text-xs font-bold py-2 rounded-xl">
+                        📍 Google Maps 搜附近
+                    </button>
+                    <button type="button" onclick="copyTabelogLineShare()" class="bg-paper hover:bg-stone-200 text-jrNavy border border-stone-300 text-xs font-bold py-2 rounded-xl">
+                        📋 複製條件到 LINE
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增/編輯口袋餐廳 Modal -->
+    <div id="modal-food" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-jrNavy text-base" id="foodModalTitle">新增口袋餐廳</h3>
+                <button onclick="closeModal('modal-food')" class="p-1.5 rounded-full bg-stone-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <input type="hidden" id="foodEditId">
+            <div class="space-y-2.5 text-xs">
+                <input type="text" id="foodName" placeholder="店名 *" class="w-full rounded-xl border border-stone-300 px-3 py-2 font-bold">
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="foodArea" class="rounded-xl border border-stone-300 px-2.5 py-2 font-bold bg-white">
+                        <option value="hiroshima_station">廣島站周邊</option>
+                        <option value="hiroshima_city">廣島市區</option>
+                        <option value="onomichi">尾道</option>
+                        <option value="miyajima">宮島</option>
+                        <option value="kurashiki">倉敷</option>
+                        <option value="okayama_city">岡山</option>
+                    </select>
+                    <input type="text" id="foodCategory" placeholder="菜系（如：蕎麥麵）" class="rounded-xl border border-stone-300 px-2.5 py-2 font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="foodStatus" class="rounded-xl border border-stone-300 px-2.5 py-2 font-bold bg-white">
+                        <option value="口袋名單">口袋名單</option>
+                        <option value="已預約確認">已預約確認</option>
+                        <option value="現場候位">現場候位</option>
+                        <option value="已吃過">已吃過</option>
+                    </select>
+                    <input type="text" id="foodPrice" placeholder="預算（如 ¥1,000–¥1,999）" class="rounded-xl border border-stone-300 px-2.5 py-2">
+                </div>
+                <input type="text" id="foodHours" placeholder="營業時間（如 11:30–15:30／週三休）" class="w-full rounded-xl border border-stone-300 px-3 py-2">
+                <input type="text" id="foodTagsInput" placeholder="標籤（逗號分隔，如：僅現金,推車友善,無生食選項）" class="w-full rounded-xl border border-stone-300 px-3 py-2">
+                <input type="url" id="foodMapsUrl" placeholder="Google Maps 連結" class="w-full rounded-xl border border-stone-300 px-3 py-2">
+                <input type="url" id="foodTabelogUrl" placeholder="Tabelog 連結" class="w-full rounded-xl border border-stone-300 px-3 py-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" step="any" id="foodLat" placeholder="緯度 lat（選填）" class="rounded-xl border border-stone-300 px-2.5 py-2 mono">
+                    <input type="number" step="any" id="foodLng" placeholder="經度 lng（選填）" class="rounded-xl border border-stone-300 px-2.5 py-2 mono">
+                </div>
+                <textarea id="foodNote" rows="2" placeholder="備註／餐點特色..." class="w-full rounded-xl border border-stone-300 px-3 py-2"></textarea>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-food')" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-slate-600">取消</button>
+                <button onclick="saveFoodItem()" class="px-4 py-2 rounded-xl text-xs font-black bg-stationAmber text-white">儲存餐廳</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增支出 Modal -->
+    <div id="modal-expense" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-jrNavy text-base">新增支出</h3>
+                <button onclick="closeModal('modal-expense')" class="p-1.5 rounded-full bg-stone-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <input type="text" id="expTitle" placeholder="項目名稱 *" class="col-span-2 rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold">
+                <select id="expDay" class="rounded-xl border border-stone-300 px-2 py-2 text-xs font-bold bg-white">
+                    <option value="D1 5/13">D1 5/13</option>
+                    <option value="D2 5/14">D2 5/14</option>
+                    <option value="D3 5/15">D3 5/15</option>
+                    <option value="D4 5/16">D4 5/16</option>
+                    <option value="D5 5/17">D5 5/17</option>
+                    <option value="D6 5/18">D6 5/18</option>
+                </select>
+            </div>
+            <div>
+                <div class="flex justify-between text-xs mb-1">
+                    <span class="font-bold text-slate-600">日幣金額 (¥)</span>
+                    <span class="font-bold text-setoTeal mono" id="expTwdPreview">約 NT$ 0</span>
+                </div>
+                <input type="number" id="expAmount" oninput="updateExpTwdPreview()" placeholder="0" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-black mono">
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-stone-300 bg-paper cursor-pointer">
+                    <input type="radio" name="expPayType" value="pool" checked onchange="toggleExpPayer()">
+                    <span>公費池扣款</span>
+                </label>
+                <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-stone-300 bg-paper cursor-pointer">
+                    <input type="radio" name="expPayType" value="advance" onchange="toggleExpPayer()">
+                    <span>個人代墊分攤</span>
+                </label>
+            </div>
+            <div id="expPayerWrap" class="hidden">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">代墊付款人</label>
+                <select id="expPayerId" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold bg-white"></select>
+            </div>
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold text-slate-600">分攤對象（預設按大人權重 1/2）</span>
+                    <button type="button" onclick="selectAllExpSplits()" class="font-bold text-jrBlue">全選</button>
+                </div>
+                <div id="expSplitChecks" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto bg-paper p-2 rounded-xl border border-stone-200"></div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-expense')" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-slate-600">取消</button>
+                <button onclick="saveExpense()" class="px-4 py-2 rounded-xl text-xs font-black bg-jrBlue text-white">儲存支出</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 公告編輯 Modal -->
+    <div id="modal-announcement" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-jrNavy text-base">編輯團內公告</h3>
+                <button onclick="closeModal('modal-announcement')" class="p-1.5 rounded-full bg-stone-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <textarea id="announcementTextarea" rows="5" class="w-full rounded-xl border border-stone-300 p-3 text-xs bg-paper"></textarea>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-announcement')" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100">取消</button>
+                <button onclick="saveAnnouncement()" class="px-4 py-2 rounded-xl text-xs font-black bg-jrNavy text-white">儲存同步</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 行前清單新增 Modal -->
+    <div id="modal-checklist" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-jrNavy text-base">新增行前項目</h3>
+                <button onclick="closeModal('modal-checklist')" class="p-1.5 rounded-full bg-stone-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <select id="chkCat" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold bg-white">
+                <option value="證件與 App">證件與 App</option>
+                <option value="現金與票卡">現金與票卡</option>
+                <option value="衣物與親子">衣物與親子</option>
+                <option value="住宿與行李提醒">住宿與行李提醒</option>
+            </select>
+            <input type="text" id="chkText" placeholder="輸入待辦項目..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-checklist')" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100">取消</button>
+                <button onclick="saveChecklistItem()" class="px-4 py-2 rounded-xl text-xs font-black bg-jrBlue text-white">新增</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 雲端設定與備份 Modal -->
+    <div id="modal-settings" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-jrNavy text-base">⚙️ 雲端設定與備份</h3>
+                <button onclick="closeModal('modal-settings')" class="p-1.5 rounded-full bg-stone-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <div class="bg-paper rounded-xl p-3 border border-stone-200 flex items-center justify-between">
+                <span class="text-xs font-black text-jrNavy">目前資料庫路徑</span>
+                <span class="mono text-[11px] font-bold text-jrBlue" id="settingsDbPath">hiroshima_trip_2027</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">預設匯率</label>
+                    <input type="number" step="0.001" id="settingsRateInput" onchange="updateExchangeRate(this.value)" class="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-black mono">
+                </div>
+                <div class="flex items-end">
+                    <button onclick="toggleAdminMode()" class="w-full bg-jrNavy text-white text-xs font-bold py-2 rounded-xl">切換管理員模式</button>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block text-xs font-black text-jrNavy">貼上 Firebase Config JSON（存於本機）</label>
+                <textarea id="fbConfigInput" rows="5" placeholder='{"apiKey":"...","databaseURL":"...","projectId":"xmas-gift-2026-19216"}' class="w-full rounded-xl border border-stone-300 p-2.5 text-[11px] mono bg-paper"></textarea>
+                <div class="flex justify-between">
+                    <button onclick="clearCustomFbConfig()" class="text-[11px] font-bold text-jrRed hover:underline">清除設定</button>
+                    <button onclick="saveCustomFbConfig()" class="bg-jrBlue text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">儲存並重連</button>
+                </div>
+            </div>
+
+            <div class="border-t border-stone-200 pt-3 space-y-2">
+                <div class="text-xs font-black text-jrNavy">備份與維護</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportBackupJson()" class="bg-paper border border-stone-300 text-jrNavy text-xs font-bold py-2 rounded-xl">匯出完整備份 JSON</button>
+                    <label class="bg-paper border border-stone-300 text-jrNavy text-xs font-bold py-2 rounded-xl text-center cursor-pointer">
+                        匯入還原 JSON
+                        <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+                    </label>
+                </div>
+                <button onclick="resetDaysOnly()" class="w-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold py-2 rounded-xl">
+                    僅重設行程至 v6.1 預設（保留帳務/美食/清單）
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] bg-jrNavy text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-[90vw]"></div>
+
+    <script>
+        /* =========================================================================
+         * 1. Firebase 設定與版本常數
+         * ========================================================================= */
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyD2cdIT50WAruDBu0Y2IpfKDbU7jpVN3Lk",
+            databaseURL: "https://xmas-gift-2026-19216-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "xmas-gift-2026-19216"
+        };
+        const CUSTOM_FB_KEY = 'hiroshima_v6_fb_config';
+        const IS_TEST_ENV = new URLSearchParams(window.location.search).get('env') === 'test';
+        const DB_ROOT_PATH = IS_TEST_ENV ? 'hiroshima_trip_2027_test' : 'hiroshima_trip_2027';
+        const TRIP_VERSION = '2027_v6_1_tabelog_genre';
+        const LOCAL_KEY = IS_TEST_ENV ? 'hiroshima_trip_2027_test_v6' : 'hiroshima_trip_2027_v6';
+
+        function getActiveFbConfig() {
+            try {
+                const raw = localStorage.getItem(CUSTOM_FB_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return FIREBASE_CONFIG;
+        }
+
+        /* =========================================================================
+         * 2. 真實 DOM 驗證 Tabelog 篩選常數（v6.1 含 genre_name）
+         * ========================================================================= */
+        const TABELOG_BASE_URL = 'https://tabelog.com/tw/rstLst/';
+
+        const TRIP_DAYS_META = [
+            { key: 'D1', date: '2027-05-13', weekday: '四', label: 'D1 5/13（四）廣島市區', defaultArea: 'hiroshima_station' },
+            { key: 'D2', date: '2027-05-14', weekday: '五', label: 'D2 5/14（五）尾道慢遊', defaultArea: 'onomichi' },
+            { key: 'D3', date: '2027-05-15', weekday: '六', label: 'D3 5/15（六）廣島逛街', defaultArea: 'hondori' },
+            { key: 'D4', date: '2027-05-16', weekday: '日', label: 'D4 5/16（日）宮島→岡山', defaultArea: 'okayama_city', isSunday: true },
+            { key: 'D5', date: '2027-05-17', weekday: '一', label: 'D5 5/17（一）倉敷美觀', defaultArea: 'kurashiki' },
+            { key: 'D6', date: '2027-05-18', weekday: '二', label: 'D6 5/18（二）岡山返台', defaultArea: 'okayama_city' },
+        ];
+
+        const TABELOG_AREAS = {
+            hiroshima_station: {
+                group: '廣島市', name: '廣島站周邊', pcd: '34', LstPrf: 'A3401', LstAre: 'A340121', mapsCenter: '34.397667,132.475379',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '8615', name: '廣島 車站 (#8615)' },
+                    { id: '8619', name: '廣島車站 車站 (#8619)' },
+                    { id: '13951', name: '的場町 車站' },
+                    { id: '13952', name: '段原一丁目 車站' },
+                    { id: '908', name: '稻荷町 車站' },
+                ]
+            },
+            hatchobori: {
+                group: '廣島市', name: '八丁堀・幟町', pcd: '34', LstPrf: 'A3401', LstAre: 'A340108', mapsCenter: '34.3941,132.4638',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '7960', name: '八丁堀 車站' },
+                    { id: '2475', name: '家庭裁判所前 車站' },
+                    { id: '4911', name: '縮景園前 車站' },
+                    { id: '4984', name: '女學院前 車站' },
+                ]
+            },
+            nagarekawa: { group: '廣島市', name: '流川', pcd: '34', LstPrf: 'A3401', LstAre: 'A340109', mapsCenter: '34.3913,132.4648', stations: [{ id: '1534', name: '胡町 車站' }] },
+            yagenbori: { group: '廣島市', name: '薬研堀', pcd: '34', LstPrf: 'A3401', LstAre: 'A340110', mapsCenter: '34.3905,132.4675', stations: [{ id: '2528', name: '銀山町 車站' }] },
+            kamiyacho: {
+                group: '廣島市', name: '神谷町・元町（紙鶴塔／原爆圓頂）', pcd: '34', LstPrf: 'A3401', LstAre: 'A340111', mapsCenter: '34.3957,132.4547',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '2749', name: '紙屋町東 車站' },
+                    { id: '2745', name: '紙屋町西 車站' },
+                    { id: '3739', name: '原爆圓頂前 車站' },
+                    { id: '3732', name: '縣廳前 車站' },
+                ]
+            },
+            tatemachi: { group: '廣島市', name: '立町', pcd: '34', LstPrf: 'A3401', LstAre: 'A340112', mapsCenter: '34.3935,132.4611', stations: [{ id: '6003', name: '立町 車站' }] },
+            hondori: { group: '廣島市', name: '廣島本通', pcd: '34', LstPrf: 'A3401', LstAre: 'A340113', mapsCenter: '34.3929,132.4605', stations: [{ id: '9124', name: '本通 車站' }] },
+            fukuromachi: { group: '廣島市', name: '并木・袋町', pcd: '34', LstPrf: 'A3401', LstAre: 'A340114', mapsCenter: '34.3908,132.4596', stations: [{ id: '8743', name: '袋町 車站' }] },
+            nakamachi: { group: '廣島市', name: '中町', pcd: '34', LstPrf: 'A3401', LstAre: 'A340115', mapsCenter: '34.3895,132.4606', stations: [] },
+            otemachi: { group: '廣島市', name: '大手町・廣島市政廳前', pcd: '34', LstPrf: 'A3401', LstAre: 'A340116', mapsCenter: '34.3853,132.4553', stations: [{ id: '4868', name: '市公所前 車站' }] },
+            miyajima: { group: '宮島・尾道', name: '宮島（島上）', pcd: '34', LstPrf: 'A3402', LstAre: 'A340202', mapsCenter: '34.2960,132.3198', stations: [] },
+            miyajimaguchi: {
+                group: '宮島・尾道', name: '宮島口', pcd: '34', LstPrf: 'A3402', LstAre: 'A340205', mapsCenter: '34.3122,132.3033',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '9801', name: '宮島口 車站' },
+                    { id: '8641', name: '廣電宮島口 車站' },
+                ]
+            },
+            onomichi: {
+                group: '宮島・尾道', name: '尾道', pcd: '34', LstPrf: 'A3406', LstAre: 'A340302', mapsCenter: '34.4046,133.1932',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '2121', name: '尾道 車站' },
+                    { id: '11701', name: '新尾道 車站' },
+                    { id: '8166', name: '東尾道 車站' },
+                ]
+            },
+            okayama_city: {
+                group: '岡山・倉敷', name: '岡山市（核心站）', pcd: '33', LstPrf: 'A3301', LstAre: 'A330101', mapsCenter: '34.6662,133.9182',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '1953', name: '岡山 車站' },
+                ]
+            },
+            kurashiki: {
+                group: '岡山・倉敷', name: '倉敷（核心站）', pcd: '33', LstPrf: 'A3302', LstAre: 'A330201', mapsCenter: '34.5965,133.7717',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '3542', name: '倉敷 車站' },
+                    { id: '3544', name: '倉敷市 車站' },
+                    { id: '5131', name: '新倉敷 車站' },
+                    { id: '3990', name: '兒島 車站' },
+                ]
+            },
+        };
+
+        const TABELOG_TOP10_IDS = ['all', 'okonomiyaki', 'ramen', 'soba', 'yakiniku', 'sushi', 'kaitenzushi', 'seafood', 'izakaya', 'cafe'];
+
+        const TABELOG_QUICK_CATEGORIES = [
+            { id: 'all', label: '不限菜系', group: '常用', mapsKeyword: '餐廳' },
+            { id: 'okonomiyaki', label: '廣島燒／大阪燒', group: '麵食・主食', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0109', genreName: 'okonomiyaki', mapsKeyword: 'お好み焼き' },
+            { id: 'ramen', label: '拉麵／沾麵', group: '麵食・主食', Cat: 'MC', LstCat: 'MC01', genreName: 'ramen', mapsKeyword: 'ラーメン つけ麺' },
+            { id: 'soba', label: '蕎麥麵', group: '麵食・主食', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0104', genreName: 'soba', mapsKeyword: '蕎麦' },
+            { id: 'udon', label: '烏龍麵', group: '麵食・主食', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0123', genreName: 'udon', mapsKeyword: 'うどん' },
+            { id: 'donburi', label: '蓋飯／丼飯', group: '麵食・主食', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0111', genreName: 'RC0111', mapsKeyword: '丼' },
+            { id: 'curry', label: '咖哩', group: '麵食・主食', Cat: 'RC', LstCat: 'RC12', genreName: 'curry', mapsKeyword: 'カレー' },
+            { id: 'chinese', label: '中餐／餃子', group: '麵食・主食', Cat: 'RC', LstCat: 'RC03', genreName: 'chinese', mapsKeyword: '中華 餃子' },
+            { id: 'yakiniku', label: '燒肉・內臟類', group: '肉類・鍋物', Cat: 'RC', LstCat: 'RC13', genreName: 'yakiniku', mapsKeyword: '焼肉' },
+            { id: 'yakitori', label: '燒鳥・串燒', group: '肉類・鍋物', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0106', genreName: 'yakitori', mapsKeyword: '焼鳥' },
+            { id: 'tonkatsu', label: '炸豬排', group: '肉類・鍋物', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0125', LstCatSD: 'RC012501', genreName: 'tonkatsu', mapsKeyword: 'とんかつ' },
+            { id: 'gyukatsu', label: '炸牛排', group: '肉類・鍋物', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0125', LstCatSD: 'RC012502', genreName: 'RC012502', mapsKeyword: '牛カツ' },
+            { id: 'kushikatsu', label: '炸串', group: '肉類・鍋物', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0125', LstCatSD: 'RC012503', genreName: 'kushiage', mapsKeyword: '串カツ' },
+            { id: 'sukiyaki', label: '壽喜燒', group: '肉類・鍋物', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0107', genreName: 'RC0107', mapsKeyword: 'すき焼き' },
+            { id: 'shabushabu', label: '涮涮鍋', group: '肉類・鍋物', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0121', genreName: 'syabusyabu', mapsKeyword: 'しゃぶしゃぶ' },
+            { id: 'nabe', label: '日式火鍋', group: '肉類・鍋物', Cat: 'RC', LstCat: 'RC14', genreName: 'nabe', mapsKeyword: '鍋' },
+            { id: 'sushi', label: '壽司', group: '海鮮・和食', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0102', LstCatSD: 'RC010201', genreName: 'sushi', mapsKeyword: '寿司' },
+            { id: 'kaitenzushi', label: '回轉壽司', group: '海鮮・和食', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0102', LstCatSD: 'RC010202', genreName: 'RC010202', mapsKeyword: '回転寿司' },
+            { id: 'seafood', label: '海鮮（牡蠣／海產）', group: '海鮮・和食', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0112', genreName: 'seafood', mapsKeyword: '海鮮 牡蠣' },
+            { id: 'unagi', label: '鰻魚・星鰻', group: '海鮮・和食', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0105', genreName: 'RC0105', mapsKeyword: 'うなぎ 穴子' },
+            { id: 'tempura', label: '天婦羅', group: '海鮮・和食', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0103', genreName: 'tempura', mapsKeyword: '天ぷら' },
+            { id: 'washoku', label: '日本料理／定食', group: '海鮮・和食', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0101', genreName: 'washoku', mapsKeyword: '日本料理' },
+            { id: 'izakaya', label: '居酒屋', group: '宵夜・咖啡甜點', Cat: 'RC', LstCat: 'RC21', genreName: 'izakaya', mapsKeyword: '居酒屋' },
+            { id: 'cafe', label: '咖啡店／喫茶', group: '宵夜・咖啡甜點', Cat: 'SC', LstCat: 'SC10', genreName: 'cafe', mapsKeyword: 'カフェ 喫茶店' },
+            { id: 'sweets', label: '甜食／蛋糕', group: '宵夜・咖啡甜點', Cat: 'SC', LstCat: 'SC02', genreName: 'sweets', mapsKeyword: 'スイーツ' },
+            { id: 'bakery', label: '麵包店・三明治', group: '宵夜・咖啡甜點', Cat: 'SC', LstCat: 'SC01', genreName: 'pan', mapsKeyword: 'パン屋 ベーカリー' },
+        ];
+
+        const TABELOG_EXTRA_CATEGORIES = [
+            { id: 'shirunashi_tantan', label: '乾擔擔麵', Cat: 'MC', LstCat: 'MC01', LstCatD: 'MC0134', genreName: 'MC0134', mapsKeyword: '汁なし担々麺' },
+            { id: 'oyster_bar', label: '生蠔吧', Cat: 'RC', LstCat: 'RC98', LstCatD: 'RC9806', LstCatSD: 'RC980602', genreName: 'RC980602', mapsKeyword: 'オイスターバー 牡蠣' },
+            { id: 'oyster', label: '牡蠣', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0112', LstCatSD: 'RC011216', genreName: 'RC011216', mapsKeyword: '牡蠣' },
+            { id: 'anago', label: '星鰻', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0105', LstCatSD: 'RC010503', genreName: 'RC010503', mapsKeyword: '穴子飯' },
+            { id: 'horumon', label: '內臟類', Cat: 'RC', LstCat: 'RC13', genreName: 'horumon', mapsKeyword: 'ホルモン' },
+            { id: 'karaage', label: '日式炸雞塊', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0125', LstCatSD: 'RC012504', genreName: 'RC012504', mapsKeyword: '唐揚げ' },
+            { id: 'oden', label: '關東煮', Cat: 'RC', LstCat: 'RC01', LstCatD: 'RC0108', genreName: 'RC0108', mapsKeyword: 'おでん' },
+            { id: 'western', label: '西餐', Cat: 'RC', LstCat: 'RC02', genreName: 'RC02', mapsKeyword: '洋食' },
+            { id: 'asian', label: '亞洲／民族料理', Cat: 'RC', LstCat: 'RC04', genreName: 'RC04', mapsKeyword: 'アジア料理' },
+            { id: 'wagashi', label: '日式甜點店', Cat: 'SC', LstCat: 'SC10', LstCatD: 'SC1003', genreName: 'SC1003', mapsKeyword: '甘味処' },
+            { id: 'parfait', label: '水果聖代', Cat: 'SC', LstCat: 'SC10', LstCatD: 'SC1004', genreName: 'SC1004', mapsKeyword: 'パフェ' },
+            { id: 'pancake', label: '鬆餅', Cat: 'SC', LstCat: 'SC10', LstCatD: 'SC1005', genreName: 'SC1005', mapsKeyword: 'パンケーキ' },
+            { id: 'boba', label: '珍珠奶茶', Cat: 'SC', LstCat: 'SC10', LstCatD: 'SC1009', genreName: 'tapioca', mapsKeyword: 'タピオカ' },
+            { id: 'bar_all', label: '酒吧（全部）', Cat: 'BC', LstCat: 'BC01', genreName: 'bar', mapsKeyword: 'バー' },
+            { id: 'bar_nihonshu', label: '日本酒酒吧', Cat: 'BC', LstCat: 'BC01', LstCatD: 'BC0106', genreName: 'BC0106', mapsKeyword: '日本酒バー' },
+            { id: 'bar_shochu', label: '燒酒酒吧', Cat: 'BC', LstCat: 'BC01', LstCatD: 'BC0107', genreName: 'BC0107', mapsKeyword: '焼酎バー' },
+            { id: 'bar_beer', label: '啤酒酒吧', Cat: 'BC', LstCat: 'BC01', LstCatD: 'BC0104', genreName: 'BC0104', mapsKeyword: 'クラフトビール' },
+        ];
+
+        const TABELOG_BUDGET_STEPS = [
+            { value: '0', minLabel: '無下限', maxLabel: '無上限' },
+            { value: '1', label: 'JPY 1,000' }, { value: '2', label: 'JPY 2,000' }, { value: '3', label: 'JPY 3,000' },
+            { value: '4', label: 'JPY 4,000' }, { value: '5', label: 'JPY 5,000' }, { value: '6', label: 'JPY 6,000' },
+            { value: '7', label: 'JPY 8,000' }, { value: '8', label: 'JPY 10,000' }, { value: '9', label: 'JPY 15,000' },
+            { value: '10', label: 'JPY 20,000' }, { value: '11', label: 'JPY 30,000' }, { value: '12', label: 'JPY 40,000' },
+            { value: '13', label: 'JPY 50,000' }, { value: '14', label: 'JPY 60,000' }, { value: '15', label: 'JPY 80,000' },
+            { value: '16', label: 'JPY 100,000' }
+        ];
+
+        /* =========================================================================
+         * 3. 團體名單（11 大 1 小 / 10 個計費單位）與預設資料
+         * ========================================================================= */
+        const MEMBERS = [
+            { id: 'chiuzi', name: '邱子', groupLabel: '個人', note: '保管人', units: 1, isCustodian: true, coupleGroup: null },
+            { id: 'zhijun', name: '智鈞', groupLabel: '個人', note: '', units: 1, isCustodian: false, coupleGroup: null },
+            { id: 'shuihuang', name: '水湟', groupLabel: '個人', note: '', units: 1, isCustodian: false, coupleGroup: null },
+            { id: 'laomo', name: '老ㄇ', groupLabel: '情侶組', note: '', units: 1, isCustodian: false, coupleGroup: 'c1', coupleTitle: '老ㄇ & 很如' },
+            { id: 'henru', name: '很如', groupLabel: '情侶組', note: '', units: 1, isCustodian: false, coupleGroup: 'c1', coupleTitle: '老ㄇ & 很如' },
+            { id: 'axiang', name: '阿祥', groupLabel: '情侶組', note: '', units: 1, isCustodian: false, coupleGroup: 'c2', coupleTitle: '阿祥 & 嚕米' },
+            { id: 'lumi', name: '嚕米', groupLabel: '情侶組', note: '', units: 1, isCustodian: false, coupleGroup: 'c2', coupleTitle: '阿祥 & 嚕米' },
+            { id: 'dantou', name: '蛋頭', groupLabel: '情侶組', note: '', units: 1, isCustodian: false, coupleGroup: 'c3', coupleTitle: '蛋頭 & 小S' },
+            { id: 'xiaos', name: '小S', groupLabel: '情侶組', note: '', units: 1, isCustodian: false, coupleGroup: 'c3', coupleTitle: '蛋頭 & 小S' },
+            { id: 'laomobro_family', name: '老ㄇ弟弟一家三口', groupLabel: '家庭組', note: '2大1小', units: 2, isCustodian: false, coupleGroup: null }
+        ];
+        const TOTAL_ADULT_UNITS = 11;
+        const POOL_PER_UNIT = 10000;
+
+        const DEFAULT_DAYS = [
+            {
+                dayCode: 'D1', date: '5/13', weekday: '四',
+                title: '廣島市區（早班機＋Sobakiri Gin＋平和核心一直線）',
+                hotel: 'Randor Hotel Hiroshima Prestige',
+                tbDayKey: 'D1',
+                items: [
+                    { time: '07:10–10:25', title: '華航直飛廣島機場', desc: '桃園 07:10 起飛，10:25 抵達廣島機場。', badges: ['航班'] },
+                    { time: '10:25–12:00', title: '領行李・搭機場巴士至廣島站', desc: '約 ¥1,500／人，支援 IC 卡或信用卡感應。', badges: ['交通'] },
+                    { time: '12:00–12:15', title: 'Randor 飯店免費寄放行李', desc: '距廣島站 350m／步行約 5 分鐘。', badges: ['住宿'], map: 'https://www.google.com/maps/search/?api=1&query=Randor+Hotel+Hiroshima+Prestige' },
+                    { time: '12:15–12:25', title: '步行至 Sobakiri Gin', desc: '約 600m／步行約 8 分鐘。', badges: ['步行'] },
+                    { time: '12:30–13:30', title: '午餐：Sobakiri Gin（蕎麦きり吟）', desc: 'Tabelog 3.68・百名店 2025｜11:30–15:30（L.O. 15:00）／週三公休｜僅收現金｜約 ¥1,000–¥1,999｜入口與座位無輪椅無障礙，推車需收折。', badges: ['美食', '僅現金'], map: 'https://maps.app.goo.gl/yJSy5QygFNwBbhAw9' },
+                    { time: '13:30–13:45', title: '前往廣島紙鶴塔', desc: '大眾運輸約 33 分鐘，或拆 3 台計程車約 8 分鐘／2.4km。', badges: ['交通'] },
+                    { time: '13:45–14:45', title: '廣島紙鶴塔（おりづるタワー）', desc: '全室內電梯直達展望台，推車友善；高樓微風提醒給小孩帶薄外套。', badges: ['推車友善'], map: 'https://www.google.com/maps/search/?api=1&query=Orizuru+Tower+Hiroshima' },
+                    { time: '14:45–15:30', title: '原爆圓頂屋 → 和平紀念公園', desc: '出塔過馬路即達，全平坦步道推車友善。', badges: ['推車友善'], map: 'https://www.google.com/maps/search/?api=1&query=Hiroshima+Peace+Memorial+Park' },
+                    { time: '15:30–16:50', title: '廣島和平紀念資料館', desc: '18:00 閉館；已過 15:00 進房時間，體力不足者可彈性提前回飯店。', badges: ['彈性'], map: 'https://www.google.com/maps/search/?api=1&query=Hiroshima+Peace+Memorial+Museum' },
+                    { time: '17:00 後', title: 'Randor Check-in 補眠・廣島站周邊晚餐與寶可夢中心廣島', desc: '輕鬆在飯店周邊用餐採買。', badges: ['住宿'] }
+                ]
+            },
+            {
+                dayCode: 'D2', date: '5/14', weekday: '五',
+                title: '尾道一日慢遊（高速巴士套票直達）',
+                hotel: 'Randor Hotel Hiroshima Prestige',
+                tbDayKey: 'D2',
+                items: [
+                    { time: '上午', title: '廣島站新幹線口搭高速巴士「フラワーライナー」', desc: '使用「おのみち散策きっぷ」¥3,900／人（含往返巴士＋尾道市內公車＋千光寺山纜車來回）。', badges: ['交通'], map: 'https://www.google.com/maps/search/?api=1&query=Hiroshima+Station' },
+                    { time: '10:30–13:00', title: '千光寺山纜車・山頂展望台・貓之細道', desc: '推車友善建議原路搭纜車下山，避免扛推車走陡階梯。', badges: ['景點'], map: 'https://www.google.com/maps/search/?api=1&query=Senkoji+Ropeway' },
+                    { time: '13:00–16:30', title: '尾道拉麵午餐・商店街・海岸散步', desc: '平坦商店街好推車，可順逛咖啡店。', badges: ['美食', '推車友善'], map: 'https://www.google.com/maps/search/?api=1&query=Onomichi+Station' },
+                    { time: '16:30 後', title: '高速巴士返回廣島市區', desc: '返回 Randor 飯店休息。', badges: ['交通'] }
+                ]
+            },
+            {
+                dayCode: 'D3', date: '5/15', weekday: '六',
+                title: '廣島睡飽純逛街＋露台宵夜日',
+                hotel: 'Randor Hotel Hiroshima Prestige',
+                tbDayKey: 'D3',
+                items: [
+                    { time: '09:00–10:30', title: '【早起選配】縮景園', desc: '庭園開門早，想拍照散步的團員可先去；其餘睡到自然醒。', badges: ['選配'], map: 'https://www.google.com/maps/search/?api=1&query=Shukkeien+Garden' },
+                    { time: '10:30–18:00', title: '本通商店街・紙屋町・八丁堀・廣島站周邊自由逛街', desc: '提醒：藥妝與電器大包裝重物建議留到 D4 入住岡山後再採買，減少搬運。', badges: ['購物', '推車友善'], map: 'https://www.google.com/maps/search/?api=1&query=Hiroshima+Hondori' },
+                    { time: '18:00–18:30', title: '買晚餐與酒水宵夜回 Randor 露台聚會', desc: '晚上整理隔天退房要免費寄放的行李。', badges: ['聚會'] }
+                ]
+            },
+            {
+                dayCode: 'D4', date: '5/16', weekday: '日',
+                title: '宮島低潮嚴島神社 → 移宿岡山（不排行程）',
+                hotel: 'GRAND BASE Okayama Ekimae',
+                tbDayKey: 'D4',
+                items: [
+                    { time: '上午', title: '退房免費寄放行李於 Randor', desc: '免去車站搶寄物櫃與 ¥8,000–¥10,800 寄物費。', badges: ['住宿'] },
+                    { time: '上午', title: 'JR 往返（¥840）＋宮島渡輪團體票（¥320）＋訪問稅（¥100）', desc: '8 人以上同船享 JR 西日本宮島渡輪普通團體票。', badges: ['交通'] },
+                    { time: '12:46', title: '嚴島神社・大鳥居低潮重頭戲', desc: '鎖定日本氣象廳廣島 Q8 乾潮 12:46（83 cm），最有機會乾爽踩沙接近大鳥居。', badges: ['潮汐'], map: 'https://www.google.com/maps/search/?api=1&query=Itsukushima+Shrine' },
+                    { time: '13:30–14:00', title: '離開宮島返回廣島站', desc: '預留週日排隊搭船時間。', badges: ['交通'] },
+                    { time: '14:30–14:55', title: '回 Randor 領取行李（預留 20–25 分）', desc: '清點全團行李與推車後進新幹線剪票口。', badges: ['住宿'] },
+                    { time: '約 15:00–15:40', title: '山陽新幹線赴岡山（約 35–40 分）', desc: '自由席 ¥5,610 / Smart EX 指定席 ¥5,940–¥6,260；160–250cm 特大行李需訂特大行李席。', badges: ['交通'] },
+                    { time: '15:40 後', title: '15:00 後自助入住 GRAND BASE Okayama Ekimae', desc: '無寄放行李、無洗衣機、禁宅急便。', badges: ['住宿'], map: 'https://www.google.com/maps/search/?api=1&query=GRAND+BASE+Okayama+Ekimae' },
+                    { time: '16:00–21:00', title: '岡山站周邊 AEON Mall、唐吉訶德、Bic Camera 黃金大採買', desc: '晚餐可點下方按鈕開 Tabelog 彈窗勾選「週日營業」。', badges: ['購物', '推車友善'] }
+                ]
+            },
+            {
+                dayCode: 'D5', date: '5/17', weekday: '一',
+                title: '倉敷美觀地區（平地慢遊）',
+                hotel: 'GRAND BASE Okayama Ekimae',
+                tbDayKey: 'D5',
+                items: [
+                    { time: '上午', title: 'JR 岡山 ⇄ 倉敷（來回 ¥660，單程約 17 分）', desc: '直接刷 IC 卡進站即可。', badges: ['交通'] },
+                    { time: '全天', title: '倉敷美觀地區與本町通慢遊', desc: '平地推車友善；留意多數美術館週一休館。', badges: ['景點', '推車友善'], map: 'https://www.google.com/maps/search/?api=1&query=Kurashiki+Bikan+Historical+Quarter' },
+                    { time: '傍晚', title: '順逛倉敷站北口 Outlet／商場後返岡山', desc: '視體力彈性安排。', badges: ['購物'] }
+                ]
+            },
+            {
+                dayCode: 'D6', date: '5/18', weekday: '二',
+                title: '岡山車站寄物 → 返台',
+                hotel: '溫暖的家',
+                tbDayKey: 'D6',
+                items: [
+                    { time: '10:00', title: 'GRAND BASE 準時退房 → 岡山車站寄物', desc: '預估整團寄物費約 ¥8,000–¥10,800。', badges: ['注意'] },
+                    { time: '10:15–12:30', title: '岡山站周邊早午餐與最後伴手禮', desc: '輕裝悠閒採買。', badges: ['美食'] },
+                    { time: '12:55（參考）', title: '岡山站西口 21 號搭機場巴士', desc: '約 ¥1,000／人；出發前請再確認 2027/5 夏季時刻。', badges: ['交通'] },
+                    { time: '13:55 前 / 15:55', title: '抵達岡山機場 → 虎航返台', desc: '辦理報到、托運與出境。', badges: ['航班'] }
+                ]
+            }
+        ];
+
+        const DEFAULT_FOODS_MAP = {
+            sobakiri_gin: {
+                id: 'sobakiri_gin',
+                name: 'Sobakiri Gin（蕎麦きり吟）',
+                area: 'hiroshima_station',
+                areaLabel: '廣島站周邊（段原一丁目）',
+                category: '蕎麥麵',
+                lat: 34.3900273,
+                lng: 132.4758482,
+                hours: '11:30–15:30（L.O. 15:00）／週三公休',
+                price: '¥1,000–¥1,999',
+                status: '口袋名單',
+                tags: ['僅現金', '百名店 2025', '午間限定', '需收折推車', 'Tabelog 3.68'],
+                mapsUrl: 'https://maps.app.goo.gl/yJSy5QygFNwBbhAw9',
+                tabelogUrl: 'https://tabelog.com/tw/hiroshima/A3401/A340123/34014468/',
+                note: '距 Randor 飯店步行 600m（約 8 分鐘），距廣電段原一丁目電停步行 1 分鐘；主打手打十割蕎麥麵與星鰻天婦羅。',
+                createdAt: 1700000000000
+            }
+        };
+
+        const DEFAULT_CHECKLIST = [
+            { id: 'c1', cat: '證件與 App', text: '護照（效期 6 個月以上）、Visit Japan Web、eSIM / 漫遊', checked: false },
+            { id: 'c2', cat: '證件與 App', text: '註冊 Smart EX（預訂 D4 廣島→岡山新幹線與特大行李席）', checked: false },
+            { id: 'c3', cat: '現金與票卡', text: '準備足夠日幣現金（含 Sobakiri Gin、公費池 ¥10,000／人）', checked: false },
+            { id: 'c4', cat: '現金與票卡', text: 'IC 卡（Suica / ICOCA）加值', checked: false },
+            { id: 'c5', cat: '衣物與親子', text: '輕便折疊推車、小孩薄外套（紙鶴塔高樓微風）', checked: false },
+            { id: 'c6', cat: '住宿與行李提醒', text: '確認 Randor 免費寄物最晚領取時間與 10–12 件行李備註', checked: false },
+            { id: 'c7', cat: '住宿與行李提醒', text: '行前 3 天確認 GRAND BASE Okayama Ekimae 入住 ID 與密碼信件', checked: false }
+        ];
+
+        const DEFAULT_ANNOUNCEMENTS = `• 本手冊已升級至 v6.1，已修復手機版 s.tabelog.com 菜系篩選（genre_name）並預填正式雲端連線。\n• 美食探索無認領負擔，找到好店可直接一鍵複製丟 LINE 群組揪團。\n• D4 岡山 GRAND BASE 無寄放行李、無洗衣機、禁宅急便，請務必留意。`;
+
+        /* =========================================================================
+         * 4. 工具函式與防呆
+         * ========================================================================= */
+        function esc(s) {
+            if (s === null || s === undefined) return '';
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function safeArr(v) {
+            if (!v) return [];
+            if (Array.isArray(v)) return v.filter(Boolean);
+            if (typeof v === 'object') return Object.values(v).filter(Boolean);
+            return [];
+        }
+        function normalizeTripDays(rawDays) {
+            const arr = safeArr(rawDays);
+            return DEFAULT_DAYS.map((def, i) => {
+                const src = (arr[i] && typeof arr[i] === 'object') ? arr[i] : {};
+                const items = safeArr(src.items || src.timeline);
+                const validItems = items.length > 0 && items.every(it => it && typeof it.title === 'string' && it.title.trim());
+                return {
+                    dayCode: (typeof src.dayCode === 'string' && src.dayCode.trim()) ? src.dayCode : def.dayCode,
+                    date: (typeof src.date === 'string' && src.date.trim()) ? src.date : def.date,
+                    weekday: (typeof src.weekday === 'string' && src.weekday.trim()) ? src.weekday : def.weekday,
+                    title: (typeof src.title === 'string' && src.title.trim()) ? src.title : def.title,
+                    hotel: (typeof src.hotel === 'string' && src.hotel.trim()) ? src.hotel : def.hotel,
+                    tbDayKey: (typeof src.tbDayKey === 'string' && src.tbDayKey.trim()) ? src.tbDayKey : def.tbDayKey,
+                    items: validItems ? items : def.items
+                };
+            });
+        }
+        function haversineMeters(lat1, lng1, lat2, lng2) {
+            const R = 6371000;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+        function formatDist(m) {
+            if (m === null || m === undefined || isNaN(m)) return '';
+            return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
+        }
+
+        /* =========================================================================
+         * 5. 應用狀態 & Firebase 初始化
+         * ========================================================================= */
+        let db = null, rootRef = null, isFbReady = false, isOnline = false;
+        let ui = {
+            tab: 'itinerary',
+            dayIdx: 0,
+            isAdmin: false,
+            foodTag: 'all',
+            gps: null,
+            tb: {
+                areaKey: 'hiroshima_station',
+                stationId: '0',
+                categoryId: 'all',
+                mealType: '2',
+                budgetMin: '0',
+                budgetMax: '0',
+                useVacNet: false,
+                dateIso: '2027-05-13',
+                time: '19:00',
+                partySize: 2,
+                openHour: '0',
+                sundayOpen: false,
+                moreCatsOpen: false
+            }
+        };
+        let appData = {
+            tripVersion: TRIP_VERSION,
+            announcements: DEFAULT_ANNOUNCEMENTS,
+            days: JSON.parse(JSON.stringify(DEFAULT_DAYS)),
+            exchangeRate: 0.215,
+            poolPaidMap: { chiuzi: true },
+            expensesMap: {},
+            foodsMap: JSON.parse(JSON.stringify(DEFAULT_FOODS_MAP)),
+            checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST))
+        };
+
+        function initApp() {
+            if (IS_TEST_ENV) document.getElementById('testEnvBanner').classList.remove('hidden');
+            document.getElementById('settingsDbPath').textContent = DB_ROOT_PATH;
+
+            // Load localStorage first
+            try {
+                const raw = localStorage.getItem(LOCAL_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    appData = {
+                        tripVersion: TRIP_VERSION,
+                        announcements: p.announcements !== undefined ? p.announcements : DEFAULT_ANNOUNCEMENTS,
+                        days: normalizeTripDays(p.days),
+                        exchangeRate: Number(p.exchangeRate) > 0 ? Number(p.exchangeRate) : 0.215,
+                        poolPaidMap: { ...(p.poolPaidMap && typeof p.poolPaidMap === 'object' ? p.poolPaidMap : {}), chiuzi: true },
+                        expensesMap: (p.expensesMap && typeof p.expensesMap === 'object') ? p.expensesMap : {},
+                        foodsMap: (p.foodsMap && typeof p.foodsMap === 'object' && Object.keys(p.foodsMap).length) ? p.foodsMap : JSON.parse(JSON.stringify(DEFAULT_FOODS_MAP)),
+                        checklist: safeArr(p.checklist).length ? safeArr(p.checklist) : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST))
+                    };
+                }
+            } catch (e) {}
+
+            // Init Firebase if configured
+            const cfg = getActiveFbConfig();
+            isFbReady = !!(cfg && cfg.apiKey && cfg.databaseURL);
+            if (isFbReady && window.firebase) {
+                try {
+                    if (!firebase.apps.length) firebase.initializeApp(cfg);
+                    db = firebase.database();
+                    rootRef = db.ref(DB_ROOT_PATH);
+
+                    db.ref('.info/connected').on('value', (s) => {
+                        isOnline = s.val() === true;
+                        updateSyncDot();
+                    });
+
+                    rootRef.on('value', (snap) => {
+                        const cloud = snap.val();
+                        if (!cloud) {
+                            rootRef.set(appData);
+                            return;
+                        }
+                        const needUpgrade = cloud.tripVersion !== TRIP_VERSION;
+                        const mergedPool = { ...(cloud.poolPaidMap || cloud.poolPaid || {}), chiuzi: true };
+                        const nextFoods = (cloud.foodsMap && typeof cloud.foodsMap === 'object' && Object.keys(cloud.foodsMap).length)
+                            ? cloud.foodsMap
+                            : JSON.parse(JSON.stringify(DEFAULT_FOODS_MAP));
+                        const nextDays = normalizeTripDays(cloud.days);
+
+                        if (needUpgrade) {
+                            rootRef.update({
+                                tripVersion: TRIP_VERSION,
+                                days: nextDays,
+                                poolPaidMap: mergedPool,
+                                foodsMap: nextFoods
+                            });
+                            showToast('已自動無痛升級至 v6.1');
+                        }
+
+                        appData = {
+                            tripVersion: TRIP_VERSION,
+                            announcements: cloud.announcements !== undefined ? cloud.announcements : (cloud.announcement !== undefined ? cloud.announcement : DEFAULT_ANNOUNCEMENTS),
+                            days: nextDays,
+                            exchangeRate: Number(cloud.exchangeRate) > 0 ? Number(cloud.exchangeRate) : 0.215,
+                            poolPaidMap: mergedPool,
+                            expensesMap: (cloud.expensesMap && typeof cloud.expensesMap === 'object') ? cloud.expensesMap : {},
+                            foodsMap: nextFoods,
+                            checklist: safeArr(cloud.checklist).length ? safeArr(cloud.checklist) : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST))
+                        };
+                        persistLocal();
+                        renderAll();
+                    });
+                } catch (e) {
+                    isOnline = false;
+                    updateSyncDot();
+                }
+            } else {
+                updateSyncDot();
+            }
+
+            initTabelogModalControls();
+            renderAll();
+
+            document.querySelectorAll('.modal-backdrop').forEach(m => {
+                m.addEventListener('click', () => m.classList.add('hidden'));
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
+            });
+        }
+
+        function persistLocal() {
+            try { localStorage.setItem(LOCAL_KEY, JSON.stringify(appData)); } catch (e) {}
+        }
+        function savePatch(patch) {
+            persistLocal();
+            if (rootRef && isFbReady) rootRef.update(patch).catch(() => showToast('雲端寫入失敗，已暫存本機'));
+        }
+        function updateSyncDot() {
+            const el = document.getElementById('syncStatusDot');
+            if (!isFbReady || !isOnline) {
+                el.textContent = '🟡 本機測試模式（未連雲端）';
+                el.className = 'text-amber-300 font-bold';
+            } else if (IS_TEST_ENV) {
+                el.textContent = '🧪 測試路徑已連線';
+                el.className = 'text-purple-200 font-bold';
+            } else {
+                el.textContent = '🟢 雲端同步中';
+                el.className = 'text-emerald-300 font-bold';
+            }
+        }
+        window.manualReconnect = function() {
+            if (!isFbReady || !db) return openModal('modal-settings');
+            db.goOffline();
+            setTimeout(() => { db.goOnline(); showToast('已重新連線 Firebase'); }, 350);
+        };
+
+        /* =========================================================================
+         * 6. 導覽與角色切換
+         * ========================================================================= */
+        window.switchTab = function(tab) {
+            ui.tab = tab;
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const t = document.getElementById('tab-' + tab);
+            if (t) t.classList.remove('hidden');
+
+            document.querySelectorAll('.desk-nav-btn').forEach(b => {
+                b.className = b.dataset.tab === tab
+                    ? 'desk-nav-btn py-2 px-2 rounded-xl text-xs font-black bg-jrNavy text-white transition'
+                    : 'desk-nav-btn py-2 px-2 rounded-xl text-xs font-bold bg-paper text-slate-600 hover:bg-stone-200 transition';
+            });
+            document.querySelectorAll('.mob-nav-btn').forEach(b => {
+                b.className = b.dataset.tab === tab
+                    ? 'mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-jrBlue font-black border-t-2 border-jrBlue bg-paper'
+                    : 'mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-slate-500 font-semibold border-t-2 border-transparent';
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.toggleAdminMode = function() {
+            ui.isAdmin = !ui.isAdmin;
+            document.getElementById('adminToggleBtn').textContent = ui.isAdmin ? '管理員' : '檢視模式';
+            document.getElementById('adminToggleBtn').className = ui.isAdmin
+                ? 'bg-stationAmber text-white px-2.5 py-1 rounded-full text-[11px] font-black transition'
+                : 'bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-full text-[11px] font-bold border border-white/25 transition';
+            document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !ui.isAdmin));
+            renderExpenses();
+            renderFoodList();
+            showToast(ui.isAdmin ? '已開啟管理員模式' : '已切回檢視模式');
+        };
+
+        window.openRatePrompt = function() {
+            openModal('modal-settings');
+        };
+        window.updateExchangeRate = function(val) {
+            const r = parseFloat(val);
+            if (r > 0) {
+                appData.exchangeRate = r;
+                savePatch({ exchangeRate: r });
+                renderAll();
+                showToast(`匯率已更新為 ${r}`);
+            }
+        };
+
+        /* =========================================================================
+         * 7. 總渲染
+         * ========================================================================= */
+        function renderAll() {
+            const rate = Number(appData.exchangeRate) || 0.215;
+            document.getElementById('headerRateDisplay').textContent = rate.toFixed(3);
+            document.getElementById('settingsRateInput').value = rate;
+            document.getElementById('announcementsDisplay').textContent = appData.announcements || '';
+            renderDayTabs();
+            renderDayDetail();
+            renderFoodTags();
+            renderFoodList();
+            renderTransit();
+            renderExpenses();
+            renderChecklist();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderDayTabs() {
+            document.getElementById('dayTabsBar').innerHTML = appData.days.map((d, i) => `
+                <button onclick="selectDay(${i})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-black border transition ${
+                    i === ui.dayIdx ? 'bg-jrNavy text-white border-jrNavy' : 'bg-white text-slate-600 border-stone-300 hover:bg-stone-100'
+                }">${esc(d.dayCode)} ${esc(d.date)}(${esc(d.weekday)})</button>
+            `).join('');
+        }
+        window.selectDay = function(i) { ui.dayIdx = i; renderDayTabs(); renderDayDetail(); };
+
+        function renderDayDetail() {
+            const d = appData.days[ui.dayIdx] || appData.days[0];
+            const bMap = {
+                '航班': 'bg-blue-50 text-jrBlue border-blue-200',
+                '交通': 'bg-slate-100 text-jrNavy border-stone-300',
+                '住宿': 'bg-emerald-50 text-setoTeal border-emerald-200',
+                '美食': 'bg-amber-50 text-stationAmber border-amber-200',
+                '僅現金': 'bg-red-50 text-jrRed border-red-200',
+                '推車友善': 'bg-emerald-50 text-setoTeal border-emerald-200',
+                '潮汐': 'bg-amber-100 text-jrNavy border-amber-300',
+                '注意': 'bg-red-50 text-jrRed border-red-200'
+            };
+            document.getElementById('dayDetailContainer').innerHTML = `
+                <div class="border-b border-stone-200 pb-2.5 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="bg-jrBlue text-white text-[11px] font-black px-2 py-0.5 rounded">${esc(d.dayCode)}｜${esc(d.date)}（${esc(d.weekday)}）</span>
+                        <span class="text-[11px] font-bold text-slate-500">宿：${esc(d.hotel)}</span>
+                    </div>
+                    <h3 class="font-black text-jrNavy text-base">${esc(d.title)}</h3>
+                </div>
+                <div class="space-y-2.5 pt-1">
+                    ${safeArr(d.items).map(it => `
+                        <div class="bg-paper rounded-xl p-3 border border-stone-200 space-y-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="mono text-[11px] font-black bg-jrNavy text-white px-2 py-0.5 rounded">${esc(it.time || '')}</span>
+                                ${safeArr(it.badges).map(b => `<span class="text-[10px] font-bold border px-1.5 py-0.5 rounded-full ${bMap[b] || 'bg-white text-slate-600 border-stone-300'}">${esc(b)}</span>`).join('')}
+                            </div>
+                            <div class="font-black text-sm text-jrNavy">${esc(it.title)}</div>
+                            <p class="text-xs text-slate-600 leading-relaxed">${esc(it.desc || '')}</p>
+                            ${it.map ? `<a href="${esc(it.map)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-[11px] font-bold text-jrBlue hover:underline pt-0.5"><i data-lucide="map-pin" class="w-3 h-3 mr-1"></i>Google Maps</a>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+                <button onclick="openTabelogModalForDay('${esc(d.tbDayKey || d.dayCode)}')" class="w-full mt-2 bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-jrNavy font-black text-xs py-2.5 rounded-xl transition">
+                    🍜 用這天找附近美食（自動帶入地區與日期）
+                </button>
+            `;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        /* =========================================================================
+         * 8. 【v6.1 核心】Tabelog 條件搜尋彈窗邏輯
+         * ========================================================================= */
+        function initTabelogModalControls() {
+            // 行程快選列
+            document.getElementById('tbDayChips').innerHTML = TRIP_DAYS_META.map(m => `
+                <button type="button" onclick="applyTbDay('${m.key}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-paper border border-stone-300 text-jrNavy hover:bg-jrNavy hover:text-white transition">
+                    ${esc(m.key)} ${esc(m.date.slice(5).replace('-', '/'))}(${esc(m.weekday)})
+                </button>
+            `).join('');
+
+            // 地區 optgroup
+            const groups = ['廣島市', '宮島・尾道', '岡山・倉敷'];
+            document.getElementById('tbAreaSelect').innerHTML = groups.map(g => {
+                const opts = Object.entries(TABELOG_AREAS)
+                    .filter(([, v]) => v.group === g)
+                    .map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+                return `<optgroup label="${esc(g)}">${opts}</optgroup>`;
+            }).join('');
+
+            // 預算 dropdowns
+            document.getElementById('tbBudgetMin').innerHTML = TABELOG_BUDGET_STEPS.map(s => `<option value="${s.value}">${s.minLabel || s.label}</option>`).join('');
+            document.getElementById('tbBudgetMax').innerHTML = TABELOG_BUDGET_STEPS.map(s => `<option value="${s.value}">${s.maxLabel || s.label}</option>`).join('');
+
+            // 人數快選
+            document.getElementById('tbPartySizeChips').innerHTML = [1, 2, 3, 4, 6, 8, 10, 12].map(n => `
+                <button type="button" data-ps="${n}" onclick="setTbPartySize(${n})" class="tb-ps-btn px-2 py-0.5 rounded-md text-[11px] font-bold border border-stone-300 bg-white text-jrNavy">${n}人</button>
+            `).join('');
+
+            renderTabelogCats();
+            syncTbUiFromState();
+        }
+
+        function renderTabelogCats() {
+            const topCats = TABELOG_TOP10_IDS.map(id => TABELOG_QUICK_CATEGORIES.find(c => c.id === id)).filter(Boolean);
+            document.getElementById('tbTopCats').innerHTML = topCats.map(c => `
+                <button type="button" onclick="setTbCategory('${c.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
+                    ui.tb.categoryId === c.id ? 'bg-jrBlue text-white border-jrBlue' : 'bg-paper text-jrNavy border-stone-300'
+                }">${esc(c.label)}</button>
+            `).join('');
+
+            const groups = ['麵食・主食', '肉類・鍋物', '海鮮・和食', '宵夜・咖啡甜點'];
+            document.getElementById('tbGroupedCats').innerHTML = groups.map(g => `
+                <div>
+                    <div class="text-[10px] font-black text-slate-500 mb-1">${esc(g)}</div>
+                    <div class="flex flex-wrap gap-1">
+                        ${TABELOG_QUICK_CATEGORIES.filter(c => c.group === g).map(c => `
+                            <button type="button" onclick="setTbCategory('${c.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${
+                                ui.tb.categoryId === c.id ? 'bg-jrBlue text-white border-jrBlue' : 'bg-white text-jrNavy border-stone-300'
+                            }">${esc(c.label)}</button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            const extraSummary = document.getElementById('tbExtraCatsSummary');
+            if (extraSummary) extraSummary.textContent = `進階細項分類（${TABELOG_EXTRA_CATEGORIES.length} 項）`;
+            document.getElementById('tbExtraCats').innerHTML = TABELOG_EXTRA_CATEGORIES.map(c => `
+                <button type="button" onclick="setTbCategory('${c.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${
+                    ui.tb.categoryId === c.id ? 'bg-stationAmber text-white border-stationAmber' : 'bg-white text-jrNavy border-stone-300'
+                }">${esc(c.label)}</button>
+            `).join('');
+        }
+
+        function syncTbUiFromState() {
+            document.getElementById('tbAreaSelect').value = ui.tb.areaKey;
+            renderTbStationControl();
+            document.getElementById('tbBudgetMin').value = ui.tb.budgetMin;
+            document.getElementById('tbBudgetMax').value = ui.tb.budgetMax;
+            document.getElementById('tbVacNetToggle').checked = ui.tb.useVacNet;
+            document.getElementById('tbVacNetFields').classList.toggle('hidden', !ui.tb.useVacNet);
+            document.getElementById('tbVacDate').value = ui.tb.dateIso;
+            document.getElementById('tbVacTime').value = ui.tb.time;
+            document.getElementById('tbOpenHour').value = ui.tb.openHour;
+            document.getElementById('tbSundayOpen').checked = ui.tb.sundayOpen;
+            setTbMealType(ui.tb.mealType, false);
+            setTbPartySize(ui.tb.partySize, false);
+            renderTabelogCats();
+            updateTabelogPreview();
+        }
+
+        function renderTbStationControl() {
+            const area = TABELOG_AREAS[ui.tb.areaKey] || TABELOG_AREAS.hiroshima_station;
+            const wrap = document.getElementById('tbStationWrap');
+            const ctrl = document.getElementById('tbStationControl');
+            if (!area.stations || area.stations.length === 0) {
+                wrap.classList.add('hidden');
+                ui.tb.stationId = '0';
+                ctrl.innerHTML = '';
+            } else if (area.stations.length === 1) {
+                wrap.classList.remove('hidden');
+                ui.tb.stationId = area.stations[0].id;
+                ctrl.innerHTML = `<div class="rounded-xl border border-stone-200 bg-paper px-3 py-2 text-xs font-bold text-slate-600">${esc(area.stations[0].name)}</div>`;
+            } else {
+                wrap.classList.remove('hidden');
+                if (!area.stations.some(s => s.id === ui.tb.stationId)) ui.tb.stationId = '0';
+                ctrl.innerHTML = `<select id="tbStationSelect" onchange="ui.tb.stationId=this.value;updateTabelogPreview();" class="w-full rounded-xl border border-stone-300 bg-paper px-3 py-2 text-xs font-bold">
+                    ${area.stations.map(s => `<option value="${s.id}" ${s.id === ui.tb.stationId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+                </select>`;
+            }
+        }
+
+        window.openTabelogModal = function() {
+            syncTbUiFromState();
+            openModal('modal-tabelog');
+        };
+        window.openTabelogModalForDay = function(dayKey) {
+            applyTbDay(dayKey);
+            openModal('modal-tabelog');
+        };
+        window.applyTbDay = function(dayKey) {
+            const meta = TRIP_DAYS_META.find(m => m.key === dayKey);
+            if (!meta) return;
+            ui.tb.areaKey = meta.defaultArea;
+            ui.tb.stationId = '0';
+            ui.tb.dateIso = meta.date;
+            ui.tb.sundayOpen = !!meta.isSunday;
+            syncTbUiFromState();
+        };
+        window.onTabelogAreaChange = function() {
+            ui.tb.areaKey = document.getElementById('tbAreaSelect').value;
+            ui.tb.stationId = '0';
+            renderTbStationControl();
+            updateTabelogPreview();
+        };
+        window.setTbCategory = function(id) {
+            ui.tb.categoryId = id;
+            renderTabelogCats();
+            updateTabelogPreview();
+        };
+        window.toggleTbMoreCats = function() {
+            ui.tb.moreCatsOpen = !ui.tb.moreCatsOpen;
+            document.getElementById('tbAllCatsPanel').classList.toggle('hidden', !ui.tb.moreCatsOpen);
+            document.getElementById('tbMoreCatsBtn').textContent = ui.tb.moreCatsOpen ? '收合更多菜系 ▴' : '展開更多菜系 ▾';
+        };
+        window.setTbMealType = function(val, triggerPreview = true) {
+            ui.tb.mealType = val;
+            document.getElementById('tbMealDinnerBtn').className = val === '2' ? 'px-3 py-1 bg-jrNavy text-white' : 'px-3 py-1 bg-white text-slate-600';
+            document.getElementById('tbMealLunchBtn').className = val === '1' ? 'px-3 py-1 bg-stationAmber text-white' : 'px-3 py-1 bg-white text-slate-600';
+            // 連動網訂預設時間
+            ui.tb.time = val === '1' ? '12:00' : '19:00';
+            document.getElementById('tbVacTime').value = ui.tb.time;
+            if (triggerPreview) updateTabelogPreview();
+        };
+        window.onTbVacNetToggle = function() {
+            ui.tb.useVacNet = document.getElementById('tbVacNetToggle').checked;
+            document.getElementById('tbVacNetFields').classList.toggle('hidden', !ui.tb.useVacNet);
+            updateTabelogPreview();
+        };
+        window.setTbPartySize = function(n, triggerPreview = true) {
+            ui.tb.partySize = n;
+            document.querySelectorAll('.tb-ps-btn').forEach(b => {
+                b.className = Number(b.dataset.ps) === n
+                    ? 'tb-ps-btn px-2 py-0.5 rounded-md text-[11px] font-black border border-jrBlue bg-jrBlue text-white'
+                    : 'tb-ps-btn px-2 py-0.5 rounded-md text-[11px] font-bold border border-stone-300 bg-white text-jrNavy';
+            });
+            if (triggerPreview) updateTabelogPreview();
+        };
+        window.setTbKeyword = function(kw) {
+            document.getElementById('tbKeyword').value = kw;
+        };
+
+        function formatTabelogDate(isoDate) {
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+            const mm = String(m).padStart(2, '0');
+            const dd = String(d).padStart(2, '0');
+            return { svd: `${y}${mm}${dd}`, searchDate: `${y}-${m}-${d} (星期${weekNames[dt.getDay()]}) ` };
+        }
+
+        function getCurrentTabelogUrl() {
+            const area = TABELOG_AREAS[ui.tb.areaKey] || TABELOG_AREAS.hiroshima_station;
+            const allCats = [...TABELOG_QUICK_CATEGORIES, ...TABELOG_EXTRA_CATEGORIES];
+            const cat = allCats.find(c => c.id === ui.tb.categoryId) || allCats[0];
+
+            const params = new URLSearchParams();
+            params.set('PG', '1');
+            params.set('SrtT', 'rt');
+            params.set('pcd', area.pcd);
+            params.set('LstPrf', area.LstPrf);
+            params.set('LstAre', area.LstAre);
+            params.set('station_id', area.stations && area.stations.length > 0 ? ui.tb.stationId : '0');
+
+            if (cat.Cat) {
+                params.set('Cat', cat.Cat);
+                if (cat.LstCat) params.set('LstCat', cat.LstCat);
+                if (cat.LstCatD) params.set('LstCatD', cat.LstCatD);
+                if (cat.LstCatSD) params.set('LstCatSD', cat.LstCatSD);
+            } else {
+                params.set('Cat', '');
+            }
+            if (cat.genreName) {
+                params.set('genre_name', cat.genreName);
+            }
+
+            let minCos = Number(document.getElementById('tbBudgetMin').value || 0);
+            let maxCos = Number(document.getElementById('tbBudgetMax').value || 0);
+            if (minCos > 0 && maxCos > 0 && minCos > maxCos) {
+                [minCos, maxCos] = [maxCos, minCos];
+                document.getElementById('tbBudgetMin').value = String(minCos);
+                document.getElementById('tbBudgetMax').value = String(maxCos);
+            }
+            ui.tb.budgetMin = String(minCos);
+            ui.tb.budgetMax = String(maxCos);
+
+            params.set('RdoCosTp', ui.tb.mealType === '1' ? '1' : '2');
+            params.set('LstCos', String(minCos));
+            params.set('LstCosT', String(maxCos));
+
+            if (document.getElementById('tbVacNetToggle').checked) {
+                const dateVal = document.getElementById('tbVacDate').value || ui.tb.dateIso;
+                const timeVal = document.getElementById('tbVacTime').value || ui.tb.time;
+                const { svd, searchDate } = formatTabelogDate(dateVal);
+                params.set('vac_net', '1');
+                params.set('search_date', searchDate);
+                params.set('svd', svd);
+                params.set('svt', timeVal.replace(':', ''));
+                params.set('svps', String(ui.tb.partySize || 2));
+            }
+
+            ui.tb.openHour = document.getElementById('tbOpenHour').value || '0';
+            ui.tb.sundayOpen = document.getElementById('tbSundayOpen').checked;
+            params.set('LstRev', ui.tb.openHour);
+            if (ui.tb.sundayOpen) params.set('sunday', '3');
+            params.set('LstSitu', '0');
+            params.set('LstSmoking', '0');
+
+            return `${TABELOG_BASE_URL}?${params.toString()}`;
+        }
+
+        window.updateTabelogPreview = function() {
+            document.getElementById('tbUrlPreview').textContent = getCurrentTabelogUrl();
+        };
+        window.launchTabelogSearch = function() {
+            window.open(getCurrentTabelogUrl(), '_blank', 'noopener,noreferrer');
+        };
+        window.launchGoogleMapsFromModal = function() {
+            const area = TABELOG_AREAS[ui.tb.areaKey] || TABELOG_AREAS.hiroshima_station;
+            const allCats = [...TABELOG_QUICK_CATEGORIES, ...TABELOG_EXTRA_CATEGORIES];
+            const cat = allCats.find(c => c.id === ui.tb.categoryId) || allCats[0];
+            const kw = (document.getElementById('tbKeyword').value || '').trim() || cat.mapsKeyword || '餐廳';
+            const openMaps = (lat, lng) => {
+                const url = lat && lng
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(kw)}&center=${lat},${lng}`
+                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(area.name.replace(/（.*）/, '') + ' ' + kw)}`;
+                window.open(url, '_blank', 'noopener,noreferrer');
+            };
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => openMaps(pos.coords.latitude, pos.coords.longitude),
+                    () => { const [la, ln] = area.mapsCenter.split(','); openMaps(la, ln); },
+                    { timeout: 5000 }
+                );
+            } else {
+                const [la, ln] = area.mapsCenter.split(',');
+                openMaps(la, ln);
+            }
+        };
+        window.copyTabelogLineShare = function() {
+            const area = TABELOG_AREAS[ui.tb.areaKey] || TABELOG_AREAS.hiroshima_station;
+            const allCats = [...TABELOG_QUICK_CATEGORIES, ...TABELOG_EXTRA_CATEGORIES];
+            const cat = allCats.find(c => c.id === ui.tb.categoryId) || allCats[0];
+            const meal = ui.tb.mealType === '1' ? '午餐' : '晚餐';
+            const sun = ui.tb.sundayOpen ? '（週日營業）' : '';
+            const txt = `【找餐廳】${area.name}｜${cat.label}｜${meal}${sun}\nTabelog 高分榜：\n${getCurrentTabelogUrl()}`;
+            copyText(txt, '已複製搜尋條件，可直接貼去 LINE 群組！');
+        };
+
+        /* =========================================================================
+         * 9. 口袋美食名單（無認領看板）
+         * ========================================================================= */
+        function renderFoodTags() {
+            const tags = ['all', '僅現金', '推車友善', '需收折推車', '無生食選項', '熟食友善', '午間限定', '百名店 2025'];
+            document.getElementById('foodTagFilterRow').innerHTML = tags.map(t => `
+                <button onclick="ui.foodTag='${t}';renderFoodTags();renderFoodList();" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${
+                    ui.foodTag === t ? 'bg-jrNavy text-white border-jrNavy' : 'bg-paper text-slate-600 border-stone-300'
+                }">${t === 'all' ? '全部標籤' : t}</button>
+            `).join('');
+        }
+        window.quickGoogleMapsNearby = function() {
+            if (!navigator.geolocation) return showToast('瀏覽器不支援 GPS');
+            navigator.geolocation.getCurrentPosition(
+                (p) => window.open(`https://www.google.com/maps/search/?api=1&query=restaurant&center=${p.coords.latitude},${p.coords.longitude}`, '_blank', 'noopener,noreferrer'),
+                () => showToast('未取得 GPS 權限')
+            );
+        };
+        window.sortFoodsByGps = function() {
+            if (!navigator.geolocation) return showToast('瀏覽器不支援 GPS');
+            document.getElementById('foodGpsStatus').textContent = '定位中...';
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    ui.gps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    document.getElementById('foodGpsStatus').textContent = '已依距離排序';
+                    document.getElementById('foodGpsStatus').className = 'shrink-0 text-[10px] font-bold mono bg-emerald-100 text-setoTeal px-2.5 py-1.5 rounded-full';
+                    renderFoodList();
+                },
+                () => {
+                    document.getElementById('foodGpsStatus').textContent = '定位失敗';
+                    showToast('無法取得 GPS 定位');
+                }
+            );
+        };
+
+        function renderFoodList() {
+            const areaF = document.getElementById('foodFilterArea').value;
+            const statusF = document.getElementById('foodFilterStatus').value;
+            const q = (document.getElementById('foodFilterSearch').value || '').trim().toLowerCase();
+
+            let list = Object.entries(appData.foodsMap || {}).map(([id, f]) => {
+                const dist = (ui.gps && f.lat != null && f.lng != null) ? haversineMeters(ui.gps.lat, ui.gps.lng, Number(f.lat), Number(f.lng)) : null;
+                return { ...f, id, dist };
+            });
+
+            if (areaF !== 'all') list = list.filter(f => f.area === areaF);
+            if (statusF !== 'all') list = list.filter(f => (f.status || '口袋名單') === statusF);
+            if (ui.foodTag !== 'all') list = list.filter(f => safeArr(f.tags).includes(ui.foodTag));
+            if (q) list = list.filter(f => (f.name || '').toLowerCase().includes(q) || (f.note || '').toLowerCase().includes(q));
+
+            if (ui.gps) list.sort((a, b) => (a.dist ?? 99999999) - (b.dist ?? 99999999));
+            else list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            const box = document.getElementById('foodListContainer');
+            if (!list.length) {
+                box.innerHTML = `<div class="ticket-card rounded-2xl p-6 text-center text-xs text-slate-400">沒有符合條件的口袋餐廳</div>`;
+                return;
+            }
+            box.innerHTML = list.map(f => `
+                <div class="ticket-card rounded-2xl p-4 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex flex-wrap gap-1">
+                                <span class="bg-jrNavy text-white text-[10px] font-bold px-2 py-0.5 rounded">${esc(f.areaLabel || f.area)}</span>
+                                <span class="bg-paper border border-stone-300 text-jrNavy text-[10px] font-bold px-2 py-0.5 rounded">${esc(f.category || '')}</span>
+                                <span class="bg-emerald-50 text-setoTeal border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded">${esc(f.status || '口袋名單')}</span>
+                                ${f.dist !== null ? `<span class="bg-amber-100 text-jrNavy mono text-[10px] font-black px-2 py-0.5 rounded">${formatDist(f.dist)}</span>` : ''}
+                            </div>
+                            <h3 class="font-black text-jrNavy text-sm">${esc(f.name)}</h3>
+                        </div>
+                        <div class="flex gap-1 shrink-0">
+                            <button onclick="openFoodModal('${esc(f.id)}')" class="p-1.5 rounded-lg bg-paper border border-stone-200 text-slate-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteFoodItem('${esc(f.id)}')" class="p-1.5 rounded-lg bg-red-50 text-jrRed"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-slate-600 space-y-0.5">
+                        ${f.hours ? `<div>🕒 ${esc(f.hours)}</div>` : ''}
+                        ${f.price ? `<div>💴 <span class="mono">${esc(f.price)}</span></div>` : ''}
+                    </div>
+                    ${safeArr(f.tags).length ? `<div class="flex flex-wrap gap-1">${safeArr(f.tags).map(t => `<span class="bg-paper border border-stone-200 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full">${esc(t)}</span>`).join('')}</div>` : ''}
+                    ${f.note ? `<p class="text-[11px] text-slate-600 bg-paper p-2.5 rounded-xl border border-stone-200 leading-relaxed">${esc(f.note)}</p>` : ''}
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-stone-100">
+                        <div class="flex gap-1.5">
+                            ${f.mapsUrl ? `<a href="${esc(f.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold bg-paper border border-stone-300 px-2.5 py-1.5 rounded-lg text-jrNavy">Google Maps</a>` : ''}
+                            ${f.tabelogUrl ? `<a href="${esc(f.tabelogUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold bg-amber-100 px-2.5 py-1.5 rounded-lg text-amber-900">Tabelog</a>` : ''}
+                        </div>
+                        <button onclick="copyFoodLine('${esc(f.id)}')" class="bg-setoTeal text-white text-[11px] font-black px-3 py-1.5 rounded-xl">複製資訊丟 LINE</button>
+                    </div>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+        window.copyFoodLine = function(id) {
+            const f = appData.foodsMap[id];
+            if (!f) return;
+            const txt = [`【美食推薦】${f.name}`, f.hours ? `營業：${f.hours}` : '', f.price ? `價位：${f.price}` : '', f.mapsUrl ? `地圖：${f.mapsUrl}` : ''].filter(Boolean).join('\n');
+            copyText(txt, '已複製店家資訊，可貼去 LINE 揪團！');
+        };
+        window.openFoodModal = function(id) {
+            const f = id ? appData.foodsMap[id] : null;
+            document.getElementById('foodModalTitle').textContent = f ? '編輯口袋餐廳' : '新增口袋餐廳';
+            document.getElementById('foodEditId').value = id || '';
+            document.getElementById('foodName').value = f ? f.name : '';
+            document.getElementById('foodArea').value = f ? (f.area || 'hiroshima_station') : 'hiroshima_station';
+            document.getElementById('foodCategory').value = f ? (f.category || '') : '';
+            document.getElementById('foodStatus').value = f ? (f.status || '口袋名單') : '口袋名單';
+            document.getElementById('foodPrice').value = f ? (f.price || '') : '';
+            document.getElementById('foodHours').value = f ? (f.hours || '') : '';
+            document.getElementById('foodTagsInput').value = f ? safeArr(f.tags).join(',') : '';
+            document.getElementById('foodMapsUrl').value = f ? (f.mapsUrl || '') : '';
+            document.getElementById('foodTabelogUrl').value = f ? (f.tabelogUrl || '') : '';
+            document.getElementById('foodLat').value = f && f.lat != null ? f.lat : '';
+            document.getElementById('foodLng').value = f && f.lng != null ? f.lng : '';
+            document.getElementById('foodNote').value = f ? (f.note || '') : '';
+            openModal('modal-food');
+        };
+        window.saveFoodItem = function() {
+            const name = document.getElementById('foodName').value.trim();
+            if (!name) return showToast('請輸入店名');
+            const editId = document.getElementById('foodEditId').value;
+            const id = editId || `food_${Date.now()}`;
+            const areaSel = document.getElementById('foodArea');
+            const rec = {
+                id,
+                name,
+                area: areaSel.value,
+                areaLabel: areaSel.options[areaSel.selectedIndex].text,
+                category: document.getElementById('foodCategory').value.trim(),
+                status: document.getElementById('foodStatus').value,
+                price: document.getElementById('foodPrice').value.trim(),
+                hours: document.getElementById('foodHours').value.trim(),
+                tags: document.getElementById('foodTagsInput').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
+                mapsUrl: document.getElementById('foodMapsUrl').value.trim(),
+                tabelogUrl: document.getElementById('foodTabelogUrl').value.trim(),
+                lat: document.getElementById('foodLat').value ? parseFloat(document.getElementById('foodLat').value) : null,
+                lng: document.getElementById('foodLng').value ? parseFloat(document.getElementById('foodLng').value) : null,
+                note: document.getElementById('foodNote').value.trim(),
+                createdAt: editId && appData.foodsMap[editId] ? appData.foodsMap[editId].createdAt : Date.now()
+            };
+            appData.foodsMap[id] = rec;
+            persistLocal();
+            if (rootRef && isFbReady) rootRef.child('foodsMap').child(id).set(rec);
+            closeModal('modal-food');
+            renderFoodList();
+            showToast('已儲存口袋餐廳');
+        };
+        window.deleteFoodItem = function(id) {
+            if (!window.confirm('確定刪除此口袋餐廳？')) return;
+            delete appData.foodsMap[id];
+            persistLocal();
+            if (rootRef && isFbReady) rootRef.child('foodsMap').child(id).remove();
+            renderFoodList();
+            showToast('已刪除餐廳');
+        };
+
+        /* =========================================================================
+         * 10. 交通票券動態換算
+         * ========================================================================= */
+        function renderTransit() {
+            const r = Number(appData.exchangeRate) || 0.215;
+            document.getElementById('transitPlan1Twd').textContent = `約 NT$ ${Math.round(14530 * r).toLocaleString()}`;
+            document.getElementById('transitSaveGroupTwd').textContent = `約 NT$ ${Math.round(62700 * r).toLocaleString()}`;
+            document.getElementById('tblPlan1Twd').textContent = `NT$ ${Math.round(14530 * r).toLocaleString()}`;
+            document.getElementById('tblPlan2Twd').textContent = `NT$ ${Math.round(18200 * r).toLocaleString()}`;
+            document.getElementById('tblPlan3Twd').textContent = `NT$ ${Math.round(20230 * r).toLocaleString()}`;
+        }
+
+        /* =========================================================================
+         * 11. 公費池與零矛盾分帳
+         * ========================================================================= */
+        window.togglePoolPaid = function(id) {
+            if (id === 'chiuzi') return;
+            appData.poolPaidMap[id] = !appData.poolPaidMap[id];
+            savePatch({ poolPaidMap: appData.poolPaidMap });
+            renderExpenses();
+        };
+
+        function renderExpenses() {
+            const rate = Number(appData.exchangeRate) || 0.215;
+            let poolIn = 0, paidUnits = 0;
+            MEMBERS.forEach(m => {
+                if (m.isCustodian || appData.poolPaidMap[m.id]) {
+                    poolIn += m.units * POOL_PER_UNIT;
+                    paidUnits += m.units;
+                }
+            });
+
+            const entries = Object.entries(appData.expensesMap || {}).map(([k, v]) => ({ ...v, _key: k }));
+            entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            let poolSpent = 0, advSpent = 0;
+            const advById = {}, shareById = {};
+            MEMBERS.forEach(m => { advById[m.id] = 0; shareById[m.id] = 0; });
+
+            entries.forEach(e => {
+                const amt = Number(e.amount || 0);
+                const splitIds = safeArr(e.splitMemberIds).length ? safeArr(e.splitMemberIds) : MEMBERS.map(m => m.id);
+                const splitMembers = MEMBERS.filter(m => splitIds.includes(m.id));
+                const totalW = splitMembers.reduce((s, m) => s + m.units, 0) || TOTAL_ADULT_UNITS;
+
+                splitMembers.forEach(m => { shareById[m.id] += (amt * m.units) / totalW; });
+                if (e.payType === 'pool') poolSpent += amt;
+                else {
+                    advSpent += amt;
+                    if (advById[e.payerId] !== undefined) advById[e.payerId] += amt;
+                }
+            });
+
+            const poolRemain = poolIn - poolSpent;
+            document.getElementById('poolTotalIn').textContent = `¥${poolIn.toLocaleString()}`;
+            document.getElementById('poolTotalSpent').textContent = `¥${poolSpent.toLocaleString()}`;
+            document.getElementById('advTotalSpent').textContent = `¥${advSpent.toLocaleString()}`;
+            document.getElementById('poolRemainJpy').textContent = `¥${poolRemain.toLocaleString()}`;
+            document.getElementById('poolRemainTwd').textContent = `約 NT$ ${Math.round(poolRemain * rate).toLocaleString()}`;
+            document.getElementById('poolPaidSummaryBadge').textContent = `${paidUnits} / ${TOTAL_ADULT_UNITS} 人`;
+
+            // 繳交勾選板（情侶並排、獨立勾選）
+            const shownCouples = new Set();
+            let gridHtml = '';
+            MEMBERS.forEach(m => {
+                if (m.coupleGroup) {
+                    if (shownCouples.has(m.coupleGroup)) return;
+                    shownCouples.add(m.coupleGroup);
+                    const pair = MEMBERS.filter(x => x.coupleGroup === m.coupleGroup);
+                    gridHtml += `<div class="bg-rose-50/60 border border-rose-200 rounded-xl p-2.5 space-y-1.5">
+                        <div class="text-[10px] font-black text-jrNavy">情侶組：${esc(m.coupleTitle)}</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            ${pair.map(p => {
+                                const ck = !!appData.poolPaidMap[p.id];
+                                return `<label class="flex items-center justify-between bg-white border border-stone-200 rounded-lg px-2.5 py-2 cursor-pointer">
+                                    <span class="flex items-center space-x-1.5"><input type="checkbox" ${ck ? 'checked' : ''} onchange="togglePoolPaid('${p.id}')" class="rounded text-setoTeal"><span class="text-xs font-black">${esc(p.name)}</span></span>
+                                    <span class="mono text-[10px] text-slate-500">¥10,000</span>
+                                </label>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+                } else {
+                    const ck = m.isCustodian || !!appData.poolPaidMap[m.id];
+                    gridHtml += `<label class="flex items-center justify-between ${m.isCustodian ? 'bg-amber-50 border-amber-300' : 'bg-paper border-stone-200'} border rounded-xl px-3 py-2.5 cursor-pointer">
+                        <span class="flex items-center space-x-2">
+                            <input type="checkbox" ${ck ? 'checked' : ''} ${m.isCustodian ? 'disabled' : ''} onchange="togglePoolPaid('${m.id}')" class="rounded text-setoTeal">
+                            <span class="text-xs font-black text-jrNavy">${esc(m.name)} ${m.note ? `<span class="text-[10px] font-semibold text-slate-500">(${esc(m.note)})</span>` : ''}</span>
+                        </span>
+                        <span class="mono text-[11px] font-black ${ck ? 'text-setoTeal' : 'text-slate-500'}">¥${(m.units * POOL_PER_UNIT).toLocaleString()}</span>
+                    </label>`;
+                }
+            });
+            document.getElementById('poolPaidGrid').innerHTML = gridHtml;
+
+            // 支出明細
+            document.getElementById('expenseCountLabel').textContent = `${entries.length} 筆`;
+            document.getElementById('expenseListContainer').innerHTML = entries.length ? entries.map(e => {
+                const payer = MEMBERS.find(m => m.id === e.payerId);
+                return `<div class="bg-paper rounded-xl p-3 border border-stone-200 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="mono text-[10px] font-black bg-jrNavy text-white px-1.5 py-0.5 rounded">${esc(e.day || '')}</span>
+                            <span class="text-xs font-black text-jrNavy truncate">${esc(e.title)}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">${e.payType === 'pool' ? '公費池扣款' : `${payer ? esc(payer.name) : '個人'}代墊`}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="text-right mono">
+                            <div class="text-sm font-black text-jrNavy">¥${Number(e.amount).toLocaleString()}</div>
+                            <div class="text-[10px] text-slate-400">NT$ ${Math.round(Number(e.amount) * rate).toLocaleString()}</div>
+                        </div>
+                        <button onclick="deleteExpense('${esc(e._key)}')" class="p-1 text-jrRed hover:bg-red-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>`;
+            }).join('') : `<div class="text-center py-4 text-xs text-slate-400 bg-paper rounded-xl border border-dashed border-stone-300">尚無支出紀錄</div>`;
+
+            // 個人應收應付淨額 & 最少轉帳筆數
+            const balances = MEMBERS.map(m => {
+                const dep = (m.isCustodian || appData.poolPaidMap[m.id]) ? m.units * POOL_PER_UNIT : 0;
+                const adv = advById[m.id];
+                const share = shareById[m.id];
+                return { name: m.name, units: m.units, dep, adv, share, net: Math.round(dep + adv - share) };
+            });
+            document.getElementById('memberBalancesContainer').innerHTML = balances.map(b => `
+                <div class="py-2 flex items-center justify-between text-xs gap-2">
+                    <div>
+                        <div class="font-black text-jrNavy">${esc(b.name)}${b.units === 2 ? ' (2大)' : ''}</div>
+                        <div class="text-[10px] text-slate-500 mono">已繳 ¥${b.dep.toLocaleString()} + 代墊 ¥${Math.round(b.adv).toLocaleString()} − 應攤 ¥${Math.round(b.share).toLocaleString()}</div>
+                    </div>
+                    <div class="mono font-black text-[11px] shrink-0 ${b.net > 0 ? 'text-setoTeal' : b.net < 0 ? 'text-jrRed' : 'text-slate-500'}">
+                        ${b.net > 0 ? `應收 ¥${b.net.toLocaleString()}` : b.net < 0 ? `應付 ¥${Math.abs(b.net).toLocaleString()}` : '兩清 ¥0'}
+                    </div>
+                </div>
+            `).join('');
+
+            // 最少轉帳筆數（Greedy）
+            const creditors = balances.filter(b => b.net > 0).map(b => ({ name: b.name, amt: b.net }));
+            const debtors = balances.filter(b => b.net < 0).map(b => ({ name: b.name, amt: -b.net }));
+            if (poolRemain > 0) debtors.push({ name: '公費池現金', amt: Math.round(poolRemain) });
+            const transfers = [];
+            let ci = 0, di = 0;
+            while (ci < creditors.length && di < debtors.length) {
+                const move = Math.min(creditors[ci].amt, debtors[di].amt);
+                if (move > 0) transfers.push(`${debtors[di].name} → ${creditors[ci].name}：¥${move.toLocaleString()}`);
+                creditors[ci].amt -= move;
+                debtors[di].amt -= move;
+                if (creditors[ci].amt === 0) ci++;
+                if (debtors[di].amt === 0) di++;
+            }
+            document.getElementById('minTransfersContainer').innerHTML = transfers.length
+                ? transfers.map(t => `<div class="bg-paper border border-stone-200 rounded-lg px-2.5 py-1.5 mono font-bold text-jrNavy">${esc(t)}</div>`).join('')
+                : `<div class="text-slate-400 text-[11px]">目前無須轉帳（兩清）</div>`;
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.openExpenseModal = function() {
+            document.getElementById('expTitle').value = '';
+            document.getElementById('expAmount').value = '';
+            document.getElementById('expTwdPreview').textContent = '約 NT$ 0';
+            document.querySelector('input[name="expPayType"][value="pool"]').checked = true;
+            document.getElementById('expPayerId').innerHTML = MEMBERS.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+            document.getElementById('expSplitChecks').innerHTML = MEMBERS.map(m => `
+                <label class="flex items-center space-x-1.5 text-[11px] font-bold">
+                    <input type="checkbox" class="exp-split-chk rounded text-jrBlue" value="${m.id}" checked>
+                    <span>${esc(m.name)}${m.units === 2 ? '(2)' : ''}</span>
+                </label>
+            `).join('');
+            toggleExpPayer();
+            openModal('modal-expense');
+        };
+        window.openQuickExpense = function(title, day, amount) {
+            openExpenseModal();
+            document.getElementById('expTitle').value = title;
+            document.getElementById('expDay').value = day;
+            document.getElementById('expAmount').value = amount;
+            updateExpTwdPreview();
+        };
+        window.selectAllExpSplits = function() {
+            document.querySelectorAll('.exp-split-chk').forEach(c => { c.checked = true; });
+        };
+        window.updateExpTwdPreview = function() {
+            const v = parseFloat(document.getElementById('expAmount').value) || 0;
+            const r = Number(appData.exchangeRate) || 0.215;
+            document.getElementById('expTwdPreview').textContent = `約 NT$ ${Math.round(v * r).toLocaleString()}`;
+        };
+        window.toggleExpPayer = function() {
+            const t = document.querySelector('input[name="expPayType"]:checked').value;
+            document.getElementById('expPayerWrap').classList.toggle('hidden', t !== 'advance');
+        };
+        window.saveExpense = function() {
+            const title = document.getElementById('expTitle').value.trim();
+            const amount = parseFloat(document.getElementById('expAmount').value);
+            if (!title || isNaN(amount) || amount <= 0) return showToast('請輸入項目名稱與金額');
+            const payType = document.querySelector('input[name="expPayType"]:checked').value;
+            const splitMemberIds = Array.from(document.querySelectorAll('.exp-split-chk:checked')).map(c => c.value);
+            if (!splitMemberIds.length) return showToast('至少選擇 1 位分攤對象');
+            const key = `exp_${Date.now()}`;
+            const rec = {
+                title,
+                day: document.getElementById('expDay').value,
+                amount,
+                payType,
+                payerId: payType === 'advance' ? document.getElementById('expPayerId').value : 'pool',
+                splitMemberIds,
+                createdAt: Date.now()
+            };
+            appData.expensesMap[key] = rec;
+            persistLocal();
+            if (rootRef && isFbReady) rootRef.child('expensesMap').child(key).set(rec);
+            closeModal('modal-expense');
+            renderExpenses();
+            showToast('已新增支出');
+        };
+        window.deleteExpense = function(key) {
+            if (!window.confirm('確定刪除此筆支出？')) return;
+            delete appData.expensesMap[key];
+            persistLocal();
+            if (rootRef && isFbReady) rootRef.child('expensesMap').child(key).remove();
+            renderExpenses();
+        };
+
+        /* =========================================================================
+         * 12. 行前清單、公告、備份還原
+         * ========================================================================= */
+        function renderChecklist() {
+            const list = safeArr(appData.checklist);
+            const done = list.filter(i => i.checked).length;
+            const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+            document.getElementById('checklistProgressBar').style.width = `${pct}%`;
+            document.getElementById('checklistProgressText').textContent = `已完成 ${done} / ${list.length}`;
+            document.getElementById('checklistPercentText').textContent = `${pct}%`;
+
+            const cats = Array.from(new Set(list.map(i => i.cat || '其他')));
+            document.getElementById('checklistContainer').innerHTML = cats.map(c => `
+                <div class="space-y-1.5">
+                    <div class="text-xs font-black text-jrNavy">${esc(c)}</div>
+                    <div class="bg-paper rounded-xl border border-stone-200 divide-y divide-stone-200 px-3">
+                        ${list.filter(i => (i.cat || '其他') === c).map(it => `
+                            <div class="py-2 flex items-center justify-between gap-2">
+                                <label class="flex items-start space-x-2 cursor-pointer flex-1">
+                                    <input type="checkbox" ${it.checked ? 'checked' : ''} onchange="toggleChk('${esc(it.id)}')" class="mt-0.5 rounded text-setoTeal">
+                                    <span class="text-xs font-semibold ${it.checked ? 'line-through text-slate-400' : 'text-jrNavy'}">${esc(it.text)}</span>
+                                </label>
+                                <button onclick="deleteChk('${esc(it.id)}')" class="text-slate-400 hover:text-jrRed"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+        window.openChecklistModal = function() { openModal('modal-checklist'); };
+        window.saveChecklistItem = function() {
+            const text = document.getElementById('chkText').value.trim();
+            if (!text) return showToast('請輸入項目內容');
+            appData.checklist = safeArr(appData.checklist);
+            appData.checklist.push({ id: `chk_${Date.now()}`, cat: document.getElementById('chkCat').value, text, checked: false });
+            document.getElementById('chkText').value = '';
+            savePatch({ checklist: appData.checklist });
+            closeModal('modal-checklist');
+            renderChecklist();
+        };
+        window.toggleChk = function(id) {
+            const it = safeArr(appData.checklist).find(x => x.id === id);
+            if (it) { it.checked = !it.checked; savePatch({ checklist: appData.checklist }); renderChecklist(); }
+        };
+        window.deleteChk = function(id) {
+            appData.checklist = safeArr(appData.checklist).filter(x => x.id !== id);
+            savePatch({ checklist: appData.checklist });
+            renderChecklist();
+        };
+
+        window.openAnnouncementModal = function() {
+            document.getElementById('announcementTextarea').value = appData.announcements || '';
+            openModal('modal-announcement');
+        };
+        window.saveAnnouncement = function() {
+            appData.announcements = document.getElementById('announcementTextarea').value.trim();
+            savePatch({ announcements: appData.announcements });
+            closeModal('modal-announcement');
+            renderAll();
+            showToast('公告已同步');
+        };
+
+        window.saveCustomFbConfig = function() {
+            try {
+                const parsed = JSON.parse(document.getElementById('fbConfigInput').value.trim());
+                if (!parsed.apiKey || !parsed.databaseURL) return showToast('缺少 apiKey 或 databaseURL');
+                localStorage.setItem(CUSTOM_FB_KEY, JSON.stringify(parsed));
+                location.reload();
+            } catch (e) { showToast('JSON 格式錯誤'); }
+        };
+        window.clearCustomFbConfig = function() {
+            localStorage.removeItem(CUSTOM_FB_KEY);
+            location.reload();
+        };
+        window.exportBackupJson = function() {
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `hiroshima-trip-2027-v6.1-backup.json`;
+            a.click();
+            showToast('已匯出完整備份 JSON');
+        };
+        window.importBackupJson = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const p = JSON.parse(reader.result);
+                    appData = {
+                        ...appData,
+                        ...p,
+                        tripVersion: TRIP_VERSION,
+                        days: normalizeTripDays(p.days)
+                    };
+                    savePatch(appData);
+                    renderAll();
+                    closeModal('modal-settings');
+                    showToast('已還原備份資料');
+                } catch (err) { showToast('匯入 JSON 解析失敗'); }
+            };
+            reader.readAsText(file);
+        };
+        window.resetDaysOnly = function() {
+            if (!window.confirm('僅重設 D1–D6 行程至 v6.1 預設？（完整保留帳務、美食、清單）')) return;
+            appData.days = JSON.parse(JSON.stringify(DEFAULT_DAYS));
+            appData.tripVersion = TRIP_VERSION;
+            savePatch({ days: appData.days, tripVersion: TRIP_VERSION });
+            renderAll();
+            showToast('已重設行程至 v6.1 預設');
+        };
+
+        /* =========================================================================
+         * 13. 通用 UI 工具
+         * ========================================================================= */
+        window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); };
+        window.closeModal = function(id) { document.getElementById(id).classList.add('hidden'); };
+        window.copyText = function(text, msg) {
+            const ok = () => showToast(msg || '已複製');
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(ok).catch(() => fallbackCopy(text, ok));
+            } else { fallbackCopy(text, ok); }
+        };
+        function fallbackCopy(text, cb) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (cb) cb();
+        }
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2600);
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
