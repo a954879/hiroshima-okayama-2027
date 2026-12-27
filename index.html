@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>2027 廣島・岡山 6日慢遊｜旅遊手冊</title>
+    <link rel="icon" href="data:,">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Sans TC & JetBrains Mono -->
@@ -103,7 +104,7 @@
                         2027 廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-semibold text-slate-500 mono">
-                        2027/05/13–05/18｜11大1小 (12人)｜v6.1
+                        2027/05/13–05/18｜11大1小 (12人)｜v6.2
                     </p>
                 </div>
                 <button onclick="openRatePrompt()" class="shrink-0 bg-paper border border-stone-300 rounded-xl px-2.5 py-1 text-right hover:bg-stone-200/70 transition">
@@ -234,7 +235,7 @@
                     </div>
                 </div>
                 <button onclick="openTabelogModal()" class="w-full bg-jrBlue hover:bg-jrNavy text-white font-black text-sm py-3 px-4 rounded-xl shadow-sm active:scale-[0.99] transition flex items-center justify-center">
-                    🔎 Tabelog 條件搜尋模板（v6.1）
+                    🔎 Tabelog 條件搜尋模板（v6.2）
                 </button>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="quickGoogleMapsNearby()" class="bg-setoTeal hover:opacity-90 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center active:scale-95 transition">
@@ -497,14 +498,14 @@
         </div>
     </nav>
 
-    <!-- ==================== 【v6.1 核心】仿 Tabelog 條件搜尋彈窗 ==================== -->
+    <!-- ==================== 【v6 核心】仿 Tabelog 條件搜尋彈窗 ==================== -->
     <div id="modal-tabelog" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-3">
         <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
             <!-- 彈窗頂欄 -->
             <div class="bg-jrNavy text-white px-4 py-3 flex items-center justify-between shrink-0">
                 <div>
                     <div class="font-black text-sm flex items-center">🔎 Tabelog 條件搜尋模板</div>
-                    <div class="text-[10px] text-amber-300 mono">DOM Verified v6.1・依評分高到低排序 (SrtT=rt)</div>
+                    <div class="text-[10px] text-amber-300 mono">DOM Verified v6.2・依評分高到低排序 (SrtT=rt)</div>
                 </div>
                 <button onclick="closeModal('modal-tabelog')" class="p-1.5 rounded-full bg-white/15 hover:bg-white/25"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
@@ -620,6 +621,7 @@
                 <details class="bg-paper rounded-xl border border-stone-200 p-2.5">
                     <summary class="text-[11px] font-black text-slate-600 cursor-pointer">URL 即時預覽（開發者檢查）</summary>
                     <div class="mt-2 space-y-1.5">
+                        <div id="tbUrlModeHint" class="text-[10px] font-bold text-slate-500"></div>
                         <div id="tbUrlPreview" class="mono text-[10px] break-all bg-white border border-stone-200 rounded-lg p-2 text-jrBlue"></div>
                         <button type="button" onclick="copyText(getCurrentTabelogUrl(), '已複製 Tabelog 搜尋網址')" class="text-[10px] font-bold bg-jrNavy text-white px-2.5 py-1 rounded-lg">複製網址</button>
                     </div>
@@ -858,7 +860,7 @@
         }
 
         /* =========================================================================
-         * 2. 真實 DOM 驗證 Tabelog 篩選常數（v6.1 含 genre_name）
+         * 2. 真實 DOM 驗證 Tabelog 篩選常數（v6 規格）
          * ========================================================================= */
         const TABELOG_BASE_URL = 'https://tabelog.com/tw/rstLst/';
 
@@ -1452,7 +1454,7 @@
         }
 
         /* =========================================================================
-         * 8. 【v6.1 核心】Tabelog 條件搜尋彈窗邏輯
+         * 8. 【v6 核心】Tabelog 條件搜尋彈窗邏輯
          * ========================================================================= */
         function initTabelogModalControls() {
             // 行程快選列
@@ -1622,7 +1624,12 @@
             return { svd: `${y}${mm}${dd}`, searchDate: `${y}-${m}-${d} (星期${weekNames[dt.getDay()]}) ` };
         }
 
-        function getCurrentTabelogUrl() {
+        function isMobileTabelogClient() {
+            return /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+        }
+
+        function getCurrentTabelogUrl(options = {}) {
+            const useMobileParam = typeof options.mobile === 'boolean' ? options.mobile : isMobileTabelogClient();
             const area = TABELOG_AREAS[ui.tb.areaKey] || TABELOG_AREAS.hiroshima_station;
             const allCats = [...TABELOG_QUICK_CATEGORIES, ...TABELOG_EXTRA_CATEGORIES];
             const cat = allCats.find(c => c.id === ui.tb.categoryId) || allCats[0];
@@ -1643,7 +1650,8 @@
             } else {
                 params.set('Cat', '');
             }
-            if (cat.genreName) {
+            // 手機版 s.tabelog.com 需要 genre_name；電腦版 tabelog.com 帶了會退回綜合查詢
+            if (useMobileParam && cat.genreName) {
                 params.set('genre_name', cat.genreName);
             }
 
@@ -1683,7 +1691,10 @@
         }
 
         window.updateTabelogPreview = function() {
-            document.getElementById('tbUrlPreview').textContent = getCurrentTabelogUrl();
+            const isMob = isMobileTabelogClient();
+            const hint = document.getElementById('tbUrlModeHint');
+            if (hint) hint.textContent = isMob ? '目前偵測：手機版（附帶 genre_name 參數）' : '目前偵測：電腦版（不帶 genre_name，避免退回綜合查詢）';
+            document.getElementById('tbUrlPreview').textContent = getCurrentTabelogUrl({ mobile: isMob });
         };
         window.launchTabelogSearch = function() {
             window.open(getCurrentTabelogUrl(), '_blank', 'noopener,noreferrer');
@@ -1716,7 +1727,11 @@
             const cat = allCats.find(c => c.id === ui.tb.categoryId) || allCats[0];
             const meal = ui.tb.mealType === '1' ? '午餐' : '晚餐';
             const sun = ui.tb.sundayOpen ? '（週日營業）' : '';
-            const txt = `【找餐廳】${area.name}｜${cat.label}｜${meal}${sun}\nTabelog 高分榜：\n${getCurrentTabelogUrl()}`;
+            const mobileUrl = getCurrentTabelogUrl({ mobile: true });
+            const desktopUrl = getCurrentTabelogUrl({ mobile: false });
+            const txt = mobileUrl === desktopUrl
+                ? `【找餐廳】${area.name}｜${cat.label}｜${meal}${sun}\nTabelog 高分榜：\n${desktopUrl}`
+                : `【找餐廳】${area.name}｜${cat.label}｜${meal}${sun}\n手機版：\n${mobileUrl}\n電腦版：\n${desktopUrl}`;
             copyText(txt, '已複製搜尋條件，可直接貼去 LINE 群組！');
         };
 
