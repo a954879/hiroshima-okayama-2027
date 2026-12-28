@@ -107,7 +107,7 @@
                         2027 廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-semibold text-slate-500 mono">
-                        2027/05/13–05/18｜11大1小 (12人)｜v6.7.2
+                        2027/05/13–05/18｜11大1小 (12人)｜v6.7.3
                     </p>
                 </div>
                 <button onclick="openRatePrompt()" class="shrink-0 bg-paper border border-stone-300 rounded-xl px-2.5 py-1 text-right hover:bg-stone-200/70 transition">
@@ -517,6 +517,8 @@
                 <div id="chatRoom" class="hidden flex-1 min-h-0 flex flex-col">
                     <div class="shrink-0 flex items-center justify-between gap-2 pl-4 pr-2 py-1 border-b border-stone-200">
                         <span class="text-xs font-black text-jrNavy">🔒 12 人聊天室</span>
+                        <span class="flex-1"></span>
+                        <button onclick="editChatHint()" class="admin-only min-h-[36px] px-2.5 text-xs font-bold text-jrBlue">密語提示</button>
                         <button id="chatExport" onclick="exportChat()" class="min-h-[36px] px-2.5 text-xs font-bold text-jrBlue disabled:opacity-50">匯出紀錄</button>
                     </div>
                     <div id="chatPin" class="hidden flex items-start gap-2 bg-amber-50 border-b border-amber-200 px-3 py-2 text-xs font-bold text-jrNavy max-h-28 overflow-y-auto"></div>
@@ -1026,7 +1028,7 @@
         const IS_PREVIEW = window.location.hostname !== OFFICIAL_HOST;
         const DB_ROOT_PATH = IS_TEST_ENV ? 'hiroshima_trip_2027_test' : 'hiroshima_trip_2027';
         const TRIP_VERSION = '2027_v6_1_tabelog_genre'; // 與 v6.4 相同，勿改：避免新舊版同時在線時互相覆寫
-        const APP_VERSION = 'v6.7.2';
+        const APP_VERSION = 'v6.7.3';
         const SCHEMA = 65;
         const MEMBER_KEY = 'hiroshima_v65_member';
         const ADMIN_KEY = 'hiroshima_v65_admin';
@@ -1697,7 +1699,8 @@
                 topupsMap: asMap(p.topupsMap),
                 topupPaidMap: asMap(p.topupPaidMap),
                 pollsMap: asMap(p.pollsMap),
-                pollVotes: asMap(p.pollVotes)
+                pollVotes: asMap(p.pollVotes),
+                chatHint: typeof p.chatHint === 'string' ? p.chatHint.slice(0, 60) : ''
             };
         }
         // v6.4 → v6.5 只執行一次：更新舊公告、補上新的清單項目
@@ -3023,7 +3026,7 @@
                 const next = normalizeData({ ...appData, topupsMap: {}, topupPaidMap: {}, pollsMap: {}, pollVotes: {}, ...p, schema: Number(p.schema) || 0 });
                 migrateData(next);
                 appData = next;
-                ['announcements', 'exchangeRate', 'poolPaidMap', 'expensesMap', 'foodsMap', 'checklist', 'checksMap', 'topupsMap', 'topupPaidMap', 'pollsMap', 'pollVotes'].forEach(k => {
+                ['announcements', 'exchangeRate', 'poolPaidMap', 'expensesMap', 'foodsMap', 'checklist', 'checksMap', 'topupsMap', 'topupPaidMap', 'pollsMap', 'pollVotes', 'chatHint'].forEach(k => {
                     // 用 next 而不是 appData：每次寫入都會觸發同步，appData 可能已被換掉
                     const v = next[k];
                     cloudWrite(k, v && typeof v === 'object' && !Object.keys(v).length ? '' : v);
@@ -3558,9 +3561,14 @@
                         offline: msg('📶', '需要網路', '第一次使用聊天室要先連上網路。'),
                         wait: msg('⏳', '連線中…', '第一次使用需要網路。'),
                         unset: msg('🔒', '聊天室還沒設定', '請管理員先設定通關密語。'),
-                        setup: msg('🔑', '設定通關密語', '中文、英文、數字都可以，不限字數。設定後不能在手冊裡更改，請先記下來，再私下告訴團員。') + `<form class="w-full space-y-2" onsubmit="event.preventDefault();setupChat()">${field('chatPass1', '通關密語')}${field('chatPass2', '再輸入一次')}<button id="chatGateBtn" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black">建立聊天室</button></form>`,
-                        lock: msg('🔒', '輸入通關密語', '請向管理員索取。輸入一次後，這台手機會記住。') + `<form class="w-full space-y-2" onsubmit="event.preventDefault();unlockChat()">${field('chatPass', '通關密語')}<button id="chatGateBtn" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black">進入聊天室</button></form>`
+                        setup: msg('🔑', '設定通關密語', '中文、英文、數字都可以，不限字數。設定後不能在手冊裡更改，請先記下來，再私下告訴團員。') + `<form class="w-full space-y-2" onsubmit="event.preventDefault();setupChat()">${field('chatPass1', '通關密語')}${field('chatPass2', '再輸入一次')}${field('chatHintNew', '密語提示（選填，如：第一天吃的蕎麥麵店）')}<p class="text-[11px] text-slate-500 text-left">提示所有人都看得到，請不要直接寫出密語。</p><button id="chatGateBtn" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black">建立聊天室</button></form>`,
+                        lock: msg('🔒', '輸入通關密語', '請向管理員索取。輸入一次後，這台手機會記住。') + `<form class="w-full space-y-2" onsubmit="event.preventDefault();unlockChat()"><p id="chatHintShow" class="hidden text-sm font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 break-words"></p>${field('chatPass', '通關密語')}<button id="chatGateBtn" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black">進入聊天室</button></form>`
                     }[mode];
+                }
+                const hintEl = document.getElementById('chatHintShow');
+                if (hintEl) {
+                    hintEl.classList.toggle('hidden', !appData.chatHint);
+                    hintEl.textContent = '💡 提示：' + appData.chatHint;
                 }
             } else {
                 gate.dataset.mode = '';
@@ -3630,11 +3638,48 @@
             const nb = document.getElementById('chatGateBtn');
             if (nb) { nb.disabled = false; nb.textContent = old; }
         }
+        const cleanHint = s => String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 60);
+        const hintLeaks = (hint, pass) => !!hint && hint.toLowerCase().includes(pass.toLowerCase());
+        function saveHint(hint) {
+            appData.chatHint = hint;
+            cloudWrite('chatHint', hint); // 空字串代表沒有提示
+            renderChat();
+        }
+        window.editChatHint = function() {
+            if (!requireAdmin()) return;
+            document.getElementById('chatActionBody').innerHTML = `
+                <form class="space-y-2" onsubmit="event.preventDefault();submitChatHint()">
+                    <h3 class="text-base font-black text-jrNavy">💡 密語提示</h3>
+                    <p class="text-xs text-slate-600">會顯示在輸入密語的畫面，所有人都看得到，請不要直接寫出密語。</p>
+                    <input type="text" id="chatHintEdit" maxlength="60" value="${esc(appData.chatHint)}" placeholder="如：第一天吃的蕎麥麵店" class="w-full rounded-xl border border-stone-300 px-3 py-3 text-sm font-bold">
+                    <button id="chatHintSave" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black disabled:opacity-60">儲存</button>
+                    <button type="button" onclick="closeModal('modal-chat')" class="w-full min-h-[44px] rounded-xl bg-stone-100 text-slate-600 text-sm font-bold">取消</button>
+                </form>`;
+            openModal('modal-chat');
+        };
+        window.submitChatHint = async function() {
+            if (!requireAdmin()) return;
+            const hint = cleanHint(document.getElementById('chatHintEdit').value), btn = document.getElementById('chatHintSave');
+            if (hint && chat.meta) {
+                // 手機只存解密用的金鑰，不知道密語原文，所以直接拿提示試解一次
+                btn.disabled = true;
+                try {
+                    await unseal(await importKey(await deriveBits(hint, chat.meta.salt, Number(chat.meta.iter) || CHAT_ITER)), chat.meta.check, 'check');
+                    btn.disabled = false;
+                    return showToast('這就是密語本身，請換個提示');
+                } catch (e) {}
+            }
+            saveHint(hint);
+            closeModal('modal-chat');
+            showToast(hint ? '已更新密語提示' : '已移除密語提示');
+        };
         window.setupChat = function() {
             if (!requireAdmin()) return;
             const a = document.getElementById('chatPass1').value.normalize('NFKC').trim(), b = document.getElementById('chatPass2').value.normalize('NFKC').trim();
             if (!a) return showToast('請輸入通關密語');
             if (a !== b) return showToast('兩次輸入不一樣');
+            const hint = cleanHint(document.getElementById('chatHintNew').value);
+            if (hintLeaks(hint, a)) return showToast('提示不能直接包含密語');
             if (!isOnline) return showToast('請先連上網路');
             withGateBusy(async () => {
                 const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
@@ -3642,6 +3687,7 @@
                 const meta = { salt, iter: CHAT_ITER, check: await seal(await importKey(bits), { ok: 1 }, 'check') };
                 lsSet('key', { salt, k: b64(bits) });
                 try { await chat.ref.child('meta').set(meta); } catch (e) { lsSet('key', null); return showToast('無法建立，可能已經有人設定了'); }
+                saveHint(hint);
                 showToast('聊天室已建立');
             });
         };
