@@ -54,6 +54,14 @@
         @media (min-width: 768px) {
             body { padding-bottom: 32px; }
         }
+        /* 大字模式 */
+        .big-text main .text-\[9px\], .big-text main .text-\[10px\], .big-text .modal-backdrop .text-\[10px\] { font-size: 13px !important; line-height: 1.45 !important; }
+        .big-text main .text-\[11px\], .big-text .modal-backdrop .text-\[11px\] { font-size: 14.5px !important; line-height: 1.5 !important; }
+        .big-text main .text-xs, .big-text .modal-backdrop .text-xs { font-size: 16px !important; line-height: 1.55 !important; }
+        .big-text main .text-sm, .big-text .modal-backdrop .text-sm { font-size: 18px !important; line-height: 1.5 !important; }
+        .big-text main .text-base, .big-text .modal-backdrop .text-base { font-size: 20px !important; line-height: 1.45 !important; }
+        .big-text nav .text-\[10px\] { font-size: 12px !important; }
+        .big-text main .truncate { white-space: normal; overflow: visible; }
         body.chat-typing nav { display: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -107,7 +115,7 @@
                         2027 廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-semibold text-slate-500 mono">
-                        2027/05/13–05/18｜11大1小 (12人)｜v6.7.3
+                        2027/05/13–05/18｜11大1小 (12人)｜v6.8
                     </p>
                 </div>
                 <button onclick="openRatePrompt()" class="shrink-0 bg-paper border border-stone-300 rounded-xl px-2.5 py-1 text-right hover:bg-stone-200/70 transition">
@@ -406,6 +414,15 @@
 
         <!-- ==================== 分頁四：公費池與分帳 (expenses) ==================== -->
         <section id="tab-expenses" class="tab-panel hidden space-y-4">
+            <div class="ticket-card rounded-2xl p-1 flex gap-1">
+                <button class="exp-view-btn" data-v="group" onclick="setExpView('group')">團體公費</button>
+                <button class="exp-view-btn" data-v="mine" onclick="setExpView('mine')">🔒 我的花費</button>
+            </div>
+            <div id="expMine" class="hidden space-y-4">
+                <div id="mineGate" class="hidden ticket-card rounded-2xl p-5 space-y-3 text-center"></div>
+                <div id="mineRoom" class="space-y-4"></div>
+            </div>
+            <div id="expGroup" class="space-y-4">
 
             <!-- 公費池總覽黑藍卡 -->
             <div class="bg-jrNavy text-white rounded-2xl p-4 shadow-md space-y-3">
@@ -486,6 +503,7 @@
                     <div class="text-xs font-black text-jrNavy">建議轉帳方式：</div>
                     <div id="minTransfersContainer" class="space-y-1.5 text-xs"></div>
                 </div>
+            </div>
             </div>
         </section>
 
@@ -869,6 +887,11 @@
                 </div>
             </div>
 
+            <label class="bg-paper rounded-xl p-3 border border-stone-200 flex items-center justify-between gap-2 cursor-pointer">
+                <span class="text-sm font-black text-jrNavy">🔍 大字模式<span class="block text-[11px] font-semibold text-slate-500">只影響這支手機</span></span>
+                <input type="checkbox" id="bigTextToggle" onchange="toggleBigText(this.checked)" class="w-6 h-6 rounded text-jrBlue">
+            </label>
+
             <div class="bg-paper rounded-xl p-3 border border-stone-200 flex items-center justify-between gap-2">
                 <span class="text-xs font-black text-jrNavy shrink-0">離線使用</span>
                 <span class="text-[11px] font-bold text-slate-600 text-right" id="offlineStatus">檢查中…</span>
@@ -985,6 +1008,11 @@
         <div id="chatActionBody" class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-2 shadow-2xl" onclick="event.stopPropagation()"></div>
     </div>
 
+    <!-- 通用表單 Modal -->
+    <div id="modal-sheet" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
+        <div id="sheetBody" class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()"></div>
+    </div>
+
     <!-- 選擇身分 Modal -->
     <div id="modal-member" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
         <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
@@ -1028,7 +1056,7 @@
         const IS_PREVIEW = window.location.hostname !== OFFICIAL_HOST;
         const DB_ROOT_PATH = IS_TEST_ENV ? 'hiroshima_trip_2027_test' : 'hiroshima_trip_2027';
         const TRIP_VERSION = '2027_v6_1_tabelog_genre'; // 與 v6.4 相同，勿改：避免新舊版同時在線時互相覆寫
-        const APP_VERSION = 'v6.7.3';
+        const APP_VERSION = 'v6.8';
         const SCHEMA = 65;
         const MEMBER_KEY = 'hiroshima_v65_member';
         const ADMIN_KEY = 'hiroshima_v65_admin';
@@ -1659,6 +1687,8 @@
             isAdmin: false,
             memberId: null,
             todayIdx: -1,
+            dayEditing: false,
+            expView: 'group',
             foodTag: 'all',
             gps: null,
             tb: {
@@ -1681,7 +1711,15 @@
         function clone(v) { return JSON.parse(JSON.stringify(v)); }
         function newId(prefix) { return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
 
-        // 把雲端、本機或備份檔的資料整理成固定格式。行程一律以程式內的 DEFAULT_DAYS 為準。
+        // 行程＝程式內的 DEFAULT_DAYS，再套上管理員在手機改過的日子
+        function buildDays(edits) {
+            const all = asMap(edits);
+            return clone(DEFAULT_DAYS).map(d => {
+                const e = all[d.dayCode];
+                return e && typeof e === 'object' && e.title ? { ...d, title: String(e.title), items: safeArr(e.items) } : d;
+            });
+        }
+        // 把雲端、本機或備份檔的資料整理成固定格式。
         function normalizeData(raw) {
             const p = asMap(raw), schema = Number(p.schema) || 0, isV65 = schema >= SCHEMA;
             const foods = asMap(p.foodsMap), list = safeArr(p.checklist);
@@ -1689,7 +1727,9 @@
                 tripVersion: TRIP_VERSION,
                 schema,
                 announcements: p.announcements !== undefined ? p.announcements : (p.announcement !== undefined ? p.announcement : (isV65 ? '' : DEFAULT_ANNOUNCEMENTS)),
-                days: clone(DEFAULT_DAYS),
+                days: buildDays(p.dayEdits),
+                dayEdits: asMap(p.dayEdits),
+                priv: asMap(p.priv),
                 exchangeRate: Number(p.exchangeRate) > 0 ? Number(p.exchangeRate) : 0.215,
                 poolPaidMap: { ...asMap(p.poolPaidMap || p.poolPaid), chiuzi: true },
                 expensesMap: asMap(p.expensesMap),
@@ -2029,7 +2069,7 @@
             renderTransit();
             renderExpenses();
             renderChecklist();
-            if (chat.booted) renderChat();
+            if (chat.booted) { renderChat(); renderMine(); privSync(); }
             if (window.lucide) lucide.createIcons();
         }
 
@@ -2065,10 +2105,11 @@
                         <span class="text-[11px] font-bold text-slate-500">宿：${esc(d.hotel)}</span>
                     </div>
                     <h3 class="font-black text-jrNavy text-base">${esc(d.title)}</h3>
+                    ${dayEditBar(d)}
                 </div>
                 <div id="dayWeather" class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2"></div>
                 <div class="space-y-2.5 pt-1">
-                    ${safeArr(d.items).map(it => `
+                    ${safeArr(d.items).map((it, idx, arr) => `
                         <div class="bg-paper rounded-xl p-3 border border-stone-200 space-y-1">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="mono text-[11px] font-black bg-jrNavy text-white px-2 py-0.5 rounded">${esc(it.time || '')}</span>
@@ -2076,9 +2117,11 @@
                             </div>
                             <div class="font-black text-sm text-jrNavy">${esc(it.title)}</div>
                             <p class="text-xs text-slate-600 leading-relaxed">${esc(it.desc || '')}</p>
-                            ${it.map ? `<a href="${esc(it.map)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-[11px] font-bold text-jrBlue hover:underline pt-0.5"><i data-lucide="map-pin" class="w-3 h-3 mr-1"></i>Google Maps</a>` : ''}
+                            ${it.map ? `<a href="${esc(/^https?:/i.test(it.map) ? it.map : '#')}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-[11px] font-bold text-jrBlue hover:underline pt-0.5"><i data-lucide="map-pin" class="w-3 h-3 mr-1"></i>Google Maps</a>` : ''}
+                            ${ui.isAdmin && ui.dayEditing ? dayItemTools(idx, arr.length) : ''}
                         </div>
-                    `).join('')}
+                    `).join('') || '<p class="text-xs text-slate-500 text-center py-4">這天還沒有行程</p>'}
+                    ${ui.isAdmin && ui.dayEditing ? '<button onclick="openDayItem(-1)" class="w-full min-h-[48px] rounded-xl border-2 border-dashed border-jrBlue text-jrBlue text-sm font-black">➕ 新增行程</button>' : ''}
                 </div>
                 <button onclick="openTabelogModalForDay('${esc(d.tbDayKey || d.dayCode)}')" class="w-full mt-2 bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-jrNavy font-black text-xs py-2.5 rounded-xl transition">
                     🍜 用這天找附近美食（自動帶入地區與日期）
@@ -3002,7 +3045,7 @@
             location.reload();
         };
         window.exportBackupJson = function() {
-            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify({ ...appData, priv: undefined }, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             const d = new Date(), p2 = n => String(n).padStart(2, '0');
@@ -3023,10 +3066,10 @@
                 const n = Object.keys(p.expensesMap).length, f = Object.keys(p.foodsMap).length;
                 if (!window.confirm(`備份檔內有 ${n} 筆支出、${f} 間餐廳。\n匯入會覆蓋全團目前的資料，系統會先下載一份現況備份。確定匯入？`)) return;
                 exportBackupJson();
-                const next = normalizeData({ ...appData, topupsMap: {}, topupPaidMap: {}, pollsMap: {}, pollVotes: {}, ...p, schema: Number(p.schema) || 0 });
+                const next = normalizeData({ ...appData, topupsMap: {}, topupPaidMap: {}, pollsMap: {}, pollVotes: {}, dayEdits: {}, ...p, priv: appData.priv, schema: Number(p.schema) || 0 });
                 migrateData(next);
                 appData = next;
-                ['announcements', 'exchangeRate', 'poolPaidMap', 'expensesMap', 'foodsMap', 'checklist', 'checksMap', 'topupsMap', 'topupPaidMap', 'pollsMap', 'pollVotes', 'chatHint'].forEach(k => {
+                ['announcements', 'exchangeRate', 'poolPaidMap', 'expensesMap', 'foodsMap', 'checklist', 'checksMap', 'topupsMap', 'topupPaidMap', 'pollsMap', 'pollVotes', 'chatHint', 'dayEdits'].forEach(k => {
                     // 用 next 而不是 appData：每次寫入都會觸發同步，appData 可能已被換掉
                     const v = next[k];
                     cloudWrite(k, v && typeof v === 'object' && !Object.keys(v).length ? '' : v);
@@ -3095,8 +3138,7 @@
         /* ---- 緊急資訊 ---- */
         const INSURANCE_KEY = 'hiroshima_v66_insurance'; // 只存在這台手機，不上傳
         window.openSos = function() {
-            let ins = '';
-            try { ins = localStorage.getItem(INSURANCE_KEY) || ''; } catch (e) {}
+            const ins = getInsurance();
             document.getElementById('sosBody').innerHTML = SOS_GROUPS.map((g, i) => `
                 <section class="space-y-1.5">
                     <h4 class="text-xs font-black ${i === 0 ? 'text-jrRed' : 'text-jrNavy'}">${g.title}</h4>
@@ -3120,7 +3162,7 @@
                             <button onclick="saveInsurance()" class="shrink-0 px-3 rounded-lg text-xs font-black bg-jrNavy text-white">儲存</button>
                         </div>
                         ${ins ? `<a href="tel:${esc(ins.replace(/[^+\d]/g, ''))}" class="min-h-[44px] flex items-center justify-center rounded-xl text-sm font-black text-white bg-setoTeal">撥打保險公司</a>` : ''}
-                        <p class="text-xs text-slate-600">只存在你的手機，其他人看不到。請填海外急難專線。</p>
+                        <p class="text-xs text-slate-600">其他人看不到。在「公費 → 我的花費」設定個人密碼後，換手機也找得回來。請填海外急難專線。</p>
                     </div>
                 </section>
                 <section class="space-y-1.5">
@@ -3135,9 +3177,9 @@
         };
         window.saveInsurance = function() {
             const v = document.getElementById('insuranceInput').value.trim();
-            try { v ? localStorage.setItem(INSURANCE_KEY, v) : localStorage.removeItem(INSURANCE_KEY); } catch (e) { return showToast('這個瀏覽器無法儲存'); }
+            if (!setInsurance(v)) return showToast('這個瀏覽器無法儲存');
             openSos();
-            showToast(v ? '已存在這台手機' : '已清除');
+            showToast(v ? '已儲存' : '已清除');
         };
 
         /* ---- 日文大字卡 ---- */
@@ -3825,6 +3867,402 @@
         document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderChat(); flushChat(); } });
 
         /* =========================================================================
+         * 18. 管理員用手機改行程（v6.8）
+         * 改過的日子存在 dayEdits/D1…D6；沒改過的日子沿用程式內的 DEFAULT_DAYS。
+         * ========================================================================= */
+        const ITEM_BADGES = ['交通', '景點', '美食', '購物', '住宿', '航班', '推車友善', '僅現金', '注意', '班次待確認', '彈性', '退稅'];
+        function openSheet(html) { document.getElementById('sheetBody').innerHTML = html; openModal('modal-sheet'); document.getElementById('sheetBody').scrollTop = 0; }
+        const sheetBtn = (label, fn, cls = 'bg-stone-100 text-slate-600') => `<button type="button" onclick="${fn}" class="flex-1 min-h-[48px] rounded-xl text-sm font-black ${cls}">${label}</button>`;
+        const sheetField = 'w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm font-bold bg-white';
+
+        const itemSig = it => it ? stable([it.time || '', it.title || '', it.desc || '', it.map || '', safeArr(it.badges)]) : '';
+        function curDay() { return appData.days[ui.dayIdx]; }
+        function saveDay(patch) {
+            if (!requireAdmin()) return false;
+            const d = curDay(), code = d.dayCode, had = !!asMap(appData.dayEdits)[code];
+            const rec = { title: d.title, items: clone(safeArr(d.items)), ...patch, updatedAt: Date.now(), updatedBy: ui.memberId || null };
+            if (!rec.items.length) rec.items = ''; // 空字串：雲端才會記得「整天清空」
+            appData.dayEdits[code] = rec;
+            appData.days = buildDays(appData.dayEdits);
+            cloudWrite('dayEdits/' + code, rec, had ? 'edit' : 'new');
+            renderDayDetail();
+            return true;
+        }
+        window.toggleDayEditing = function() {
+            if (!requireAdmin()) return;
+            ui.dayEditing = !ui.dayEditing;
+            renderDayDetail();
+        };
+        window.moveDayItem = function(i, step) {
+            const items = clone(safeArr(curDay().items)), j = i + step;
+            if (j < 0 || j >= items.length) return;
+            [items[i], items[j]] = [items[j], items[i]];
+            saveDay({ items });
+        };
+        window.deleteDayItem = function(i) {
+            const items = clone(safeArr(curDay().items));
+            if (!items[i] || !window.confirm(`確定刪除「${items[i].title}」？`)) return;
+            items.splice(i, 1);
+            if (saveDay({ items })) showToast('已刪除');
+        };
+        window.restoreDay = function() {
+            if (!requireAdmin()) return;
+            const code = curDay().dayCode;
+            if (!asMap(appData.dayEdits)[code]) return showToast('這天沒有改過');
+            if (!window.confirm(`把 ${code} 還原成手冊原本的行程？這天改過的內容會全部取消。`)) return;
+            delete appData.dayEdits[code];
+            appData.days = buildDays(appData.dayEdits);
+            cloudWrite('dayEdits/' + code, null, 'set');
+            renderDayDetail();
+            showToast('已還原');
+        };
+        window.editDayTitle = function() {
+            openSheet(`<form class="space-y-3" onsubmit="event.preventDefault();saveDayTitle()">
+                <h3 class="text-base font-black text-jrNavy">${esc(curDay().dayCode)} 標題</h3>
+                <input type="text" id="dayTitleInput" maxlength="80" value="${esc(curDay().title)}" class="${sheetField}">
+                <div class="flex gap-2">${sheetBtn('取消', "closeModal('modal-sheet')")}<button class="flex-1 min-h-[48px] rounded-xl text-sm font-black bg-jrBlue text-white">儲存</button></div>
+            </form>`);
+        };
+        window.saveDayTitle = function() {
+            const title = document.getElementById('dayTitleInput').value.trim();
+            if (!title) return showToast('請輸入標題');
+            if (saveDay({ title })) { closeModal('modal-sheet'); showToast('已更新標題'); }
+        };
+        window.openDayItem = function(i) {
+            if (!requireAdmin()) return;
+            const items = safeArr(curDay().items), it = i >= 0 ? items[i] : null;
+            const extra = it ? safeArr(it.badges).filter(b => !ITEM_BADGES.includes(b)) : [];
+            openSheet(`<form class="space-y-3" onsubmit="event.preventDefault();saveDayItem(${i})">
+                <h3 class="text-base font-black text-jrNavy">${esc(curDay().dayCode)} ${it ? '編輯行程' : '新增行程'}</h3>
+                <label class="block text-xs font-bold text-slate-600">時間<input type="text" id="diTime" maxlength="30" value="${esc(it ? it.time : '')}" placeholder="如 14:00–15:30 或 傍晚" class="${sheetField} mt-1"></label>
+                <label class="block text-xs font-bold text-slate-600">標題<input type="text" id="diTitle" maxlength="100" value="${esc(it ? it.title : '')}" placeholder="要去哪裡、做什麼" class="${sheetField} mt-1"></label>
+                <label class="block text-xs font-bold text-slate-600">說明<textarea id="diDesc" rows="3" maxlength="500" class="${sheetField} mt-1 leading-relaxed">${esc(it ? it.desc : '')}</textarea></label>
+                <label class="block text-xs font-bold text-slate-600">地圖（貼 Google Maps 連結，或直接打地點名稱）<input type="text" id="diMap" maxlength="500" value="${esc(it ? it.map : '')}" placeholder="如 広島城" class="${sheetField} mt-1"></label>
+                <div class="text-xs font-bold text-slate-600">標籤
+                    <div class="flex flex-wrap gap-1.5 mt-1">${ITEM_BADGES.concat(extra).map(b => `<label class="min-h-[36px] flex items-center gap-1.5 px-2.5 rounded-full border border-stone-300 bg-paper text-xs font-bold text-jrNavy"><input type="checkbox" class="di-badge rounded text-jrBlue" value="${esc(b)}" ${it && safeArr(it.badges).includes(b) ? 'checked' : ''}>${esc(b)}</label>`).join('')}</div>
+                </div>
+                ${it ? '' : `<label class="block text-xs font-bold text-slate-600">放在哪裡<select id="diPos" class="${sheetField} mt-1">
+                    <option value="0">這天最前面</option>${items.map((x, k) => `<option value="${k + 1}" ${k === items.length - 1 ? 'selected' : ''}>在「${esc(String(x.title).slice(0, 18))}」之後</option>`).join('')}</select></label>`}
+                <div class="flex gap-2">${sheetBtn('取消', "closeModal('modal-sheet')")}<button class="flex-1 min-h-[48px] rounded-xl text-sm font-black bg-jrBlue text-white">儲存</button></div>
+            </form>`);
+            ui.editingItem = it ? itemSig(it) : null;
+        };
+        window.saveDayItem = function(i) {
+            const v = id => document.getElementById(id).value.trim(), title = v('diTitle');
+            if (!title) return showToast('請輸入標題');
+            const items = clone(safeArr(curDay().items));
+            // 編輯途中別人改了順序或內容：用原內容找回正確位置
+            if (i >= 0 && itemSig(items[i]) !== ui.editingItem) i = items.findIndex(x => itemSig(x) === ui.editingItem);
+            if (ui.editingItem && i < 0) { closeModal('modal-sheet'); return showToast('這個行程剛被別人改過，請重新編輯'); }
+            const m = v('diMap');
+            const rec = { time: v('diTime'), title, desc: v('diDesc'), badges: Array.from(document.querySelectorAll('.di-badge:checked')).map(b => b.value) };
+            if (m) rec.map = /^https?:\/\//i.test(m) ? m : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m);
+            if (i >= 0) items[i] = rec; else items.splice(Number(document.getElementById('diPos').value), 0, rec);
+            if (saveDay({ items })) { closeModal('modal-sheet'); showToast('已儲存，全團同步'); }
+        };
+        function dayEditBar(d) {
+            const e = asMap(appData.dayEdits)[d.dayCode], t = e && e.updatedAt ? new Date(e.updatedAt) : null;
+            return `<div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500">${t ? `行程已調整・${esc(memberName(e.updatedBy))} ${t.getMonth() + 1}/${t.getDate()}` : ''}</span>
+                <span class="admin-only flex gap-1.5">
+                    ${ui.dayEditing && e ? '<button onclick="restoreDay()" class="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-red-50 text-jrRed">還原</button>' : ''}
+                    ${ui.dayEditing ? '<button onclick="editDayTitle()" class="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-paper border border-stone-300 text-jrNavy">改標題</button>' : ''}
+                    <button onclick="toggleDayEditing()" class="min-h-[36px] px-3 rounded-lg text-xs font-black ${ui.dayEditing ? 'bg-setoTeal text-white' : 'bg-amber-100 text-amber-900'}">${ui.dayEditing ? '完成' : '✏️ 編輯這天'}</button>
+                </span></div>`;
+        }
+        function dayItemTools(i, n) {
+            const b = (label, icon, fn, off) => `<button onclick="${fn}" aria-label="${label}" ${off ? 'disabled' : ''} class="w-11 h-10 flex items-center justify-center rounded-lg bg-white border border-stone-300 text-jrNavy disabled:opacity-30"><i data-lucide="${icon}" class="w-4 h-4"></i></button>`;
+            return `<div class="flex gap-1.5 pt-1.5">${b('上移', 'arrow-up', `moveDayItem(${i},-1)`, i === 0)}${b('下移', 'arrow-down', `moveDayItem(${i},1)`, i === n - 1)}<span class="flex-1"></span>${b('編輯行程', 'pencil', `openDayItem(${i})`)}${b('刪除行程', 'trash-2', `deleteDayItem(${i})`)}</div>`;
+        }
+
+        /* =========================================================================
+         * 19. 大字模式（v6.8，每支手機各自設定）
+         * ========================================================================= */
+        const BIG_KEY = 'hiroshima_v68_big';
+        window.toggleBigText = function(on) {
+            document.documentElement.classList.toggle('big-text', on);
+            try { on ? localStorage.setItem(BIG_KEY, '1') : localStorage.removeItem(BIG_KEY); } catch (e) {}
+            layoutChat();
+        };
+        function initBigText() {
+            let on = false;
+            try { on = localStorage.getItem(BIG_KEY) === '1'; } catch (e) {}
+            document.documentElement.classList.toggle('big-text', on);
+            document.getElementById('bigTextToggle').checked = on;
+        }
+
+        /* =========================================================================
+         * 20. 我的花費與旅費總結（v6.8）
+         * 只屬於自己：以個人密碼加密後才上傳到 priv/{成員}，沒設密碼就只存在這台手機。
+         * 多支手機以「逐筆、較新者為準」合併，刪除會留下記號避免復活。
+         * ========================================================================= */
+        const PRIV_KEY = 'hiroshima_v68_priv_' + (IS_PREVIEW ? 'preview_' : IS_TEST_ENV ? 'test_' : '');
+        const MY_CATS = ['餐飲', '交通', '購物', '門票', '機票住宿', '其他'];
+        const MY_DAYS = ['行前', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6'];
+        const priv = { state: 'open', chain: Promise.resolve() };
+
+        function privLoad(m = ui.memberId) {
+            let p = null;
+            try { p = JSON.parse(localStorage.getItem(PRIV_KEY + m)); } catch (e) {}
+            p = asMap(p);
+            const d = asMap(p.data);
+            return { ...p, data: { items: asMap(d.items), del: asMap(d.del), ins: asMap(d.ins) } };
+        }
+        function privStore(m, p) { try { localStorage.setItem(PRIV_KEY + m, JSON.stringify(p)); return true; } catch (e) { showToast('手機空間不足，無法儲存'); return false; } }
+        const stable = v => v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => k + ':' + stable(v[k])).join(',') + '}' : JSON.stringify(v);
+        function privMerge(a, b) {
+            const newer = (x, y) => !x ? y : !y ? x : (x.u || 0) !== (y.u || 0) ? ((x.u || 0) > (y.u || 0) ? x : y) : (stable(x) > stable(y) ? x : y);
+            const del = {}, items = {};
+            [a, b].forEach(s => Object.entries(asMap(s.del)).forEach(([k, t]) => { del[k] = Math.max(del[k] || 0, Number(t) || 0); }));
+            new Set([...Object.keys(asMap(a.items)), ...Object.keys(asMap(b.items))]).forEach(k => {
+                const x = newer(asMap(a.items)[k], asMap(b.items)[k]);
+                if (x && !(del[k] >= (x.u || 0))) items[k] = x;
+            });
+            return { items, del, ins: newer(asMap(a.ins), asMap(b.ins)) || {} };
+        }
+        const privRemote = m => { const r = asMap(appData.priv)[m]; return r && r.salt && r.c ? r : null; };
+        // 排隊執行，避免同時加解密互相覆蓋
+        function privSync() {
+            priv.chain = priv.chain.then(privSyncNow).catch(() => {}).then(renderMine);
+            return priv.chain;
+        }
+        async function privSyncNow() {
+            const m = ui.memberId;
+            if (!m) return;
+            const loc = privLoad(m), remote = privRemote(m);
+            if (!loc.k) { priv.state = remote ? 'lock' : 'open'; return; }
+            if (remote && remote.salt !== loc.salt) { priv.state = 'changed'; return; }
+            priv.state = 'open';
+            if (IS_PREVIEW) return;
+            const key = await importKey(unb64(loc.k));
+            let base = null;
+            if (remote) { try { base = await unseal(key, remote.c, 'priv:' + m); } catch (e) { base = null; } }
+            const now = privLoad(m); // 解密期間可能又記了一筆
+            const merged = base ? privMerge(now.data, base) : now.data;
+            if (stable(merged) !== stable(now.data)) privStore(m, { ...now, data: merged });
+            if (!cloudLoaded || !rootRef) return;
+            if (!base || stable(merged) !== stable({ items: asMap(base.items), del: asMap(base.del), ins: asMap(base.ins) })) await privUpload(m, key, merged);
+        }
+        async function privUpload(m, key, data) {
+            const p = privLoad(m);
+            const blob = { salt: p.salt, iter: p.iter, c: await seal(key, data, 'priv:' + m), hint: p.hint || '', t: Date.now() };
+            appData.priv[m] = blob;
+            rootRef.child('priv/' + m).set(blob).catch(() => showToast('私人花費暫時無法上傳，仍保留在這台手機'));
+        }
+        function privChange(fn) {
+            const m = ui.memberId, p = privLoad(m);
+            fn(p.data);
+            if (!privStore(m, p)) return false;
+            renderMine();
+            privSync();
+            return true;
+        }
+
+        /* ---- 保險電話改存在個人資料，換手機也找得回來 ---- */
+        function getInsurance() {
+            let old = '';
+            try { old = localStorage.getItem(INSURANCE_KEY) || ''; } catch (e) {}
+            if (!ui.memberId) return old;
+            const ins = privLoad().data.ins;
+            return ins.u ? String(ins.v || '') : old;
+        }
+        function setInsurance(v) {
+            if (ui.memberId) return privChange(d => { d.ins = { v, u: Date.now() }; });
+            try { v ? localStorage.setItem(INSURANCE_KEY, v) : localStorage.removeItem(INSURANCE_KEY); return true; } catch (e) { return false; }
+        }
+
+        /* ---- 計算 ---- */
+        function myGroupShares() {
+            const b = billingOf(ui.memberId), out = [];
+            Object.values(asMap(appData.expensesMap)).forEach(e => {
+                const ids = safeArr(e.splitMemberIds), who = MEMBERS.filter(m => !ids.length || ids.includes(m.id));
+                const w = who.reduce((t, m) => t + m.units, 0);
+                if (!w || !who.some(m => m.id === b)) return;
+                const day = MY_DAYS.find(d => String(e.day || '').startsWith(d)) || '行前';
+                out.push({ day, title: e.title || '', jpy: Number(e.amount || 0) / w, cat: '團體分攤' });
+            });
+            return out;
+        }
+        function myRows() {
+            const rate = Number(appData.exchangeRate) || 0.215;
+            const mine = Object.entries(privLoad().data.items).map(([id, x]) => ({ id, day: MY_DAYS.includes(x.d) ? x.d : '行前', title: String(x.t || ''), cat: MY_CATS.includes(x.c) ? x.c : '其他', cur: x.cur === 'TWD' ? 'TWD' : 'JPY', amt: Number(x.a) || 0, at: x.at || 0 }))
+                .map(x => ({ ...x, twd: x.cur === 'TWD' ? x.amt : x.amt * rate }));
+            const group = myGroupShares().map(x => ({ ...x, cur: 'JPY', amt: x.jpy, twd: x.jpy * rate }));
+            return { mine, group };
+        }
+        const nt = n => 'NT$ ' + Math.round(n).toLocaleString();
+        const money = x => (x.cur === 'TWD' ? 'NT$ ' : '¥') + Math.round(x.amt).toLocaleString();
+
+        window.setExpView = function(v) { ui.expView = v; renderMine(); };
+        function renderMine() {
+            const mineOn = ui.expView === 'mine';
+            document.getElementById('expGroup').classList.toggle('hidden', mineOn);
+            document.getElementById('expMine').classList.toggle('hidden', !mineOn);
+            document.querySelectorAll('.exp-view-btn').forEach(b => {
+                const on = (b.dataset.v === 'mine') === mineOn;
+                b.className = `exp-view-btn flex-1 min-h-[44px] rounded-xl text-sm font-black ${on ? 'bg-jrNavy text-white' : 'text-slate-600'}`;
+                b.setAttribute('aria-pressed', on);
+            });
+            if (!mineOn) return;
+            const gate = document.getElementById('mineGate'), room = document.getElementById('mineRoom');
+            const mode = !ui.memberId ? 'who' : priv.state;
+            gate.classList.toggle('hidden', mode === 'open');
+            room.classList.toggle('hidden', mode === 'lock' || mode === 'who');
+            if (mode !== 'open') {
+                const sig = mode + ui.memberId;
+                if (gate.dataset.sig !== sig) {
+                    gate.dataset.sig = sig;
+                    const field = `<input type="text" id="privPass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="個人密碼" class="${sheetField}">`;
+                    const unlock = `<p id="privHintShow" class="hidden text-sm font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></p>${field}<button id="privBtn" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black disabled:opacity-60">${mode === 'changed' ? '用新密碼同步' : '找回我的資料'}</button>`;
+                    gate.innerHTML = mode === 'who'
+                        ? `<p class="text-sm font-bold text-jrNavy">請先選擇你是誰</p><button onclick="openMemberModal()" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black">選擇身分</button>`
+                        : `<h3 class="text-base font-black text-jrNavy">🔒 ${mode === 'changed' ? '密碼在別的手機改過了' : `${esc(memberName(ui.memberId))}，輸入個人密碼`}</h3>
+                           <p class="text-xs text-slate-600">${mode === 'changed' ? '這台手機的資料還在，輸入新密碼後就會繼續同步。' : '雲端有你之前存的花費，輸入密碼就能找回。'}</p>
+                           <form class="space-y-2" onsubmit="event.preventDefault();unlockPriv()">${unlock}</form>
+                           <button onclick="resetPriv()" class="w-full min-h-[44px] text-xs font-bold text-jrRed">${mode === 'changed' ? '改用這台手機的資料，重設密碼' : '忘記密碼，重新開始'}</button>`;
+                }
+                const h = document.getElementById('privHintShow'), r = privRemote(ui.memberId);
+                if (h) { h.classList.toggle('hidden', !(r && r.hint)); h.textContent = '💡 提示：' + (r ? r.hint : ''); }
+                if (mode !== 'changed') return;
+            } else gate.dataset.sig = '';
+
+            const { mine, group } = myRows(), all = mine.concat(group);
+            const sum = l => l.reduce((t, x) => t + x.twd, 0), rate = Number(appData.exchangeRate) || 0.215;
+            const total = sum(all), p = privLoad();
+            const bars = (keys, f) => {
+                const v = keys.map(k => [k, sum(all.filter(x => x[f] === k))]).filter(x => x[1] > 0), max = Math.max(1, ...v.map(x => x[1]));
+                return v.map(([k, n]) => `<div class="grid grid-cols-[4.5rem_1fr_auto] items-center gap-2 text-xs"><span class="font-bold text-jrNavy">${k}</span><span class="h-2.5 rounded-full bg-stone-100 overflow-hidden"><span class="block h-full rounded-full bg-jrBlue" style="width:${n / max * 100}%"></span></span><span class="mono font-bold text-slate-600">${nt(n)}</span></div>`).join('');
+            };
+            const secured = !!p.k;
+            room.innerHTML = `
+                <div class="bg-jrNavy text-white rounded-2xl p-4 shadow-md space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div><div class="text-xs text-slate-300">🔒 ${esc(memberName(ui.memberId))} 的旅費，只有你看得到</div>
+                        <div class="text-3xl font-black mono text-amber-300" id="myTotal">${nt(total)}</div>
+                        <div class="text-xs font-bold text-slate-300 mono">約 ¥${Math.round(total / rate).toLocaleString()}</div></div>
+                        <button onclick="openMyItem()" class="shrink-0 min-h-[44px] bg-stationAmber text-white text-xs font-black px-3.5 rounded-xl">➕ 記一筆</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-center">
+                        <div class="bg-white/10 rounded-xl p-2"><div class="text-[11px] text-slate-300">團體分攤</div><div class="font-black mono text-sm" id="myGroupTotal">${nt(sum(group))}</div></div>
+                        <div class="bg-white/10 rounded-xl p-2"><div class="text-[11px] text-slate-300">私人花費</div><div class="font-black mono text-sm" id="myPrivTotal">${nt(sum(mine))}</div></div>
+                    </div>
+                </div>
+                ${secured || priv.state === 'changed' ? '' : `<div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-3">
+                    <div class="text-xs text-amber-900"><b>目前只存在這台手機。</b>設定個人密碼後，換手機也找得回來。</div>
+                    <button onclick="openPrivPass()" class="shrink-0 min-h-[44px] px-3 rounded-xl bg-jrNavy text-white text-xs font-black">設定密碼</button></div>`}
+                ${all.length ? `<div class="ticket-card rounded-2xl p-4 space-y-4">
+                    <div class="space-y-2"><h3 class="text-sm font-black text-jrNavy">每天花費</h3>${bars(MY_DAYS, 'day')}</div>
+                    <div class="space-y-2"><h3 class="text-sm font-black text-jrNavy">各類花費</h3>${bars(['團體分攤', ...MY_CATS], 'cat')}</div>
+                    <p class="text-[11px] text-slate-500">以目前匯率 ${rate.toFixed(3)} 換算。團體分攤包含公費和別人代墊中屬於你的部分${billingOf(ui.memberId) !== ui.memberId ? '，以一位大人計算' : ''}。</p>
+                </div>` : ''}
+                <div class="ticket-card rounded-2xl p-4 space-y-2">
+                    <h3 class="text-sm font-black text-jrNavy">私人花費明細</h3>
+                    ${mine.length ? mine.sort((a, b) => MY_DAYS.indexOf(b.day) - MY_DAYS.indexOf(a.day) || b.at - a.at).map(x => `<button onclick="openMyItem('${esc(x.id)}')" class="w-full min-h-[48px] text-left bg-paper border border-stone-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                        <span class="min-w-0"><span class="block text-sm font-black text-jrNavy break-words">${esc(x.title)}</span><span class="block text-[11px] text-slate-500">${x.day}・${x.cat}</span></span>
+                        <span class="shrink-0 text-right mono"><span class="block text-sm font-black text-jrNavy">${money(x)}</span>${x.cur === 'JPY' ? `<span class="block text-[11px] text-slate-500">${nt(x.twd)}</span>` : ''}</span></button>`).join('')
+                    : '<p class="text-xs text-slate-500 text-center py-4">還沒有私人花費。藥妝、伴手禮、自己加點的餐都可以記在這裡。</p>'}
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportMyCsv()" class="min-h-[48px] ticket-card rounded-xl text-xs font-black text-jrNavy">下載我的旅費表格</button>
+                    ${secured ? '<button onclick="openPrivPass()" class="min-h-[48px] ticket-card rounded-xl text-xs font-black text-jrNavy">更改個人密碼</button>' : ''}
+                </div>`;
+        }
+
+        window.openMyItem = function(id) {
+            if (!requireMember()) return;
+            const x = id ? privLoad().data.items[id] : null, today = MY_DAYS[ui.todayIdx + 1] || '行前';
+            const opt = (list, cur) => list.map(v => `<option ${v === cur ? 'selected' : ''}>${v}</option>`).join('');
+            openSheet(`<form class="space-y-3" onsubmit="event.preventDefault();saveMyItem('${esc(id || '')}')">
+                <h3 class="text-base font-black text-jrNavy">🔒 ${x ? '修改私人花費' : '記一筆私人花費'}</h3>
+                <input type="text" id="myTitle" maxlength="60" value="${esc(x ? x.t : '')}" placeholder="項目，如：合利他命" class="${sheetField}">
+                <div class="grid grid-cols-[1fr_auto] gap-2">
+                    <input type="number" inputmode="decimal" step="any" min="0" id="myAmount" value="${esc(x ? x.a : '')}" placeholder="金額" class="${sheetField} mono">
+                    <select id="myCur" class="${sheetField}"><option value="JPY" ${x && x.cur === 'TWD' ? '' : 'selected'}>日幣 ¥</option><option value="TWD" ${x && x.cur === 'TWD' ? 'selected' : ''}>台幣 NT$</option></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2"><select id="myDay" class="${sheetField}">${opt(MY_DAYS, x ? x.d : today)}</select><select id="myCat" class="${sheetField}">${opt(MY_CATS, x ? x.c : '購物')}</select></div>
+                <div class="flex gap-2">${x ? sheetBtn('刪除', `deleteMyItem('${esc(id)}')`, 'bg-red-50 text-jrRed') : sheetBtn('取消', "closeModal('modal-sheet')")}<button class="flex-1 min-h-[48px] rounded-xl text-sm font-black bg-jrBlue text-white">儲存</button></div>
+            </form>`);
+        };
+        window.saveMyItem = function(id) {
+            const t = document.getElementById('myTitle').value.trim(), a = parseFloat(document.getElementById('myAmount').value);
+            if (!t || !(a > 0) || !isFinite(a)) return showToast('請輸入項目和金額');
+            const g = i => document.getElementById(i).value;
+            if (privChange(d => { const k = id || newId('p'), old = asMap(d.items[k]); d.items[k] = { t, a, cur: g('myCur'), d: g('myDay'), c: g('myCat'), at: old.at || Date.now(), u: Date.now() }; delete d.del[k]; })) { closeModal('modal-sheet'); showToast('已儲存'); }
+        };
+        window.deleteMyItem = function(id) {
+            if (!window.confirm('確定刪除這筆私人花費？')) return;
+            if (privChange(d => { delete d.items[id]; d.del[id] = Date.now(); })) closeModal('modal-sheet');
+        };
+
+        /* ---- 個人密碼 ---- */
+        window.openPrivPass = function(force) {
+            ui.privForce = force === true; // 只有「重設」才允許蓋掉雲端既有的資料
+            const p = privLoad(), f = (id, ph, v = '') => `<input type="text" id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${ph}" class="${sheetField}">`;
+            openSheet(`<form class="space-y-3" onsubmit="event.preventDefault();savePrivPass()">
+                <h3 class="text-base font-black text-jrNavy">🔒 ${p.k ? '更改' : '設定'}個人密碼</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">數字、英文、中文都可以，不限字數，但太簡單容易被猜到。忘記時沒有人能幫你找回，請自己記好，也不要用平常的重要密碼。</p>
+                ${f('privNew1', '個人密碼')}${f('privNew2', '再輸入一次')}${f('privNewHint', '密碼提示（選填，其他人也看得到）', p.hint || '')}
+                <div class="flex gap-2">${sheetBtn('取消', "closeModal('modal-sheet')")}<button id="privSaveBtn" class="flex-1 min-h-[48px] rounded-xl text-sm font-black bg-jrBlue text-white disabled:opacity-60">儲存</button></div>
+            </form>`);
+        };
+        window.savePrivPass = async function() {
+            const m = ui.memberId, g = id => document.getElementById(id).value.normalize('NFKC').trim(), a = g('privNew1'), hint = cleanHint(g('privNewHint'));
+            if (!a) return showToast('請輸入個人密碼');
+            if (a !== g('privNew2')) return showToast('兩次輸入不一樣');
+            if (hintLeaks(hint, a)) return showToast('提示不能直接包含密碼');
+            if (!IS_PREVIEW && (!isOnline || !cloudLoaded)) return showToast('請連上網路後再設定密碼');
+            if (!ui.privForce && !privLoad(m).k && privRemote(m)) { closeModal('modal-sheet'); return privSync(); } // 剛好在別台手機設定過
+            const btn = document.getElementById('privSaveBtn');
+            btn.disabled = true;
+            try {
+                const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+                const bits = await deriveBits(a, salt, CHAT_ITER);
+                await priv.chain;
+                privStore(m, { ...privLoad(m), salt, iter: CHAT_ITER, k: b64(bits), hint });
+                if (!IS_PREVIEW) await privUpload(m, await importKey(bits), privLoad(m).data);
+                closeModal('modal-sheet');
+                await privSync();
+                showToast('個人密碼已設定');
+            } catch (e) { btn.disabled = false; showToast('設定失敗，請再試一次'); }
+        };
+        window.unlockPriv = async function() {
+            const m = ui.memberId, pass = document.getElementById('privPass').value, r = privRemote(m), btn = document.getElementById('privBtn');
+            if (!pass.trim()) return showToast('請輸入個人密碼');
+            if (!r || btn.disabled) return;
+            btn.disabled = true;
+            await new Promise(x => setTimeout(x, 30));
+            try {
+                const iter = Math.min(Math.max(Number(r.iter) || CHAT_ITER, 100000), 2000000), bits = await deriveBits(pass, r.salt, iter);
+                await unseal(await importKey(bits), r.c, 'priv:' + m);
+                privStore(m, { ...privLoad(m), salt: r.salt, iter, k: b64(bits), hint: r.hint || '' });
+                await privSync();
+                showToast('已找回你的資料');
+            } catch (e) { showToast('個人密碼不正確'); }
+            const b = document.getElementById('privBtn'); if (b) b.disabled = false;
+        };
+        // 重設不會先刪雲端：設好新密碼的那一刻才覆蓋。若其實是別人誤按，本人手機裡的資料也不受影響
+        window.resetPriv = function() {
+            const m = ui.memberId, changed = priv.state === 'changed';
+            if (!isOnline || !cloudLoaded) return showToast('需要網路');
+            if (!window.confirm(changed ? '雲端會改成這台手機的資料，其他手機要重新輸入密碼。確定？' : `設好新密碼後，雲端上「${memberName(m)}」原本存的花費會被取代，無法復原。你確定是本人，而且想不起密碼？`)) return;
+            openPrivPass(true);
+        };
+        window.exportMyCsv = function() {
+            const { mine, group } = myRows(), rows = mine.map(x => ({ ...x, src: '私人' })).concat(group.map(x => ({ ...x, src: '團體分攤' })));
+            if (!rows.length) return showToast('還沒有花費可以下載');
+            rows.sort((a, b) => MY_DAYS.indexOf(a.day) - MY_DAYS.indexOf(b.day));
+            // 開頭是 = + - @ 的文字，試算表會當成公式，前面加單引號
+            const cell = v => { let s = String(v); if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+            const lines = [['日期', '項目', '分類', '來源', '幣別', '金額', '約台幣']].concat(rows.map(x => [x.day, x.title, x.src === '私人' ? x.cat : '團體', x.src, x.cur, Math.round(x.amt), Math.round(x.twd)]));
+            lines.push(['合計', '', '', '', '', '', Math.round(rows.reduce((t, x) => t + x.twd, 0))]);
+            const a = document.createElement('a'), url = URL.createObjectURL(new Blob(['\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+            a.href = url; a.download = 'hiroshima-trip-2027-my-spending.csv';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            showToast('已下載');
+        };
+
+        /* =========================================================================
          * 13. 通用 UI 工具
          * ========================================================================= */
         window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); };
@@ -3874,6 +4312,7 @@
         }
 
         initApp();
+        initBigText();
         initV66();
         chat.booted = true;
         initChat();
