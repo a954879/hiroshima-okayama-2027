@@ -77,7 +77,7 @@
         <!-- 狀態條 -->
         <div class="bg-jrNavy text-white px-3 py-1.5 flex items-center justify-between text-xs gap-2">
             <div class="flex items-center space-x-2 min-w-0">
-                <span class="shrink-0 bg-jrBlue border border-white/25 text-white font-black px-2 py-0.5 rounded text-[10px] tracking-wide">JR 山陽本線</span>
+                <button onclick="openSos()" class="shrink-0 bg-jrRed text-white font-black px-2.5 py-1 rounded-full text-[11px] active:scale-95 transition">🆘 緊急</button>
                 <button onclick="manualReconnect()" class="flex items-center space-x-1 font-bold hover:opacity-80 active:scale-95 transition truncate" title="點擊重新連線同步">
                     <span id="syncStatusDot" class="text-amber-300">🟡 連線中…</span>
                 </button>
@@ -106,7 +106,7 @@
                         2027 廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-semibold text-slate-500 mono">
-                        2027/05/13–05/18｜11大1小 (12人)｜v6.5.2
+                        2027/05/13–05/18｜11大1小 (12人)｜v6.6
                     </p>
                 </div>
                 <button onclick="openRatePrompt()" class="shrink-0 bg-paper border border-stone-300 rounded-xl px-2.5 py-1 text-right hover:bg-stone-200/70 transition">
@@ -132,6 +132,15 @@
 
         <!-- ==================== 分頁一：總覽與行程 (itinerary) ==================== -->
         <section id="tab-itinerary" class="tab-panel space-y-4">
+
+            <!-- 班機倒數 -->
+            <div id="flightCountdown" class="bg-jrNavy text-white rounded-2xl px-4 py-3 shadow-md"></div>
+
+            <!-- 快速工具 -->
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="openPlaceCards()" class="min-h-[48px] ticket-card rounded-xl text-sm font-black text-jrNavy active:scale-95 transition">🚕 日文地址卡</button>
+                <button onclick="openSos()" class="min-h-[48px] ticket-card rounded-xl text-sm font-black text-jrRed active:scale-95 transition">🆘 緊急資訊</button>
+            </div>
 
             <!-- 頂部摘要卡片 -->
             <div class="ticket-card rounded-2xl p-4 space-y-3">
@@ -195,6 +204,8 @@
                     <div class="grid grid-cols-2 gap-1.5 pt-1">
                         <button onclick="copyText('広島県広島市南区西荒神町 1-38', '已複製廣島飯店地址')" class="bg-paper hover:bg-stone-200 text-jrNavy border border-stone-300 text-[11px] font-bold py-1.5 rounded-lg">複製日文地址</button>
                         <a href="https://www.google.com/maps/search/?api=1&query=Randor+Hotel+Hiroshima+Prestige" target="_blank" rel="noopener noreferrer" class="bg-jrNavy text-white text-[11px] font-bold py-1.5 rounded-lg text-center">Google Maps</a>
+                        <button onclick="showPlaceCard('randor')" class="bg-paper hover:bg-stone-200 text-jrNavy border border-stone-300 text-[11px] font-bold py-1.5 rounded-lg">🚕 給司機看</button>
+                        <a href="tel:+81822611030" class="bg-paper hover:bg-stone-200 text-jrNavy border border-stone-300 text-[11px] font-bold py-1.5 rounded-lg text-center">📞 082-261-1030</a>
                     </div>
                 </div>
 
@@ -213,6 +224,8 @@
                     <div class="grid grid-cols-2 gap-1.5 pt-1">
                         <button onclick="copyText('岡山県岡山市北区駅前町 1-10-7-1', '已複製岡山飯店地址')" class="bg-paper hover:bg-stone-200 text-jrNavy border border-stone-300 text-[11px] font-bold py-1.5 rounded-lg">複製日文地址</button>
                         <a href="https://www.google.com/maps/search/?api=1&query=GRAND+BASE+Okayama+Ekimae" target="_blank" rel="noopener noreferrer" class="bg-jrNavy text-white text-[11px] font-bold py-1.5 rounded-lg text-center">Google Maps</a>
+                        <button onclick="showPlaceCard('grandbase')" class="bg-paper hover:bg-stone-200 text-jrNavy border border-stone-300 text-[11px] font-bold py-1.5 rounded-lg">🚕 給司機看</button>
+                        <a href="tel:+815017207129" class="bg-paper hover:bg-stone-200 text-jrNavy border border-stone-300 text-[11px] font-bold py-1.5 rounded-lg text-center">📞 050-1720-7129</a>
                     </div>
                 </div>
             </div>
@@ -878,6 +891,33 @@
         </div>
     </div>
 
+    <!-- 緊急資訊 Modal -->
+    <div id="modal-sos" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center sm:p-3">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-stone-200">
+                <h3 class="font-black text-jrRed text-base">🆘 緊急資訊</h3>
+                <button onclick="closeModal('modal-sos')" aria-label="關閉" class="p-2.5 rounded-full bg-stone-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="sosBody" class="p-4 space-y-4 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- 日文地址卡清單 Modal -->
+    <div id="modal-places" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center sm:p-3">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-stone-200">
+                <h3 class="font-black text-jrNavy text-base">🚕 要去哪裡？</h3>
+                <button onclick="closeModal('modal-places')" aria-label="關閉" class="p-2.5 rounded-full bg-stone-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="placeCardList" class="p-4 space-y-4 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- 全螢幕大字卡 -->
+    <div id="modal-bigcard" class="modal-backdrop hidden fixed inset-0 z-[65] bg-white">
+        <div id="bigCardBody" class="h-full max-w-2xl mx-auto p-5 flex flex-col overflow-y-auto" onclick="event.stopPropagation()"></div>
+    </div>
+
     <!-- 選擇身分 Modal -->
     <div id="modal-member" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
         <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
@@ -921,7 +961,7 @@
         const IS_PREVIEW = window.location.hostname !== OFFICIAL_HOST;
         const DB_ROOT_PATH = IS_TEST_ENV ? 'hiroshima_trip_2027_test' : 'hiroshima_trip_2027';
         const TRIP_VERSION = '2027_v6_1_tabelog_genre'; // 與 v6.4 相同，勿改：避免新舊版同時在線時互相覆寫
-        const APP_VERSION = 'v6.5.2';
+        const APP_VERSION = 'v6.6';
         const SCHEMA = 65;
         const MEMBER_KEY = 'hiroshima_v65_member';
         const ADMIN_KEY = 'hiroshima_v65_admin';
@@ -1947,6 +1987,7 @@
                     </div>
                     <h3 class="font-black text-jrNavy text-base">${esc(d.title)}</h3>
                 </div>
+                <div id="dayWeather" class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2"></div>
                 <div class="space-y-2.5 pt-1">
                     ${safeArr(d.items).map(it => `
                         <div class="bg-paper rounded-xl p-3 border border-stone-200 space-y-1">
@@ -1964,6 +2005,7 @@
                     🍜 用這天找附近美食（自動帶入地區與日期）
                 </button>
             `;
+            renderWeather();
             if (window.lucide) lucide.createIcons();
         }
 
@@ -2918,6 +2960,281 @@
         };
 
         /* =========================================================================
+         * 15. 緊急資訊、日文地址大字卡、天氣、班機倒數（v6.6）
+         * ========================================================================= */
+        // 電話用國際格式，台灣門號漫遊或日本門號都能直接撥
+        const SOS_GROUPS = [
+            { title: '立即求助', items: [
+                { name: '救護車・火警', tel: '119', show: '119', note: '說「救急です」（Kyūkyū desu）代表需要救護車' },
+                { name: '報警', tel: '110', show: '110', note: '遭竊、車禍、人身安全' },
+                { name: '日本旅遊熱線（24 小時中文）', tel: '+815038162787', show: '050-3816-2787', note: 'JNTO 官方，急病、事故、災害都能協助，不確定打哪裡就先打這支' }
+            ] },
+            { title: '孩子生病', items: [
+                { name: '廣島：舟入市民病院', tel: '+81822326195', show: '082-232-6195', note: '小兒急診 24 小時。先打電話再去', card: 'funairi' },
+                { name: '岡山：休日夜間急患診療所', tel: '+81862252225', show: '086-225-2225', note: '小兒科：週一至六 20:00–22:30；週日另有 9:30–11:30、12:30–16:30、19:00–22:30。2026/10 已搬家，地圖可能仍帶到舊址，請以大字卡的地址為準', card: 'okayama_clinic' },
+                { name: '夜間兒童諮詢（日語）廣島', tel: '+81825558870', show: '#8000 或 082-555-8870', note: '平日 19:00–隔天 8:00，假日 17:00 起' },
+                { name: '夜間兒童諮詢（日語）岡山', tel: '+81868010018', show: '#8000 或 086-801-0018', note: '平日 19:00–隔天 8:00，週六 18:00 起，週日全天' }
+            ] },
+            { title: '大人夜間看診', items: [
+                { name: '廣島：千田町夜間急病センター', tel: '+81825049990', show: '082-504-9990', note: '內科、外傷、眼科，每天 19:30–22:30 受理。先打電話再去', card: 'senda' },
+                { name: '岡山：救急安心センター（日語）', tel: '+81862227119', show: '#7119 或 086-222-7119', note: '詢問目前哪家醫院有開' }
+            ] },
+            { title: '護照遺失・重大事故', items: [
+                { name: '駐大阪辦事處 急難專線', tel: '+819087944568', show: '090-8794-4568', note: '僅限人身安全等緊急事件，轄區包含廣島、岡山' },
+                { name: '駐大阪辦事處 上班時間', tel: '+81662278623', show: '06-6227-8623', note: '護照遺失請先報警拿證明，再打這支' }
+            ] },
+            { title: '飯店', items: [
+                { name: '廣島 Randor Hotel', tel: '+81822611030', show: '082-261-1030', note: '5/13–5/16', card: 'randor' },
+                { name: '岡山 GRAND BASE', tel: '+815017207129', show: '050-1720-7129', note: '5/16–5/18，無人櫃台，有問題打這支', card: 'grandbase' }
+            ] }
+        ];
+        const PHRASES = [
+            { zh: '請幫我叫救護車', ja: '救急車を呼んでください。' },
+            { zh: '孩子發燒了，想看醫生', ja: '子どもが熱を出しました。病院に行きたいです。' },
+            { zh: '請幫我打這支電話', ja: 'この番号に電話をかけてください。' },
+            { zh: '請問有會中文的人嗎？', ja: '中国語が話せる方はいますか？' }
+        ];
+        const PLACE_CARDS = [
+            { id: 'randor', g: '飯店', zh: '廣島 Randor Hotel', ja: 'ランドーホテル広島プレステージ', addr: '広島県広島市南区西荒神町1-38', tel: '082-261-1030' },
+            { id: 'grandbase', g: '飯店', zh: '岡山 GRAND BASE', ja: 'グランドベース岡山駅前', addr: '岡山県岡山市北区駅前町1-10-7-1', tel: '050-1720-7129' },
+            { id: 'hij_st', g: 'D1–D3 廣島', zh: '廣島站（新幹線口）', ja: '広島駅 新幹線口', addr: '' },
+            { id: 'soba', g: 'D1–D3 廣島', zh: 'Sobakiri Gin 蕎麥麵', ja: '蕎麦きり 吟', addr: '広島県広島市南区段原1-7-18', tel: '082-236-3269' },
+            { id: 'orizuru', g: 'D1–D3 廣島', zh: '廣島紙鶴塔', ja: 'おりづるタワー', addr: '広島県広島市中区大手町1-2-1' },
+            { id: 'museum', g: 'D1–D3 廣島', zh: '和平紀念資料館', ja: '広島平和記念資料館', addr: '広島県広島市中区中島町1-2', tel: '082-241-4004' },
+            { id: 'onomichi', g: 'D2 尾道', zh: '尾道站', ja: 'JR 尾道駅', addr: '' },
+            { id: 'ropeway', g: 'D2 尾道', zh: '千光寺山纜車站', ja: '千光寺山ロープウェイ 山麓駅', addr: '広島県尾道市東土堂町20-1', tel: '0848-22-4900' },
+            { id: 'miyajimaguchi', g: 'D4 宮島', zh: '宮島口渡輪碼頭', ja: '宮島口フェリーのりば', addr: '' },
+            { id: 'okayama_st', g: 'D4–D6 岡山', zh: '岡山站（西口）', ja: 'JR 岡山駅 西口', addr: '' },
+            { id: 'aeon', g: 'D4–D6 岡山', zh: 'AEON Mall 岡山', ja: 'イオンモール岡山', addr: '岡山県岡山市北区下石井1-2-1' },
+            { id: 'kurashiki', g: 'D4–D6 岡山', zh: '倉敷美觀地區', ja: '倉敷美観地区（倉敷館 観光案内所）', addr: '' },
+            { id: 'okj', g: 'D4–D6 岡山', zh: '岡山機場', ja: '岡山桃太郎空港 国際線', addr: '岡山県岡山市北区日応寺1277' },
+            { id: 'funairi', g: '醫院', zh: '廣島 兒童 24 小時急診', ja: '広島市立舟入市民病院', addr: '広島県広島市中区舟入幸町14-11', tel: '082-232-6195' },
+            { id: 'senda', g: '醫院', zh: '廣島 大人夜間急診', ja: '広島市医師会 千田町夜間急病センター', addr: '広島県広島市中区千田町3-8-6', tel: '082-504-9990' },
+            { id: 'okayama_clinic', g: '醫院', zh: '岡山 夜間急診（新址）', ja: '岡山市休日夜間急患診療所（岡山市医師会館1階）', addr: '岡山県岡山市北区天瀬6-10', tel: '086-225-2225' }
+        ];
+
+        /* ---- 緊急資訊 ---- */
+        const INSURANCE_KEY = 'hiroshima_v66_insurance'; // 只存在這台手機，不上傳
+        window.openSos = function() {
+            let ins = '';
+            try { ins = localStorage.getItem(INSURANCE_KEY) || ''; } catch (e) {}
+            document.getElementById('sosBody').innerHTML = SOS_GROUPS.map((g, i) => `
+                <section class="space-y-1.5">
+                    <h4 class="text-xs font-black ${i === 0 ? 'text-jrRed' : 'text-jrNavy'}">${g.title}</h4>
+                    ${g.items.map(x => `<div class="border ${i === 0 ? 'border-red-200 bg-red-50' : 'border-stone-200 bg-paper'} rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-sm font-black text-jrNavy">${x.name}</div>
+                                <div class="mono text-xs font-bold text-slate-600">${x.show}</div>
+                            </div>
+                            <a href="tel:${x.tel}" class="shrink-0 min-h-[44px] flex items-center px-4 rounded-xl text-sm font-black text-white ${i === 0 ? 'bg-jrRed' : 'bg-setoTeal'}">撥打</a>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">${x.note}</p>
+                        ${x.card ? `<button onclick="showPlaceCard('${x.card}')" class="w-full min-h-[40px] text-xs font-bold bg-white border border-stone-300 text-jrNavy rounded-lg">🚕 日文地址給司機看</button>` : ''}
+                    </div>`).join('')}
+                </section>`).join('') + `
+                <section class="space-y-1.5">
+                    <h4 class="text-xs font-black text-jrNavy">我的旅遊保險電話</h4>
+                    <div class="border border-stone-200 bg-paper rounded-xl p-3 space-y-2">
+                        <div class="flex gap-2">
+                            <input type="tel" id="insuranceInput" value="${esc(ins)}" placeholder="如 +886-2-1234-5678" class="flex-1 min-w-0 rounded-lg border border-stone-300 px-3 py-2 text-sm font-bold mono bg-white">
+                            <button onclick="saveInsurance()" class="shrink-0 px-3 rounded-lg text-xs font-black bg-jrNavy text-white">儲存</button>
+                        </div>
+                        ${ins ? `<a href="tel:${esc(ins.replace(/[^+\d]/g, ''))}" class="min-h-[44px] flex items-center justify-center rounded-xl text-sm font-black text-white bg-setoTeal">撥打保險公司</a>` : ''}
+                        <p class="text-xs text-slate-600">只存在你的手機，其他人看不到。請填海外急難專線。</p>
+                    </div>
+                </section>
+                <section class="space-y-1.5">
+                    <h4 class="text-xs font-black text-jrNavy">給店員或路人看的日文</h4>
+                    <div class="grid grid-cols-1 gap-1.5">
+                        ${PHRASES.map((p, i) => `<button onclick="showPhrase(${i})" class="min-h-[44px] text-left px-3 py-2 bg-paper border border-stone-200 rounded-xl text-xs font-bold text-jrNavy">${p.zh}</button>`).join('')}
+                    </div>
+                </section>
+                <p class="text-xs text-slate-600 leading-relaxed bg-amber-50 border border-amber-200 rounded-xl p-3">只能上網的 eSIM 不能打電話，連 110、119 也不行。請保留台灣門號漫遊，或請飯店、店家幫忙撥打。</p>
+                <p class="text-[11px] text-slate-500">資料查自日本觀光局、廣島市、岡山市與外交部網站（2026/12/29），出發前請再確認。</p>`;
+            openModal('modal-sos');
+        };
+        window.saveInsurance = function() {
+            const v = document.getElementById('insuranceInput').value.trim();
+            try { v ? localStorage.setItem(INSURANCE_KEY, v) : localStorage.removeItem(INSURANCE_KEY); } catch (e) { return showToast('這個瀏覽器無法儲存'); }
+            openSos();
+            showToast(v ? '已存在這台手機' : '已清除');
+        };
+
+        /* ---- 日文大字卡 ---- */
+        window.openPlaceCards = function() {
+            const groups = [...new Set(PLACE_CARDS.map(p => p.g))];
+            document.getElementById('placeCardList').innerHTML = groups.map(g => `
+                <section class="space-y-1.5">
+                    <h4 class="text-xs font-black text-jrNavy">${g}</h4>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        ${PLACE_CARDS.filter(p => p.g === g).map(p => `<button onclick="showPlaceCard('${p.id}')" class="min-h-[48px] px-3 py-2 text-left bg-paper border border-stone-300 rounded-xl text-xs font-black text-jrNavy">${p.zh}</button>`).join('')}
+                    </div>
+                </section>`).join('');
+            openModal('modal-places');
+        };
+        function showBigCard({ zh, lead, main, sub, tel, copy, map }) {
+            document.getElementById('bigCardBody').innerHTML = `
+                <div class="text-sm font-bold text-slate-500">${esc(zh)}</div>
+                <div class="flex-1 flex flex-col justify-center gap-5 py-6">
+                    ${lead ? `<div class="text-2xl font-bold text-slate-700" lang="ja">${esc(lead)}</div>` : ''}
+                    <div class="text-4xl font-black text-black leading-tight" lang="ja">${esc(main)}</div>
+                    ${sub ? `<div class="text-3xl font-bold text-black leading-snug" lang="ja">${esc(sub.replace(/-/g, '\u2011'))}</div>` : ''}
+                    ${tel ? `<div class="text-2xl font-bold text-slate-700 mono">TEL ${esc(tel)}</div>` : ''}
+                </div>
+                <div class="grid ${map ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
+                    <button onclick="copyText(this.dataset.t, '已複製日文')" data-t="${esc(copy)}" class="min-h-[48px] rounded-xl text-sm font-bold bg-stone-100 text-jrNavy">複製</button>
+                    ${map ? `<a href="${esc(map)}" target="_blank" rel="noopener noreferrer" class="min-h-[48px] flex items-center justify-center rounded-xl text-sm font-bold bg-stone-100 text-jrNavy">地圖</a>` : ''}
+                    <button onclick="closeModal('modal-bigcard')" class="min-h-[48px] rounded-xl text-sm font-black bg-jrNavy text-white">關閉</button>
+                </div>`;
+            openModal('modal-bigcard');
+        }
+        window.showPlaceCard = function(id) {
+            const p = PLACE_CARDS.find(x => x.id === id);
+            if (!p) return;
+            showBigCard({
+                zh: p.zh, lead: 'こちらまでお願いします。', main: p.ja, sub: p.addr, tel: p.tel,
+                copy: [p.ja, p.addr].filter(Boolean).join('\n'),
+                map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.addr || p.ja)}`
+            });
+        };
+        window.showPhrase = function(i) {
+            const p = PHRASES[i];
+            showBigCard({ zh: p.zh, main: p.ja, copy: p.ja });
+        };
+
+        /* ---- 天氣（Open-Meteo） ---- */
+        const WX_PLACES = [
+            { id: 'hiroshima', name: '廣島', lat: 34.3955, lng: 132.4536, tenki: '7/37/6710/34103/' },
+            { id: 'onomichi', name: '尾道', lat: 34.4089, lng: 133.2050, tenki: '7/37/6710/34205/' },
+            { id: 'miyajima', name: '宮島', lat: 34.2960, lng: 132.3198, tenki: '7/37/6710/34213/' },
+            { id: 'okayama', name: '岡山', lat: 34.6662, lng: 133.9182, tenki: '7/36/6610/33101/' },
+            { id: 'kurashiki', name: '倉敷', lat: 34.5965, lng: 133.7717, tenki: '7/36/6610/33202/' }
+        ];
+        const WX_BY_DAY = [['hiroshima'], ['onomichi'], ['hiroshima'], ['miyajima', 'okayama'], ['kurashiki'], ['okayama']];
+        const WX_KEY = 'hiroshima_v66_weather';
+        let wx = null, wxState = 'idle';
+        try { wx = JSON.parse(localStorage.getItem(WX_KEY) || 'null'); } catch (e) {}
+
+        function wxText(c) {
+            if (c === 0) return ['☀️', '晴'];
+            if (c === 1) return ['🌤️', '大致晴'];
+            if (c === 2) return ['⛅', '晴時多雲'];
+            if (c === 3) return ['☁️', '陰'];
+            if (c === 45 || c === 48) return ['🌫️', '有霧'];
+            if (c >= 51 && c <= 57) return ['🌦️', '毛毛雨'];
+            if (c === 61) return ['🌧️', '小雨'];
+            if (c === 63 || c === 66) return ['🌧️', '雨'];
+            if (c === 65 || c === 67) return ['🌧️', '大雨'];
+            if (c >= 71 && c <= 77 || c === 85 || c === 86) return ['🌨️', '雪'];
+            if (c === 80 || c === 81) return ['🌦️', '陣雨'];
+            if (c === 82) return ['⛈️', '強陣雨'];
+            if (c >= 95) return ['⛈️', '雷雨'];
+            return ['🌡️', '—'];
+        }
+        async function loadWeather(force) {
+            if (wxState === 'loading') return;
+            if (!force && wx && Date.now() - wx.at < 3600000) return;
+            wxState = 'loading';
+            const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+            try {
+                const q = `latitude=${WX_PLACES.map(p => p.lat).join(',')}&longitude=${WX_PLACES.map(p => p.lng).join(',')}`
+                    + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=16';
+                const r = await fetch('https://api.open-meteo.com/v1/forecast?' + q, { signal: ctl.signal });
+                if (!r.ok) throw new Error(r.status);
+                const list = await r.json();
+                if (!Array.isArray(list) || list.length !== WX_PLACES.length) throw new Error('format');
+                const days = {};
+                WX_PLACES.forEach((p, i) => {
+                    const d = list[i].daily;
+                    days[p.id] = {};
+                    d.time.forEach((date, k) => { days[p.id][date] = [d.weather_code[k], d.temperature_2m_max[k], d.temperature_2m_min[k], d.precipitation_probability_max[k]]; });
+                });
+                wx = { at: Date.now(), days };
+                try { localStorage.setItem(WX_KEY, JSON.stringify(wx)); } catch (e) {}
+                wxState = 'ok';
+            } catch (e) { wxState = 'error'; }
+            clearTimeout(t);
+            renderWeather();
+        }
+        window.refreshWeather = function() { loadWeather(true); renderWeather(); };
+        function japanToday() { return QUERY.get('today') || new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
+        function renderWeather() {
+            const el = document.getElementById('dayWeather');
+            if (!el) return;
+            const date = TRIP_DAYS_META[ui.dayIdx].date, today = japanToday();
+            const places = WX_BY_DAY[ui.dayIdx].map(id => WX_PLACES.find(p => p.id === id));
+            const realToday = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+            const get = (p, d) => wx && wx.days[p.id] && wx.days[p.id][d];
+            const hasDay = places.every(p => { const v = get(p, date); return v && v[1] !== null; });
+            const show = hasDay ? date : realToday;
+            const cells = places.map(p => {
+                const v = get(p, show);
+                const [icon, txt] = v && v[1] !== null ? wxText(v[0]) : ['', ''];
+                return `<div class="flex-1 min-w-0 flex items-center gap-2">
+                    ${icon ? `<span class="text-3xl leading-none" aria-hidden="true">${icon}</span>
+                    <div class="min-w-0"><div class="text-xs font-black text-jrNavy">${p.name} ${txt}</div>
+                    <div class="text-xs font-bold text-slate-600"><span class="mono whitespace-nowrap">${Math.round(v[2])}–${Math.round(v[1])}°C</span>${v[3] !== null ? ` <span class="whitespace-nowrap">降雨 ${v[3]}%</span>` : ''}</div></div>`
+                    : `<div class="text-xs font-bold text-slate-500">${p.name}：尚無資料</div>`}
+                </div>`;
+            }).join('');
+            const from = new Date(Date.parse(date + 'T00:00:00Z') - 15 * 86400000).toISOString().slice(5, 10).replace('-', '/');
+            const umbrella = hasDay && places.some(p => get(p, date)[3] >= 50);
+            const at = wx ? new Date(wx.at) : null, p2 = n => String(n).padStart(2, '0');
+            const stamp = at ? `${at.getMonth() + 1}/${at.getDate()} ${p2(at.getHours())}:${p2(at.getMinutes())} 更新` : '';
+            el.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-black text-jrBlue">${hasDay ? `${date.slice(5).replace('-', '/')} 天氣預報` : date < today ? '當地今天天氣' : `當地今天天氣（${date.slice(5).replace('-', '/')} 預報約 ${from} 起提供）`}</span>
+                    <button onclick="refreshWeather()" aria-label="更新天氣" class="shrink-0 px-2 py-1 text-[11px] font-bold text-jrBlue">${wxState === 'loading' ? '更新中…' : '更新'}</button>
+                </div>
+                <div class="flex gap-3">${cells}</div>
+                ${umbrella ? '<div class="text-xs font-bold text-amber-900">☂️ 降雨機率較高，記得帶傘和推車雨罩</div>' : ''}
+                ${wxState === 'error' ? `<div class="text-xs font-bold text-jrRed">目前無法更新${wx ? '，顯示上次的資料' : '，請連網後再試'}</div>` : ''}
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                    ${places.map(p => `<a href="https://tenki.jp/forecast/${p.tenki}" target="_blank" rel="noopener noreferrer" class="font-bold text-jrBlue underline">tenki.jp ${p.name}逐時預報</a>`).join('')}
+                    <span class="text-slate-500">${stamp ? stamp + '・' : ''}資料：<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" class="underline">Open-Meteo</a></span>
+                </div>`;
+        }
+
+        /* ---- 班機倒數 ---- */
+        const FLIGHTS = [
+            { label: '出發', title: '華航 桃園 → 廣島', at: '2027-05-13T07:10:00+08:00', when: '5/13（四）07:10 台灣時間', link: 'https://www.taoyuan-airport.com/', linkText: '桃園機場航班動態' },
+            { label: '回程', title: '虎航 岡山 → 桃園', at: '2027-05-18T15:55:00+09:00', when: '5/18（二）15:55 日本時間', link: 'https://www.okayama-airport.org/en/', linkText: '岡山機場航班動態' }
+        ];
+        function nowMs() {
+            const q = QUERY.get('today');
+            return q ? Date.parse(q + 'T00:00:00+08:00') + (Date.now() + 8 * 3600000) % 86400000 : Date.now();
+        }
+        function renderCountdown() {
+            const el = document.getElementById('flightCountdown');
+            const f = FLIGHTS.find(x => Date.parse(x.at) > nowMs());
+            if (!f) { el.innerHTML = '<div class="text-sm font-black">🏠 旅程結束，歡迎回家！</div>'; return; }
+            const min = Math.ceil((Date.parse(f.at) - nowMs()) / 60000);
+            const d = Math.floor(min / 1440), h = Math.floor(min % 1440 / 60), m = min % 60;
+            const big = n => `<span class="text-2xl font-black mono text-amber-300">${n}</span>`;
+            el.innerHTML = `
+                <div class="flex items-end justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-300">✈️ 距離${f.label}</div>
+                        <div class="text-xs font-bold">${d ? `${big(d)} 天 ${big(h)} 小時` : h ? `${big(h)} 小時 ${big(m)} 分` : `${big(m)} 分鐘`}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-xs font-black">${f.title}</div>
+                        <div class="text-[11px] text-slate-300">${f.when}</div>
+                    </div>
+                </div>
+                ${d < 2 ? `<div class="mt-2 text-xs text-slate-200">倒數以原訂時間計算，延誤請查 <a href="${f.link}" target="_blank" rel="noopener noreferrer" class="underline font-bold">${f.linkText}</a></div>` : ''}`;
+        }
+        function initV66() {
+            renderCountdown();
+            renderWeather();
+            loadWeather(false);
+            setInterval(renderCountdown, 30000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderCountdown(); loadWeather(false); } });
+            window.addEventListener('online', () => loadWeather(false));
+        }
+
+        /* =========================================================================
          * 13. 通用 UI 工具
          * ========================================================================= */
         window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); };
@@ -2967,6 +3284,7 @@
         }
 
         initApp();
+        initV66();
         initOffline();
     </script>
 </body>
