@@ -10,9 +10,9 @@
     <!-- Google Fonts: Noto Sans TC & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
     <!-- Firebase JS SDK v10 Compat -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -64,6 +64,7 @@
             border: 1.5px solid #D6D3C9;
             box-shadow: 0 2px 6px rgba(22, 50, 79, 0.05);
         }
+        body:not(.is-admin) .admin-only { display: none !important; }
         .mono {
             font-family: 'JetBrains Mono', monospace;
         }
@@ -78,12 +79,13 @@
             <div class="flex items-center space-x-2 min-w-0">
                 <span class="shrink-0 bg-jrBlue border border-white/25 text-white font-black px-2 py-0.5 rounded text-[10px] tracking-wide">JR 山陽本線</span>
                 <button onclick="manualReconnect()" class="flex items-center space-x-1 font-bold hover:opacity-80 active:scale-95 transition truncate" title="點擊重新連線同步">
-                    <span id="syncStatusDot" class="text-amber-300">🟡 本機測試模式（未連雲端）</span>
+                    <span id="syncStatusDot" class="text-amber-300">🟡 連線中…</span>
                 </button>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openMemberModal()" id="memberBtn" class="bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-full text-[11px] font-bold border border-white/25 max-w-[6.5rem] truncate" title="切換我的身分">選擇身分</button>
                 <button onclick="toggleAdminMode()" id="adminToggleBtn" class="bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-full text-[11px] font-bold border border-white/25 transition active:scale-95">
-                    檢視模式
+                    一般模式
                 </button>
                 <button onclick="openModal('modal-settings')" class="bg-white/15 hover:bg-white/25 text-white p-1.5 rounded-full border border-white/25 transition active:scale-95" title="雲端設定與備份">
                     <i data-lucide="settings" class="w-4 h-4"></i>
@@ -93,7 +95,7 @@
 
         <!-- 測試環境黃色橫幅 -->
         <div id="testEnvBanner" class="hidden bg-amber-100 border-b border-amber-300 text-amber-900 px-3 py-1 text-center text-[11px] font-black mono">
-            🧪 測試路徑: hiroshima_trip_2027_test
+            🧪 測試模式：資料不會影響正式手冊
         </div>
 
         <!-- 車票標題與桌面分頁 -->
@@ -104,7 +106,7 @@
                         2027 廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-semibold text-slate-500 mono">
-                        2027/05/13–05/18｜11大1小 (12人)｜v6.4
+                        2027/05/13–05/18｜11大1小 (12人)｜v6.5
                     </p>
                 </div>
                 <button onclick="openRatePrompt()" class="shrink-0 bg-paper border border-stone-300 rounded-xl px-2.5 py-1 text-right hover:bg-stone-200/70 transition">
@@ -167,7 +169,7 @@
                         <h2 class="text-xs font-black text-jrNavy flex items-center">
                             <i data-lucide="megaphone" class="w-3.5 h-3.5 text-stationAmber mr-1.5"></i>團內公告欄
                         </h2>
-                        <button onclick="openAnnouncementModal()" class="admin-only hidden text-[11px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-lg border border-amber-200">
+                        <button onclick="openAnnouncementModal()" class="admin-only text-[11px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-lg border border-amber-200">
                             編輯公告
                         </button>
                     </div>
@@ -188,6 +190,7 @@
                         <span class="bg-emerald-50 text-setoTeal border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-md">距廣島站 350m</span>
                         <span class="bg-emerald-50 text-setoTeal border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-md">入住前/退房當天免費寄物</span>
                         <span class="bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-md">有露台</span>
+                        <span class="bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-md">住宿稅 ¥200／人晚（未稅房價滿 ¥6,000／人晚才收）</span>
                     </div>
                     <div class="grid grid-cols-2 gap-1.5 pt-1">
                         <button onclick="copyText('広島県広島市南区西荒神町 1-38', '已複製廣島飯店地址')" class="bg-paper hover:bg-stone-200 text-jrNavy border border-stone-300 text-[11px] font-bold py-1.5 rounded-lg">複製日文地址</button>
@@ -235,11 +238,11 @@
                     </div>
                 </div>
                 <button onclick="openTabelogModal()" class="w-full bg-jrBlue hover:bg-jrNavy text-white font-black text-sm py-3 px-4 rounded-xl shadow-sm active:scale-[0.99] transition flex items-center justify-center">
-                    🔎 Tabelog 條件搜尋模板（v6.4）
+                    🔎 Tabelog 條件搜尋模板
                 </button>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="quickGoogleMapsNearby()" class="bg-setoTeal hover:opacity-90 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center active:scale-95 transition">
-                        📍 GPS 附近找店
+                        📍 我附近的餐廳
                     </button>
                     <button onclick="openFoodModal(null)" class="bg-stationAmber hover:opacity-90 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center active:scale-95 transition">
                         ➕ 新增口袋餐廳
@@ -287,13 +290,13 @@
             <!-- 清楚結論卡 -->
             <div class="ticket-card rounded-2xl p-4 border-l-4 border-l-setoTeal space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="bg-setoTeal text-white text-[10px] font-black px-2 py-0.5 rounded">最佳 CP 值結論</span>
+                    <span class="bg-setoTeal text-white text-[10px] font-black px-2 py-0.5 rounded">採用方案</span>
                     <span class="text-[11px] font-bold text-setoTeal">不買 JR 周遊券</span>
                 </div>
-                <h2 class="font-black text-jrNavy text-base">全程單買 ＋ 5/14 尾道巴士套票 ＋ 渡輪團體票最省</h2>
+                <h2 class="font-black text-jrNavy text-base">全程單買：D2 尾道搭新幹線轉山陽本線最省時</h2>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    每位大人基礎總計約 <strong class="mono text-jrBlue">¥14,530</strong>（<span class="mono" id="transitPlan1Twd"></span>）；含 D1+D3 市區廣電預估約 <strong class="mono text-jrBlue">¥14,890</strong>。
-                    相較於 JR 岡山・廣島・山口 5 日周遊券方案（<strong class="mono">¥20,230</strong>），每人省下約 <strong class="mono text-setoTeal">¥5,340–¥5,700</strong>，11 位大人合計省下約 <strong class="mono text-setoTeal">¥62,700</strong>（<span class="mono" id="transitSaveGroupTwd"></span>）。
+                    每位大人基礎總計約 <strong class="mono text-jrBlue">¥16,350</strong>（<span class="mono" id="transitPlan1Twd"></span>）；含 D1+D3 市區廣電預估約 <strong class="mono text-jrBlue">¥16,710</strong>。
+                    比高速巴士方案多 <strong class="mono">¥1,820</strong>／人，但仍比 JR 5 日周遊券方案（<strong class="mono">¥20,300</strong>）省約 <strong class="mono text-setoTeal">¥3,590–¥3,950</strong>／人，11 位大人最多省 <strong class="mono text-setoTeal">¥43,450</strong>（<span class="mono" id="transitSaveGroupTwd"></span>）。
                 </p>
             </div>
 
@@ -307,27 +310,27 @@
                                 <th class="p-2 whitespace-nowrap">方案</th>
                                 <th class="p-2 whitespace-nowrap">日幣總額</th>
                                 <th class="p-2 whitespace-nowrap">約合台幣</th>
-                                <th class="p-2">內容摘要</th>
+                                <th class="p-2 min-w-[200px]">內容摘要</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-stone-200">
                             <tr class="bg-emerald-50/70">
-                                <td class="p-2 font-black text-setoTeal whitespace-nowrap">★ 方案一（冠軍）<br>尾道套票＋單買</td>
-                                <td class="p-2 font-black mono text-setoTeal whitespace-nowrap">¥14,530</td>
-                                <td class="p-2 font-bold mono whitespace-nowrap" id="tblPlan1Twd">NT$ 3,124</td>
-                                <td class="p-2 text-slate-700">含機場巴士 ¥2,500、尾道套票 ¥3,900、廣電 ¥600、宮島 ¥1,260、新幹線自由席 ¥5,610、倉敷 ¥660。</td>
+                                <td class="p-2 font-black text-setoTeal whitespace-nowrap">★ 方案一（採用）<br>D2 新幹線＋JR</td>
+                                <td class="p-2 font-black mono text-setoTeal whitespace-nowrap">¥16,350</td>
+                                <td class="p-2 font-bold mono whitespace-nowrap" id="tblPlan1Twd"></td>
+                                <td class="p-2 text-slate-700">機場巴士 ¥2,500、尾道 JR 來回 ¥5,020、千光寺纜車 ¥700、廣電 ¥600、宮島 ¥1,260、廣島→岡山新幹線自由席 ¥5,610、倉敷 ¥660。</td>
                             </tr>
                             <tr>
-                                <td class="p-2 font-bold text-jrNavy whitespace-nowrap">方案二<br>全單買新幹線</td>
-                                <td class="p-2 font-bold mono whitespace-nowrap">¥18,200</td>
-                                <td class="p-2 mono whitespace-nowrap" id="tblPlan2Twd">NT$ 3,913</td>
-                                <td class="p-2 text-slate-600">D2 經新尾道自由席＋轉公車＋纜車團體價 ¥7,570，較方案一貴 ¥3,670／人。</td>
+                                <td class="p-2 font-bold text-jrNavy whitespace-nowrap">方案二（最省錢）<br>D2 高速巴士套票</td>
+                                <td class="p-2 font-bold mono whitespace-nowrap">¥14,530</td>
+                                <td class="p-2 mono whitespace-nowrap" id="tblPlan2Twd"></td>
+                                <td class="p-2 text-slate-600">D2 改用「おのみち散策きっぷ」¥3,900（含纜車）。巴士中心→尾道約 1 小時 34 分，從廣島站出發要先到巴士中心。</td>
                             </tr>
                             <tr class="bg-stone-50">
                                 <td class="p-2 font-bold text-jrNavy whitespace-nowrap">方案三<br>JR 5 日周遊券</td>
-                                <td class="p-2 font-bold mono whitespace-nowrap">¥20,230</td>
-                                <td class="p-2 mono whitespace-nowrap" id="tblPlan3Twd">NT$ 4,349</td>
-                                <td class="p-2 text-slate-600">周遊券本體 ¥17,000＋機場巴士 ¥2,500＋訪問稅 ¥100＋纜車 ¥630，11 大多花 ¥62,700。</td>
+                                <td class="p-2 font-bold mono whitespace-nowrap">¥20,300</td>
+                                <td class="p-2 mono whitespace-nowrap" id="tblPlan3Twd"></td>
+                                <td class="p-2 text-slate-600">周遊券本體 ¥17,000＋機場巴士 ¥2,500＋訪問稅 ¥100＋纜車 ¥700。</td>
                             </tr>
                         </tbody>
                     </table>
@@ -338,10 +341,10 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="ticket-card rounded-2xl p-3.5 space-y-1">
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-black bg-jrBlue text-white px-2 py-0.5 rounded">D2 尾道套票</span>
-                        <span class="mono font-black text-xs text-jrNavy">¥3,900 / 人</span>
+                        <span class="text-[10px] font-black bg-jrBlue text-white px-2 py-0.5 rounded">D2 廣島 ⇄ 尾道</span>
+                        <span class="mono font-black text-xs text-jrNavy">單程 ¥2,510 / 人</span>
                     </div>
-                    <p class="text-[11px] text-slate-600 leading-relaxed">「おのみち散策きっぷ」含廣島站新幹線口高速巴士往返＋尾道市內公車＋千光寺山纜車來回，免轉車最省力。</p>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">新幹線こだま自由席到三原（約 25 分），轉 JR 山陽本線到尾道，全程約 1 小時。票價＝乘車券 ¥1,520＋自由席特急券 ¥990。纜車來回 ¥700 另付（團體價要 30 人以上）。改經福山單程要 ¥4,840，不建議。</p>
                 </div>
                 <div class="ticket-card rounded-2xl p-3.5 space-y-1">
                     <div class="flex items-center justify-between">
@@ -382,7 +385,7 @@
                 <div class="flex items-start justify-between gap-2">
                     <div>
                         <span class="bg-amber-300 text-jrNavy text-[10px] font-black px-2 py-0.5 rounded-full">11 位計費大人 × ¥10,000 = ¥110,000</span>
-                        <div class="text-[11px] text-slate-300 mt-2">剩餘公費現金（池內總投入 − 公費池支出）</div>
+                        <div class="text-[11px] text-slate-300 mt-2" id="poolRemainLabel">剩餘公費現金（池內總投入 − 公費池支出）</div>
                         <div class="text-3xl font-black mono text-amber-300" id="poolRemainJpy">¥10,000</div>
                         <div class="text-xs font-bold text-emerald-300 mono" id="poolRemainTwd">約 NT$ 2,150</div>
                     </div>
@@ -410,7 +413,8 @@
             <div class="ticket-card rounded-2xl p-3.5 space-y-2">
                 <div class="text-xs font-black text-jrNavy">常用公費快填模板：</div>
                 <div class="flex flex-wrap gap-1.5">
-                    <button onclick="openQuickExpense('D2 尾道散策套票（11大）', 'D2 5/14', 42900)" class="text-[10px] font-bold bg-paper hover:bg-stone-200 border border-stone-300 text-jrNavy px-2.5 py-1.5 rounded-lg">D2 尾道套票 ¥42,900</button>
+                    <button onclick="openQuickExpense('D2 廣島⇄尾道 JR 來回（11大）', 'D2 5/14', 55220)" class="text-[10px] font-bold bg-paper hover:bg-stone-200 border border-stone-300 text-jrNavy px-2.5 py-1.5 rounded-lg">D2 尾道 JR 來回 ¥55,220</button>
+                    <button onclick="openQuickExpense('D2 千光寺山纜車來回（11大）', 'D2 5/14', 7700)" class="text-[10px] font-bold bg-paper hover:bg-stone-200 border border-stone-300 text-jrNavy px-2.5 py-1.5 rounded-lg">D2 纜車 ¥7,700</button>
                     <button onclick="openQuickExpense('D4 宮島渡輪團體票（11大）', 'D4 5/16', 3520)" class="text-[10px] font-bold bg-paper hover:bg-stone-200 border border-stone-300 text-jrNavy px-2.5 py-1.5 rounded-lg">D4 渡輪團體票 ¥3,520</button>
                     <button onclick="openQuickExpense('D4 宮島訪問稅（11大）', 'D4 5/16', 1100)" class="text-[10px] font-bold bg-paper hover:bg-stone-200 border border-stone-300 text-jrNavy px-2.5 py-1.5 rounded-lg">D4 訪問稅 ¥1,100</button>
                     <button onclick="openQuickExpense('D6 岡山車站寄物櫃（預估）', 'D6 5/18', 9600)" class="text-[10px] font-bold bg-paper hover:bg-stone-200 border border-stone-300 text-jrNavy px-2.5 py-1.5 rounded-lg">D6 岡山寄物 ¥9,600</button>
@@ -423,7 +427,7 @@
                 <div class="flex items-start justify-between gap-2">
                     <div>
                         <h3 class="font-black text-jrNavy text-sm">公費繳交勾選板（10 個計費單位）</h3>
-                        <p class="text-[10px] text-slate-500">情侶組視覺並排顯示「&amp;」，資料層各自獨立勾選</p>
+                        <p class="text-[10px] text-slate-500">由管理員勾選；情侶組並排顯示、各自計算</p>
                     </div>
                     <span id="poolPaidSummaryBadge" class="shrink-0 text-[10px] font-black bg-emerald-100 text-setoTeal px-2 py-0.5 rounded-full">1 / 11 人</span>
                 </div>
@@ -441,15 +445,11 @@
 
             <!-- 數學檢核列 & 多退少補結算表（最少轉帳筆數） -->
             <div class="ticket-card rounded-2xl p-4 space-y-3">
-                <h3 class="font-black text-jrNavy text-sm">多退少補結算表（零矛盾數學檢核）</h3>
-                <div id="mathCheckBanner" class="bg-emerald-50 border border-emerald-200 text-setoTeal rounded-xl p-2.5 text-[11px] font-bold space-y-0.5 mono">
-                    <div>✓ 池內總投入 = 各單位實繳加總</div>
-                    <div>✓ 剩餘公費 = 池內總投入 − 公費池支出</div>
-                    <div>✓ 個人應收應付淨額總和 = ¥0</div>
-                </div>
+                <h3 class="font-black text-jrNavy text-sm">多退少補結算表（以目前帳目即時計算）</h3>
+                <div id="mathCheckBanner" class="rounded-xl p-2.5 text-[11px] font-bold space-y-0.5 mono"></div>
                 <div id="memberBalancesContainer" class="divide-y divide-stone-200"></div>
                 <div class="pt-2 border-t border-stone-200 space-y-1.5">
-                    <div class="text-xs font-black text-jrNavy">建議最少轉帳筆數：</div>
+                    <div class="text-xs font-black text-jrNavy">建議轉帳方式：</div>
                     <div id="minTransfersContainer" class="space-y-1.5 text-xs"></div>
                 </div>
             </div>
@@ -461,9 +461,9 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="font-black text-jrNavy text-base">行前準備清單</h2>
-                        <p class="text-[11px] text-slate-500">同步 Firebase；可隨時新增或勾選</p>
+                        <p class="text-[11px] text-slate-500">每人各自勾選，只會看到自己的進度</p>
                     </div>
-                    <button onclick="openChecklistModal()" class="bg-jrBlue text-white text-xs font-bold px-3 py-2 rounded-xl">➕ 新增項目</button>
+                    <button onclick="openChecklistModal()" class="admin-only bg-jrBlue text-white text-xs font-bold px-3 py-2 rounded-xl">➕ 新增項目</button>
                 </div>
                 <div class="w-full bg-stone-200 h-2.5 rounded-full overflow-hidden">
                     <div id="checklistProgressBar" class="bg-setoTeal h-full transition-all duration-300" style="width: 0%"></div>
@@ -505,7 +505,7 @@
             <div class="bg-jrNavy text-white px-4 py-3 flex items-center justify-between shrink-0">
                 <div>
                     <div class="font-black text-sm flex items-center">🔎 Tabelog 條件搜尋模板</div>
-                    <div class="text-[10px] text-amber-300 mono">DOM Verified v6.4・依評分高到低排序 (SrtT=rt)</div>
+                    <div class="text-[10px] text-amber-300 mono">依評分高到低排序</div>
                 </div>
                 <button onclick="closeModal('modal-tabelog')" class="p-1.5 rounded-full bg-white/15 hover:bg-white/25"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
@@ -573,8 +573,8 @@
                             若 2027 年 5 月遠期尚未開放網訂導致筆數過少，請先關閉『指定空位・網訂』改看全店高分榜。
                         </div>
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="date" id="tbVacDate" onchange="updateTabelogPreview()" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold mono">
-                            <input type="time" id="tbVacTime" onchange="updateTabelogPreview()" value="19:00" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold mono">
+                            <input type="date" id="tbVacDate" onchange="ui.tb.dateIso=this.value||ui.tb.dateIso;updateTabelogPreview()" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold mono">
+                            <input type="time" id="tbVacTime" onchange="ui.tb.time=this.value||ui.tb.time;updateTabelogPreview()" value="19:00" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold mono">
                         </div>
                         <div class="flex flex-wrap items-center gap-1">
                             <span class="text-[10px] font-bold text-slate-500 mr-1">人數：</span>
@@ -606,7 +606,7 @@
 
                 <!-- 7. 自訂關鍵字（供 Google Maps 搜尋） -->
                 <div class="space-y-1.5">
-                    <label class="block text-[11px] font-black text-jrNavy">自訂關鍵字（Google Maps 附近搜尋專用）</label>
+                    <label class="block text-[11px] font-black text-jrNavy">自訂關鍵字（Google Maps 搜尋專用）</label>
                     <input type="text" id="tbKeyword" placeholder="留空則自動使用目前菜系關鍵字..." class="w-full rounded-xl border border-stone-300 bg-paper px-3 py-2 text-xs font-semibold">
                     <div class="flex flex-wrap gap-1">
                         <button type="button" onclick="setTbKeyword('尾道ラーメン')" class="text-[10px] font-bold bg-paper border border-stone-300 px-2 py-0.5 rounded-full">尾道ラーメン</button>
@@ -639,7 +639,7 @@
                 </button>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="launchGoogleMapsFromModal()" class="bg-setoTeal hover:opacity-90 text-white text-xs font-bold py-2 rounded-xl">
-                        📍 Google Maps 搜附近
+                        📍 Google Maps 搜此地區
                     </button>
                     <button type="button" onclick="copyTabelogLineShare()" class="bg-paper hover:bg-stone-200 text-jrNavy border border-stone-300 text-xs font-bold py-2 rounded-xl">
                         📋 複製條件到 LINE
@@ -700,9 +700,10 @@
     <div id="modal-expense" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
         <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between">
-                <h3 class="font-black text-jrNavy text-base">新增支出</h3>
+                <h3 class="font-black text-jrNavy text-base" id="expModalTitle">新增支出</h3>
                 <button onclick="closeModal('modal-expense')" class="p-1.5 rounded-full bg-stone-100"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
+            <input type="hidden" id="expEditId">
             <div class="grid grid-cols-3 gap-2">
                 <input type="text" id="expTitle" placeholder="項目名稱 *" class="col-span-2 rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold">
                 <select id="expDay" class="rounded-xl border border-stone-300 px-2 py-2 text-xs font-bold bg-white">
@@ -776,6 +777,7 @@
                 <option value="現金與票卡">現金與票卡</option>
                 <option value="衣物與親子">衣物與親子</option>
                 <option value="住宿與行李提醒">住宿與行李提醒</option>
+                <option value="交通與退稅">交通與退稅</option>
             </select>
             <input type="text" id="chkText" placeholder="輸入待辦項目..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold">
             <div class="flex justify-end gap-2">
@@ -800,15 +802,28 @@
 
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">預設匯率</label>
-                    <input type="number" step="0.001" id="settingsRateInput" onchange="updateExchangeRate(this.value)" class="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-black mono">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">匯率（限管理員修改）</label>
+                    <input type="number" step="0.001" id="settingsRateInput" disabled onchange="updateExchangeRate(this.value)" class="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-black mono">
                 </div>
                 <div class="flex items-end">
-                    <button onclick="toggleAdminMode()" class="w-full bg-jrNavy text-white text-xs font-bold py-2 rounded-xl">切換管理員模式</button>
+                    <button id="settingsAdminBtn" onclick="toggleAdminMode()" class="w-full bg-jrNavy text-white text-xs font-bold py-2 rounded-xl">切換管理員模式</button>
                 </div>
             </div>
 
-            <div class="space-y-1.5">
+            <div class="bg-paper rounded-xl p-3 border border-stone-200 flex items-center justify-between gap-2">
+                <span class="text-xs font-black text-jrNavy shrink-0">離線使用</span>
+                <span class="text-[11px] font-bold text-slate-600 text-right" id="offlineStatus">檢查中…</span>
+            </div>
+
+            <div class="admin-only space-y-1.5">
+                <label class="block text-xs font-black text-jrNavy">更改管理員密碼</label>
+                <div class="flex gap-2">
+                    <input type="password" id="newPinInput" autocomplete="new-password" placeholder="新密碼（至少 4 碼）" class="flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-bold">
+                    <button onclick="changeAdminPin()" class="shrink-0 bg-jrNavy text-white text-xs font-bold px-3.5 rounded-xl">更改</button>
+                </div>
+            </div>
+
+            <div class="admin-only space-y-1.5">
                 <label class="block text-xs font-black text-jrNavy">貼上 Firebase Config JSON（存於本機）</label>
                 <textarea id="fbConfigInput" rows="5" placeholder='{"apiKey":"...","databaseURL":"...","projectId":"xmas-gift-2026-19216"}' class="w-full rounded-xl border border-stone-300 p-2.5 text-[11px] mono bg-paper"></textarea>
                 <div class="flex justify-between">
@@ -821,16 +836,35 @@
                 <div class="text-xs font-black text-jrNavy">備份與維護</div>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="exportBackupJson()" class="bg-paper border border-stone-300 text-jrNavy text-xs font-bold py-2 rounded-xl">匯出完整備份 JSON</button>
-                    <label class="bg-paper border border-stone-300 text-jrNavy text-xs font-bold py-2 rounded-xl text-center cursor-pointer">
+                    <label class="admin-only bg-paper border border-stone-300 text-jrNavy text-xs font-bold py-2 rounded-xl text-center cursor-pointer">
                         匯入還原 JSON
                         <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
                     </label>
                 </div>
-                <button onclick="resetDaysOnly()" class="w-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold py-2 rounded-xl">
-                    僅重設行程至 v6.1 預設（保留帳務/美食/清單）
-                </button>
             </div>
         </div>
+    </div>
+
+    <!-- 選擇身分 Modal -->
+    <div id="modal-member" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <h3 class="font-black text-jrNavy text-base">你是哪一位？</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">選好後會記在這台手機。清單進度各自分開，記帳也會標示是誰記的。</p>
+            <div id="memberChoices" class="grid grid-cols-2 gap-2"></div>
+            <button onclick="closeModal('modal-member')" class="w-full py-2 text-xs font-bold text-slate-500">先看看就好</button>
+        </div>
+    </div>
+
+    <!-- 管理員密碼 Modal -->
+    <div id="modal-pin" class="modal-backdrop hidden fixed inset-0 z-[60] bg-black/60 flex items-center justify-center p-3">
+        <form class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl" onclick="event.stopPropagation()" onsubmit="event.preventDefault();submitAdminPin()">
+            <h3 class="font-black text-jrNavy text-base">輸入管理員密碼</h3>
+            <input type="password" id="pinInput" autocomplete="current-password" placeholder="密碼" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-bold mono">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-pin')" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-slate-600">取消</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-black bg-jrNavy text-white">確認</button>
+            </div>
+        </form>
     </div>
 
     <!-- Toast -->
@@ -846,10 +880,20 @@
             projectId: "xmas-gift-2026-19216"
         };
         const CUSTOM_FB_KEY = 'hiroshima_v6_fb_config';
-        const IS_TEST_ENV = new URLSearchParams(window.location.search).get('env') === 'test';
+        const QUERY = new URLSearchParams(window.location.search);
+        const IS_TEST_ENV = QUERY.get('env') === 'test';
+        // 只有從正式網址開啟才會連雲端；用其他方式開啟檔案一律只存本機，避免誤改正式資料。
+        // 日後若更換網址，請同步修改這一行。
+        const OFFICIAL_HOST = 'a954879.github.io';
+        const IS_PREVIEW = window.location.hostname !== OFFICIAL_HOST;
         const DB_ROOT_PATH = IS_TEST_ENV ? 'hiroshima_trip_2027_test' : 'hiroshima_trip_2027';
-        const TRIP_VERSION = '2027_v6_1_tabelog_genre';
-        const LOCAL_KEY = IS_TEST_ENV ? 'hiroshima_trip_2027_test_v6' : 'hiroshima_trip_2027_v6';
+        const TRIP_VERSION = '2027_v6_1_tabelog_genre'; // 與 v6.4 相同，勿改：避免新舊版同時在線時互相覆寫
+        const APP_VERSION = 'v6.5';
+        const SCHEMA = 65;
+        const MEMBER_KEY = 'hiroshima_v65_member';
+        const ADMIN_KEY = 'hiroshima_v65_admin';
+        const DEFAULT_ADMIN_HASH = '95160d82952dd5b5bf0cf1da2932432c295f9b088ab47b98ba7f48cc05e331a4';
+        const LOCAL_KEY = IS_PREVIEW ? 'hiroshima_trip_2027_preview_v65' : IS_TEST_ENV ? 'hiroshima_trip_2027_test_v6' : 'hiroshima_trip_2027_v6';
 
         function getActiveFbConfig() {
             try {
@@ -1195,6 +1239,44 @@
             },
         };
 
+        // Google Maps 搜尋用的日文地名
+        const MAPS_AREA_NAMES = {
+            hiroshima_all: '広島市',
+            hiroshima_station: '広島駅',
+            hatchobori: '広島 八丁堀',
+            nagarekawa: '広島 流川',
+            yagenbori: '広島 薬研堀',
+            kamiyacho: '広島 紙屋町',
+            tatemachi: '広島 立町',
+            hondori: '広島 本通',
+            fukuromachi: '広島 袋町',
+            nakamachi: '広島市中区中町',
+            otemachi: '広島 大手町',
+            komachi: '広島市中区小町',
+            hakushima: '広島 白島',
+            tokaichimachi: '広島 十日市町',
+            funairi: '広島 舟入',
+            naka_other: '広島市中区',
+            higashi_ku: '広島市東区',
+            yokogawa: '広島 横川駅',
+            nishi_other: '広島市西区',
+            ujina: '広島 宇品',
+            minami_other: '広島市南区',
+            itsukaichi: '広島 五日市駅',
+            saeki_other: '広島市佐伯区',
+            fuchu_cho: '広島県 府中町',
+            kaita_funakoshi: '広島県 海田町',
+            saka_yano: '広島県 坂町',
+            aki_other: '広島市安芸区',
+            asaminami: '広島市安佐南区',
+            asakita: '広島市安佐北区',
+            miyajima: '宮島',
+            miyajimaguchi: '宮島口駅',
+            onomichi: '尾道駅',
+            okayama_city: '岡山駅',
+            kurashiki: '倉敷駅',
+        };
+
         const TABELOG_TOP10_IDS = ['all', 'okonomiyaki', 'ramen', 'soba', 'yakiniku', 'sushi', 'kaitenzushi', 'seafood', 'izakaya', 'cafe'];
 
         const TABELOG_QUICK_CATEGORIES = [
@@ -1289,20 +1371,22 @@
                     { time: '13:30–13:45', title: '前往廣島紙鶴塔', desc: '大眾運輸約 33 分鐘，或拆 3 台計程車約 8 分鐘／2.4km。', badges: ['交通'] },
                     { time: '13:45–14:45', title: '廣島紙鶴塔（おりづるタワー）', desc: '全室內電梯直達展望台，推車友善；高樓微風提醒給小孩帶薄外套。', badges: ['推車友善'], map: 'https://www.google.com/maps/search/?api=1&query=Orizuru+Tower+Hiroshima' },
                     { time: '14:45–15:30', title: '原爆圓頂屋 → 和平紀念公園', desc: '出塔過馬路即達，全平坦步道推車友善。', badges: ['推車友善'], map: 'https://www.google.com/maps/search/?api=1&query=Hiroshima+Peace+Memorial+Park' },
-                    { time: '15:30–16:50', title: '廣島和平紀念資料館', desc: '18:00 閉館；已過 15:00 進房時間，體力不足者可彈性提前回飯店。', badges: ['彈性'], map: 'https://www.google.com/maps/search/?api=1&query=Hiroshima+Peace+Memorial+Museum' },
+                    { time: '15:30–16:50', title: '廣島和平紀念資料館', desc: '3–11 月開到 19:00（閉館前 30 分鐘停止入館；17:30 後入場需先線上預約）。已過 15:00 進房時間，體力不足者可彈性提前回飯店。', badges: ['彈性'], map: 'https://www.google.com/maps/search/?api=1&query=Hiroshima+Peace+Memorial+Museum' },
                     { time: '17:00 後', title: 'Randor Check-in 補眠・廣島站周邊晚餐與寶可夢中心廣島', desc: '輕鬆在飯店周邊用餐採買。', badges: ['住宿'] }
                 ]
             },
             {
                 dayCode: 'D2', date: '5/14', weekday: '五',
-                title: '尾道一日慢遊（高速巴士套票直達）',
+                title: '尾道一日慢遊（新幹線轉山陽本線，約 1 小時）',
                 hotel: 'Randor Hotel Hiroshima Prestige',
                 tbDayKey: 'D2',
                 items: [
-                    { time: '上午', title: '廣島站新幹線口搭高速巴士「フラワーライナー」', desc: '使用「おのみち散策きっぷ」¥3,900／人（含往返巴士＋尾道市內公車＋千光寺山纜車來回）。', badges: ['交通'], map: 'https://www.google.com/maps/search/?api=1&query=Hiroshima+Station' },
-                    { time: '10:30–13:00', title: '千光寺山纜車・山頂展望台・貓之細道', desc: '推車友善建議原路搭纜車下山，避免扛推車走陡階梯。', badges: ['景點'], map: 'https://www.google.com/maps/search/?api=1&query=Senkoji+Ropeway' },
-                    { time: '13:00–16:30', title: '尾道拉麵午餐・商店街・海岸散步', desc: '平坦商店街好推車，可順逛咖啡店。', badges: ['美食', '推車友善'], map: 'https://www.google.com/maps/search/?api=1&query=Onomichi+Station' },
-                    { time: '16:30 後', title: '高速巴士返回廣島市區', desc: '返回 Randor 飯店休息。', badges: ['交通'] }
+                    { time: '08:15', title: '廣島站新幹線口集合・買票', desc: '買「廣島→尾道」乘車券 ¥1,520＋「廣島→三原」新幹線自由席特急券 ¥990，單程 ¥2,510／人。建議 D1 抵達廣島站時先買好。', badges: ['交通'], map: 'https://www.google.com/maps/search/?api=1&query=Hiroshima+Station' },
+                    { time: '08:40–09:04', title: '新幹線こだま 942 號：廣島 → 三原', desc: '自由席，約 24 分。三原轉乘約 11 分鐘，推車請走電梯。', badges: ['交通', '班次待確認'] },
+                    { time: '09:15–09:39', title: 'JR 山陽本線：三原 → 尾道', desc: '這班可直達尾道；標示「糸崎」行的班次要再轉一次車。時刻查自 2026 年 10 月，2027 年 3 月 JR 改點後請再確認。', badges: ['交通', '班次待確認'] },
+                    { time: '10:00–12:30', title: '千光寺山纜車・山頂展望台・貓之細道', desc: '纜車 9:00–17:15，來回 ¥700／人。推車建議原路搭纜車下山，避免扛推車走陡階梯。', badges: ['景點'], map: 'https://www.google.com/maps/search/?api=1&query=Senkoji+Ropeway' },
+                    { time: '12:30–16:00', title: '尾道拉麵午餐・商店街・海岸散步', desc: '平坦商店街好推車，可順逛咖啡店。', badges: ['美食', '推車友善'], map: 'https://www.google.com/maps/search/?api=1&query=Onomichi+Station' },
+                    { time: '16:13–17:07', title: '尾道 → 三原 → 廣島', desc: '尾道 16:13 → 三原 16:27；新幹線こだま 955 號 16:41 → 廣島 17:07。備案：尾道 17:03 → 三原 17:18，再搭 17:41 → 廣島 18:07。時刻查自 2026 年 12 月。', badges: ['交通', '班次待確認'] }
                 ]
             },
             {
@@ -1329,7 +1413,7 @@
                     { time: '14:30–14:55', title: '回 Randor 領取行李（預留 20–25 分）', desc: '清點全團行李與推車後進新幹線剪票口。', badges: ['住宿'] },
                     { time: '約 15:00–15:40', title: '山陽新幹線赴岡山（約 35–40 分）', desc: '自由席 ¥5,610 / Smart EX 指定席 ¥5,940–¥6,260；160–250cm 特大行李需訂特大行李席。', badges: ['交通'] },
                     { time: '15:40 後', title: '15:00 後自助入住 GRAND BASE Okayama Ekimae', desc: '無寄放行李、無洗衣機、禁宅急便。', badges: ['住宿'], map: 'https://www.google.com/maps/search/?api=1&query=GRAND+BASE+Okayama+Ekimae' },
-                    { time: '16:00–21:00', title: '岡山站周邊 AEON Mall、唐吉訶德、Bic Camera 黃金大採買', desc: '晚餐可點下方按鈕開 Tabelog 彈窗勾選「週日營業」。', badges: ['購物', '推車友善'] }
+                    { time: '16:00–21:00', title: '岡山站周邊 AEON Mall、唐吉訶德、Bic Camera 黃金大採買', desc: '退稅新制：先付含稅價，結帳時出示護照登記，回國當天在機場確認後才退款，收據與商品請留好。晚餐可點下方按鈕開 Tabelog 彈窗勾選「週日營業」。', badges: ['購物', '推車友善', '退稅'] }
                 ]
             },
             {
@@ -1352,7 +1436,8 @@
                     { time: '10:00', title: 'GRAND BASE 準時退房 → 岡山車站寄物', desc: '預估整團寄物費約 ¥8,000–¥10,800。', badges: ['注意'] },
                     { time: '10:15–12:30', title: '岡山站周邊早午餐與最後伴手禮', desc: '輕裝悠閒採買。', badges: ['美食'] },
                     { time: '12:55（參考）', title: '岡山站西口 21 號搭機場巴士', desc: '約 ¥1,000／人；出發前請再確認 2027/5 夏季時刻。', badges: ['交通'] },
-                    { time: '13:55 前 / 15:55', title: '抵達岡山機場 → 虎航返台', desc: '辦理報到、托運與出境。', badges: ['航班'] }
+                    { time: '13:55 前', title: '抵達岡山機場 → 先辦退稅確認', desc: '託運行李之前，先帶護照和免稅品到海關機台確認；要求查驗時需出示商品，所以先不要把免稅品託運。', badges: ['退稅', '注意'] },
+                    { time: '15:55', title: '虎航返台', desc: '退稅確認後再辦理報到、托運與出境。', badges: ['航班'] }
                 ]
             }
         ];
@@ -1384,10 +1469,14 @@
             { id: 'c4', cat: '現金與票卡', text: 'IC 卡（Suica / ICOCA）加值', checked: false },
             { id: 'c5', cat: '衣物與親子', text: '輕便折疊推車、小孩薄外套（紙鶴塔高樓微風）', checked: false },
             { id: 'c6', cat: '住宿與行李提醒', text: '確認 Randor 免費寄物最晚領取時間與 10–12 件行李備註', checked: false },
-            { id: 'c7', cat: '住宿與行李提醒', text: '行前 3 天確認 GRAND BASE Okayama Ekimae 入住 ID 與密碼信件', checked: false }
+            { id: 'c7', cat: '住宿與行李提醒', text: '行前 3 天確認 GRAND BASE Okayama Ekimae 入住 ID 與密碼信件', checked: false },
+            { id: 'c8', cat: '交通與退稅', text: '2027 年 3 月改點後，重查 D2 廣島⇄三原⇄尾道班次', checked: false },
+            { id: 'c9', cat: '交通與退稅', text: '免稅品與收據集中放，託運前先在機場辦退稅確認', checked: false },
+            { id: 'c10', cat: '住宿與行李提醒', text: '確認 Randor 房價是否已含廣島住宿稅（最多 ¥200／人晚）', checked: false }
         ];
 
-        const DEFAULT_ANNOUNCEMENTS = `• 本手冊已升級至 v6.1，已修復手機版 s.tabelog.com 菜系篩選（genre_name）並預填正式雲端連線。\n• 美食探索無認領負擔，找到好店可直接一鍵複製丟 LINE 群組揪團。\n• D4 岡山 GRAND BASE 無寄放行李、無洗衣機、禁宅急便，請務必留意。`;
+        const OLD_ANNOUNCEMENTS = `• 本手冊已升級至 v6.1，已修復手機版 s.tabelog.com 菜系篩選（genre_name）並預填正式雲端連線。\n• 美食探索無認領負擔，找到好店可直接一鍵複製丟 LINE 群組揪團。\n• D4 岡山 GRAND BASE 無寄放行李、無洗衣機、禁宅急便，請務必留意。`;
+        const DEFAULT_ANNOUNCEMENTS = `• 第一次開啟請先選自己的名字，清單進度會各自分開。\n• D2 尾道改搭新幹線轉山陽本線，單程約 1 小時、¥2,510。\n• 日本退稅改為先付含稅價、機場確認後才退款，免稅品請勿先託運。\n• D4 岡山 GRAND BASE 無寄放行李、無洗衣機、禁宅急便，請務必留意。`;
 
         /* =========================================================================
          * 4. 工具函式與防呆
@@ -1401,23 +1490,6 @@
             if (Array.isArray(v)) return v.filter(Boolean);
             if (typeof v === 'object') return Object.values(v).filter(Boolean);
             return [];
-        }
-        function normalizeTripDays(rawDays) {
-            const arr = safeArr(rawDays);
-            return DEFAULT_DAYS.map((def, i) => {
-                const src = (arr[i] && typeof arr[i] === 'object') ? arr[i] : {};
-                const items = safeArr(src.items || src.timeline);
-                const validItems = items.length > 0 && items.every(it => it && typeof it.title === 'string' && it.title.trim());
-                return {
-                    dayCode: (typeof src.dayCode === 'string' && src.dayCode.trim()) ? src.dayCode : def.dayCode,
-                    date: (typeof src.date === 'string' && src.date.trim()) ? src.date : def.date,
-                    weekday: (typeof src.weekday === 'string' && src.weekday.trim()) ? src.weekday : def.weekday,
-                    title: (typeof src.title === 'string' && src.title.trim()) ? src.title : def.title,
-                    hotel: (typeof src.hotel === 'string' && src.hotel.trim()) ? src.hotel : def.hotel,
-                    tbDayKey: (typeof src.tbDayKey === 'string' && src.tbDayKey.trim()) ? src.tbDayKey : def.tbDayKey,
-                    items: validItems ? items : def.items
-                };
-            });
         }
         function haversineMeters(lat1, lng1, lat2, lng2) {
             const R = 6371000;
@@ -1435,10 +1507,13 @@
          * 5. 應用狀態 & Firebase 初始化
          * ========================================================================= */
         let db = null, rootRef = null, isFbReady = false, isOnline = false;
+        let cloudLoaded = false, readDenied = false, writeFailed = false;
         let ui = {
             tab: 'itinerary',
             dayIdx: 0,
             isAdmin: false,
+            memberId: null,
+            todayIdx: -1,
             foodTag: 'all',
             gps: null,
             tb: {
@@ -1457,99 +1532,75 @@
                 moreCatsOpen: false
             }
         };
-        let appData = {
-            tripVersion: TRIP_VERSION,
-            announcements: DEFAULT_ANNOUNCEMENTS,
-            days: JSON.parse(JSON.stringify(DEFAULT_DAYS)),
-            exchangeRate: 0.215,
-            poolPaidMap: { chiuzi: true },
-            expensesMap: {},
-            foodsMap: JSON.parse(JSON.stringify(DEFAULT_FOODS_MAP)),
-            checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST))
-        };
+        function asMap(v) { return (v && typeof v === 'object') ? v : {}; }
+        function clone(v) { return JSON.parse(JSON.stringify(v)); }
+        function newId(prefix) { return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
+
+        // 把雲端、本機或備份檔的資料整理成固定格式。行程一律以程式內的 DEFAULT_DAYS 為準。
+        function normalizeData(raw) {
+            const p = asMap(raw), schema = Number(p.schema) || 0, isV65 = schema >= SCHEMA;
+            const foods = asMap(p.foodsMap), list = safeArr(p.checklist);
+            return {
+                tripVersion: TRIP_VERSION,
+                schema,
+                announcements: p.announcements !== undefined ? p.announcements : (p.announcement !== undefined ? p.announcement : (isV65 ? '' : DEFAULT_ANNOUNCEMENTS)),
+                days: clone(DEFAULT_DAYS),
+                exchangeRate: Number(p.exchangeRate) > 0 ? Number(p.exchangeRate) : 0.215,
+                poolPaidMap: { ...asMap(p.poolPaidMap || p.poolPaid), chiuzi: true },
+                expensesMap: asMap(p.expensesMap),
+                foodsMap: Object.keys(foods).length || isV65 ? foods : clone(DEFAULT_FOODS_MAP),
+                checklist: list.length || isV65 ? list : clone(DEFAULT_CHECKLIST),
+                checksMap: asMap(p.checksMap)
+            };
+        }
+        // v6.4 → v6.5 只執行一次：更新舊公告、補上新的清單項目
+        function migrateData(d) {
+            if (d.schema >= SCHEMA) return false;
+            if (d.announcements === OLD_ANNOUNCEMENTS) d.announcements = DEFAULT_ANNOUNCEMENTS;
+            const has = new Set(d.checklist.map(i => i.id));
+            DEFAULT_CHECKLIST.filter(i => ['c8', 'c9', 'c10'].includes(i.id) && !has.has(i.id)).forEach(i => d.checklist.push(clone(i)));
+            d.schema = SCHEMA;
+            return true;
+        }
+
+        let appData = normalizeData({});
+        migrateData(appData);
+        let adminHash = DEFAULT_ADMIN_HASH;
 
         function initApp() {
-            if (IS_TEST_ENV) document.getElementById('testEnvBanner').classList.remove('hidden');
-            document.getElementById('settingsDbPath').textContent = DB_ROOT_PATH;
+            const testing = IS_TEST_ENV || IS_PREVIEW;
+            document.getElementById('testEnvBanner').classList.toggle('hidden', !testing);
+            if (IS_PREVIEW) document.getElementById('testEnvBanner').textContent = '👀 預覽模式：不連雲端，資料只存在這台裝置';
+            document.getElementById('settingsDbPath').textContent = IS_PREVIEW ? '預覽（不連雲端）' : DB_ROOT_PATH;
 
-            // Load localStorage first
+            // 先讀本機資料，沒有網路也能立刻顯示
             try {
                 const raw = localStorage.getItem(LOCAL_KEY);
-                if (raw) {
-                    const p = JSON.parse(raw);
-                    appData = {
-                        tripVersion: TRIP_VERSION,
-                        announcements: p.announcements !== undefined ? p.announcements : DEFAULT_ANNOUNCEMENTS,
-                        days: normalizeTripDays(p.days),
-                        exchangeRate: Number(p.exchangeRate) > 0 ? Number(p.exchangeRate) : 0.215,
-                        poolPaidMap: { ...(p.poolPaidMap && typeof p.poolPaidMap === 'object' ? p.poolPaidMap : {}), chiuzi: true },
-                        expensesMap: (p.expensesMap && typeof p.expensesMap === 'object') ? p.expensesMap : {},
-                        foodsMap: (p.foodsMap && typeof p.foodsMap === 'object' && Object.keys(p.foodsMap).length) ? p.foodsMap : JSON.parse(JSON.stringify(DEFAULT_FOODS_MAP)),
-                        checklist: safeArr(p.checklist).length ? safeArr(p.checklist) : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST))
-                    };
-                }
+                if (raw) { appData = normalizeData(JSON.parse(raw)); migrateData(appData); }
+                const m = localStorage.getItem(MEMBER_KEY);
+                if (MEMBERS.some(x => x.id === m)) ui.memberId = m;
+                adminHash = localStorage.getItem(LOCAL_KEY + '_pin') || DEFAULT_ADMIN_HASH;
+                ui.isAdmin = localStorage.getItem(ADMIN_KEY) === adminHash;
             } catch (e) {}
+            applyToday(true);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) applyToday(false); });
 
-            // Init Firebase if configured
             const cfg = getActiveFbConfig();
-            isFbReady = !!(cfg && cfg.apiKey && cfg.databaseURL);
-            if (isFbReady && window.firebase) {
+            isFbReady = !IS_PREVIEW && !!(cfg && cfg.apiKey && cfg.databaseURL) && !!window.firebase;
+            if (isFbReady) {
                 try {
                     if (!firebase.apps.length) firebase.initializeApp(cfg);
                     db = firebase.database();
                     rootRef = db.ref(DB_ROOT_PATH);
-
-                    db.ref('.info/connected').on('value', (s) => {
-                        isOnline = s.val() === true;
-                        updateSyncDot();
-                    });
-
-                    rootRef.on('value', (snap) => {
-                        const cloud = snap.val();
-                        if (!cloud) {
-                            rootRef.set(appData);
-                            return;
-                        }
-                        const needUpgrade = cloud.tripVersion !== TRIP_VERSION;
-                        const mergedPool = { ...(cloud.poolPaidMap || cloud.poolPaid || {}), chiuzi: true };
-                        const nextFoods = (cloud.foodsMap && typeof cloud.foodsMap === 'object' && Object.keys(cloud.foodsMap).length)
-                            ? cloud.foodsMap
-                            : JSON.parse(JSON.stringify(DEFAULT_FOODS_MAP));
-                        const nextDays = normalizeTripDays(cloud.days);
-
-                        if (needUpgrade) {
-                            rootRef.update({
-                                tripVersion: TRIP_VERSION,
-                                days: nextDays,
-                                poolPaidMap: mergedPool,
-                                foodsMap: nextFoods
-                            });
-                            showToast('已自動無痛升級至 v6.1');
-                        }
-
-                        appData = {
-                            tripVersion: TRIP_VERSION,
-                            announcements: cloud.announcements !== undefined ? cloud.announcements : (cloud.announcement !== undefined ? cloud.announcement : DEFAULT_ANNOUNCEMENTS),
-                            days: nextDays,
-                            exchangeRate: Number(cloud.exchangeRate) > 0 ? Number(cloud.exchangeRate) : 0.215,
-                            poolPaidMap: mergedPool,
-                            expensesMap: (cloud.expensesMap && typeof cloud.expensesMap === 'object') ? cloud.expensesMap : {},
-                            foodsMap: nextFoods,
-                            checklist: safeArr(cloud.checklist).length ? safeArr(cloud.checklist) : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST))
-                        };
-                        persistLocal();
-                        renderAll();
-                    });
-                } catch (e) {
-                    isOnline = false;
-                    updateSyncDot();
-                }
-            } else {
-                updateSyncDot();
+                    db.ref('.info/connected').on('value', (s) => { isOnline = s.val() === true; updateSyncDot(); });
+                    rootRef.on('value', onCloudData, () => { readDenied = true; updateSyncDot(); });
+                } catch (e) { isFbReady = false; }
             }
+            updateSyncDot();
 
             initTabelogModalControls();
             renderAll();
+            if (!ui.memberId) openMemberModal();
 
             document.querySelectorAll('.modal-backdrop').forEach(m => {
                 m.addEventListener('click', () => m.classList.add('hidden'));
@@ -1559,31 +1610,140 @@
             });
         }
 
+        function onCloudData(snap) {
+            const cloud = snap.val();
+            readDenied = false;
+            if (!cloud) {
+                // 雲端是空的：以本機資料建立。逐區塊寫入，不覆寫整個節點
+                const seed = {};
+                Object.entries(appData).forEach(([k, v]) => { seed[k] = v && typeof v === 'object' && !Object.keys(v).length ? '' : v; });
+                rootRef.update(seed).catch(() => { writeFailed = true; updateSyncDot(); });
+                return;
+            }
+            if (!cloudLoaded) { cloudLoaded = true; dropStaleOps(cloud); }
+            const cloudDays = cloud.days;
+            readOutbox().forEach(op => setPath(cloud, op.path, op.v));
+            const next = normalizeData(cloud);
+            const upgraded = migrateData(next);
+            appData = next;
+            if (typeof cloud.adminHash === 'string' && cloud.adminHash.length === 64) adminHash = cloud.adminHash;
+            else adminHash = DEFAULT_ADMIN_HASH;
+            try {
+                localStorage.setItem(LOCAL_KEY + '_pin', adminHash);
+                if (ui.isAdmin && localStorage.getItem(ADMIN_KEY) !== adminHash) ui.isAdmin = false;
+            } catch (e) {}
+            if (upgraded) {
+                const patch = { schema: SCHEMA, days: next.days, announcements: next.announcements, checklist: next.checklist };
+                if (cloudDays) patch.daysBackupV64 = cloudDays; // 舊版行程留底
+                rootRef.update(patch).catch(() => { writeFailed = true; updateSyncDot(); });
+            }
+            persistLocal();
+            flushOutbox();
+            renderAll();
+            updateSyncDot();
+        }
+
         function persistLocal() {
             try { localStorage.setItem(LOCAL_KEY, JSON.stringify(appData)); } catch (e) {}
         }
-        function savePatch(patch) {
+
+        /* 待上傳佇列：每次修改先記在手機，雲端確認收到才移除。
+         * 離線時關掉網頁也不會遺失，下次連線會自動補傳。 */
+        const OUTBOX_KEY = LOCAL_KEY + '_outbox';
+        let outboxMem = [];
+        const inflight = new Set();
+        function readOutbox() {
+            try { const a = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return outboxMem; }
+        }
+        function writeOutbox(a) {
+            outboxMem = a;
+            try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(a)); } catch (e) {}
+        }
+        function setPath(obj, path, v) {
+            const ks = path.split('/'), last = ks.pop();
+            let o = obj;
+            ks.forEach(k => { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; o = o[k]; });
+            if (v === null) delete o[last]; else o[last] = clone(v);
+        }
+        function getPath(obj, path) { return path.split('/').reduce((o, k) => (o && typeof o === 'object') ? o[k] : undefined, obj); }
+
+        // kind: new 新增 / edit 修改 / del 刪除 / set 直接設定
+        function cloudWrite(path, value, kind = 'set') {
             persistLocal();
-            if (rootRef && isFbReady) rootRef.update(patch).catch(() => showToast('雲端寫入失敗，已暫存本機'));
+            if (IS_PREVIEW) return;
+            const box = readOutbox();
+            const prev = box.find(o => o.path === path);
+            if (prev && prev.kind === 'new' && kind === 'edit') kind = 'new';
+            const rest = box.filter(o => o.path !== path && !o.path.startsWith(path + '/'));
+            rest.push({ id: newId('op'), path, v: value === undefined || value === null ? null : clone(value), kind, ts: Date.now() });
+            writeOutbox(rest);
+            flushOutbox();
+            updateSyncDot();
+        }
+        // 補傳前先比對：別人已刪除，或在我離線後又改過的，不要用舊資料蓋回去
+        function dropStaleOps(cloud) {
+            const box = readOutbox();
+            let conflicts = 0;
+            const keep = box.filter(op => {
+                if (op.kind !== 'edit' && op.kind !== 'del') return true;
+                const cur = getPath(cloud, op.path);
+                if (!cur && op.kind === 'del') return false;
+                if (cur && !(Number(cur.updatedAt) > op.ts)) return true;
+                conflicts++;
+                return false;
+            });
+            if (keep.length !== box.length) writeOutbox(keep);
+            if (conflicts) showToast(`有 ${conflicts} 筆離線修改較舊，已採用雲端版本`);
+        }
+        function flushOutbox() {
+            if (!rootRef || !cloudLoaded) return;
+            readOutbox().forEach(op => {
+                if (inflight.has(op.id)) return;
+                inflight.add(op.id);
+                rootRef.child(op.path).set(op.v).then(() => {
+                    inflight.delete(op.id);
+                    writeOutbox(readOutbox().filter(o => o.id !== op.id));
+                    writeFailed = false;
+                    updateSyncDot();
+                }).catch(() => {
+                    inflight.delete(op.id);
+                    if (!readOutbox().some(o => o.id === op.id)) return;
+                    writeFailed = true;
+                    updateSyncDot();
+                    showToast('上傳失敗，資料仍保留在這台手機');
+                });
+            });
         }
         function updateSyncDot() {
             const el = document.getElementById('syncStatusDot');
-            if (!isFbReady || !isOnline) {
-                el.textContent = '🟡 本機測試模式（未連雲端）';
-                el.className = 'text-amber-300 font-bold';
-            } else if (IS_TEST_ENV) {
-                el.textContent = '🧪 測試路徑已連線';
-                el.className = 'text-purple-200 font-bold';
-            } else {
-                el.textContent = '🟢 雲端同步中';
-                el.className = 'text-emerald-300 font-bold';
-            }
+            const n = IS_PREVIEW ? 0 : readOutbox().length;
+            const set = (t, c) => { el.textContent = t; el.className = c + ' font-bold'; };
+            if (IS_PREVIEW) set('👀 預覽模式', 'text-amber-300');
+            else if (readDenied || writeFailed) set(n ? `🔴 ${n} 筆未上傳` : '🔴 雲端無權限', 'text-rose-300');
+            else if (!isFbReady || !isOnline) set(n ? `🟡 離線・${n} 筆待上傳` : '🟡 離線・可正常使用', 'text-amber-300');
+            else if (!cloudLoaded) set('🟡 連線中…', 'text-amber-300');
+            else if (n) set(`🟡 上傳中・${n} 筆`, 'text-amber-300');
+            else if (IS_TEST_ENV) set('🧪 測試資料已連線', 'text-purple-200');
+            else set('🟢 雲端同步中', 'text-emerald-300');
         }
         window.manualReconnect = function() {
-            if (!isFbReady || !db) return openModal('modal-settings');
+            if (IS_PREVIEW) return showToast('預覽模式不連雲端');
+            if (!isFbReady || !db) return location.reload();
+            if (readDenied) return location.reload();
+            writeFailed = false;
             db.goOffline();
-            setTimeout(() => { db.goOnline(); showToast('已重新連線 Firebase'); }, 350);
+            setTimeout(() => { db.goOnline(); flushOutbox(); showToast('正在重新連線'); }, 350);
         };
+
+        // 旅行期間自動切到當天（以日本時間計算）。網址加 ?today=2027-05-15 可預先試看
+        function applyToday(force) {
+            const now = QUERY.get('today') || new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+            const idx = TRIP_DAYS_META.findIndex(d => d.date === now);
+            if (idx === ui.todayIdx && !force) return;
+            ui.todayIdx = idx;
+            if (idx >= 0) ui.dayIdx = idx;
+            if (!force) { renderDayTabs(); renderDayDetail(); }
+        }
 
         /* =========================================================================
          * 6. 導覽與角色切換
@@ -1607,26 +1767,88 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
+        function memberName(id) { const m = MEMBERS.find(x => x.id === id); return m ? m.name : '未知'; }
+        // 改刪限本人與管理員；v6.4 以前的資料沒有記錄者，只有管理員能改刪
+        function canModify(rec) { return ui.isAdmin || !!(rec && rec.createdBy && rec.createdBy === ui.memberId); }
+        function requireMember() {
+            if (ui.memberId) return true;
+            openMemberModal();
+            showToast('請先選擇你是誰');
+            return false;
+        }
+        function requireAdmin() {
+            if (ui.isAdmin) return true;
+            showToast('這個功能只有管理員可以使用');
+            return false;
+        }
+        window.openMemberModal = function() {
+            document.getElementById('memberChoices').innerHTML = MEMBERS.map(m => `
+                <button onclick="chooseMember('${m.id}')" class="min-h-[44px] px-3 py-2.5 rounded-xl text-xs font-black border ${m.units === 2 ? 'col-span-2' : ''} ${
+                    m.id === ui.memberId ? 'bg-jrNavy text-white border-jrNavy' : 'bg-paper text-jrNavy border-stone-300'}">${esc(m.name)}</button>
+            `).join('');
+            openModal('modal-member');
+        };
+        window.chooseMember = function(id) {
+            ui.memberId = id;
+            try { localStorage.setItem(MEMBER_KEY, id); } catch (e) {}
+            closeModal('modal-member');
+            renderAll();
+            showToast(`你好，${memberName(id)}`);
+        };
+        async function hashPin(pin) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hiroshima2027:' + pin));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        function setAdmin(on) {
+            ui.isAdmin = on;
+            try { on ? localStorage.setItem(ADMIN_KEY, adminHash) : localStorage.removeItem(ADMIN_KEY); } catch (e) {}
+            renderAll();
+            showToast(on ? '已開啟管理員模式' : '已切回一般模式');
+        }
         window.toggleAdminMode = function() {
-            ui.isAdmin = !ui.isAdmin;
-            document.getElementById('adminToggleBtn').textContent = ui.isAdmin ? '管理員' : '檢視模式';
-            document.getElementById('adminToggleBtn').className = ui.isAdmin
+            if (ui.isAdmin) return setAdmin(false);
+            document.getElementById('pinInput').value = '';
+            openModal('modal-pin');
+            document.getElementById('pinInput').focus();
+        };
+        window.submitAdminPin = async function() {
+            const h = await hashPin(document.getElementById('pinInput').value.trim());
+            if (h !== adminHash) return showToast('密碼不正確');
+            closeModal('modal-pin');
+            setAdmin(true);
+        };
+        window.changeAdminPin = async function() {
+            if (!requireAdmin()) return;
+            const el = document.getElementById('newPinInput'), pin = el.value.trim();
+            if (pin.length < 4) return showToast('密碼至少 4 碼');
+            if (!IS_PREVIEW && (!isOnline || !cloudLoaded)) return showToast('請連上網路後再更改密碼');
+            adminHash = await hashPin(pin);
+            el.value = '';
+            try { localStorage.setItem(LOCAL_KEY + '_pin', adminHash); localStorage.setItem(ADMIN_KEY, adminHash); } catch (e) {}
+            cloudWrite('adminHash', adminHash);
+            showToast('管理員密碼已更改');
+        };
+        function applyRoleUi() {
+            document.body.classList.toggle('is-admin', ui.isAdmin);
+            const b = document.getElementById('adminToggleBtn');
+            b.textContent = ui.isAdmin ? '管理員' : '一般模式';
+            b.className = ui.isAdmin
                 ? 'bg-stationAmber text-white px-2.5 py-1 rounded-full text-[11px] font-black transition'
                 : 'bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-full text-[11px] font-bold border border-white/25 transition';
-            document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !ui.isAdmin));
-            renderExpenses();
-            renderFoodList();
-            showToast(ui.isAdmin ? '已開啟管理員模式' : '已切回檢視模式');
-        };
+            document.getElementById('settingsAdminBtn').textContent = ui.isAdmin ? '離開管理員模式' : '進入管理員模式';
+            document.getElementById('settingsRateInput').disabled = !ui.isAdmin;
+            document.getElementById('memberBtn').textContent = ui.memberId ? memberName(ui.memberId) : '選擇身分';
+        }
 
         window.openRatePrompt = function() {
             openModal('modal-settings');
         };
         window.updateExchangeRate = function(val) {
+            if (!requireAdmin()) return renderAll();
             const r = parseFloat(val);
             if (r > 0) {
                 appData.exchangeRate = r;
-                savePatch({ exchangeRate: r });
+                cloudWrite('exchangeRate', r);
                 renderAll();
                 showToast(`匯率已更新為 ${r}`);
             }
@@ -1640,6 +1862,7 @@
             document.getElementById('headerRateDisplay').textContent = rate.toFixed(3);
             document.getElementById('settingsRateInput').value = rate;
             document.getElementById('announcementsDisplay').textContent = appData.announcements || '';
+            applyRoleUi();
             renderDayTabs();
             renderDayDetail();
             renderFoodTags();
@@ -1654,8 +1877,10 @@
             document.getElementById('dayTabsBar').innerHTML = appData.days.map((d, i) => `
                 <button onclick="selectDay(${i})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-black border transition ${
                     i === ui.dayIdx ? 'bg-jrNavy text-white border-jrNavy' : 'bg-white text-slate-600 border-stone-300 hover:bg-stone-100'
-                }">${esc(d.dayCode)} ${esc(d.date)}(${esc(d.weekday)})</button>
+                }">${esc(d.dayCode)} ${esc(d.date)}(${esc(d.weekday)})${i === ui.todayIdx ? '・今天' : ''}</button>
             `).join('');
+            const bar = document.getElementById('dayTabsBar'), cur = bar.children[ui.dayIdx];
+            if (cur) bar.scrollLeft = cur.offsetLeft - bar.offsetLeft - 40;
         }
         window.selectDay = function(i) { ui.dayIdx = i; renderDayTabs(); renderDayDetail(); };
 
@@ -1669,7 +1894,9 @@
                 '僅現金': 'bg-red-50 text-jrRed border-red-200',
                 '推車友善': 'bg-emerald-50 text-setoTeal border-emerald-200',
                 '潮汐': 'bg-amber-100 text-jrNavy border-amber-300',
-                '注意': 'bg-red-50 text-jrRed border-red-200'
+                '注意': 'bg-red-50 text-jrRed border-red-200',
+                '退稅': 'bg-red-50 text-jrRed border-red-200',
+                '班次待確認': 'bg-amber-100 text-amber-900 border-amber-300'
             };
             document.getElementById('dayDetailContainer').innerHTML = `
                 <div class="border-b border-stone-200 pb-2.5 space-y-1">
@@ -1838,9 +2065,11 @@
             ui.tb.mealType = val;
             document.getElementById('tbMealDinnerBtn').className = val === '2' ? 'px-3 py-1 bg-jrNavy text-white' : 'px-3 py-1 bg-white text-slate-600';
             document.getElementById('tbMealLunchBtn').className = val === '1' ? 'px-3 py-1 bg-stationAmber text-white' : 'px-3 py-1 bg-white text-slate-600';
-            // 連動網訂預設時間
-            ui.tb.time = val === '1' ? '12:00' : '19:00';
-            document.getElementById('tbVacTime').value = ui.tb.time;
+            // 使用者切換餐別時才連動預設時間；重開視窗保留自訂時間
+            if (triggerPreview) {
+                ui.tb.time = val === '1' ? '12:00' : '19:00';
+                document.getElementById('tbVacTime').value = ui.tb.time;
+            }
             if (triggerPreview) updateTabelogPreview();
         };
         window.onTbVacNetToggle = function() {
@@ -1950,29 +2179,8 @@
             const allCats = [...TABELOG_QUICK_CATEGORIES, ...TABELOG_EXTRA_CATEGORIES];
             const cat = allCats.find(c => c.id === ui.tb.categoryId) || allCats[0];
             const kw = (document.getElementById('tbKeyword').value || '').trim() || cat.mapsKeyword || '餐廳';
-            const openMaps = (lat, lng) => {
-                const url = lat && lng
-                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(kw)}&center=${lat},${lng}`
-                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(area.name.replace(/（.*）/, '') + ' ' + kw)}`;
-                window.open(url, '_blank', 'noopener,noreferrer');
-            };
-            const fallbackMaps = () => {
-                if (area.mapsCenter) {
-                    const [la, ln] = area.mapsCenter.split(',');
-                    openMaps(la, ln);
-                } else {
-                    openMaps();
-                }
-            };
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => openMaps(pos.coords.latitude, pos.coords.longitude),
-                    fallbackMaps,
-                    { timeout: 5000 }
-                );
-            } else {
-                fallbackMaps();
-            }
+            const place = MAPS_AREA_NAMES[ui.tb.areaKey] || area.name;
+            window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place + ' ' + kw)}`, '_blank', 'noopener,noreferrer');
         };
         window.copyTabelogLineShare = function() {
             const area = TABELOG_AREAS[ui.tb.areaKey] || TABELOG_AREAS.hiroshima_station;
@@ -2000,11 +2208,8 @@
             `).join('');
         }
         window.quickGoogleMapsNearby = function() {
-            if (!navigator.geolocation) return showToast('瀏覽器不支援 GPS');
-            navigator.geolocation.getCurrentPosition(
-                (p) => window.open(`https://www.google.com/maps/search/?api=1&query=restaurant&center=${p.coords.latitude},${p.coords.longitude}`, '_blank', 'noopener,noreferrer'),
-                () => showToast('未取得 GPS 權限')
-            );
+            // 不指定地點時，Google Maps 會以手機目前位置搜尋
+            window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('レストラン')}`, '_blank', 'noopener,noreferrer');
         };
         window.sortFoodsByGps = function() {
             if (!navigator.geolocation) return showToast('瀏覽器不支援 GPS');
@@ -2036,7 +2241,7 @@
             if (areaF !== 'all') list = list.filter(f => f.area === areaF);
             if (statusF !== 'all') list = list.filter(f => (f.status || '口袋名單') === statusF);
             if (ui.foodTag !== 'all') list = list.filter(f => safeArr(f.tags).includes(ui.foodTag));
-            if (q) list = list.filter(f => (f.name || '').toLowerCase().includes(q) || (f.note || '').toLowerCase().includes(q));
+            if (q) list = list.filter(f => (f.name || '').toLowerCase().includes(q) || (f.note || '').toLowerCase().includes(q) || (f.category || '').toLowerCase().includes(q) || safeArr(f.tags).join(' ').toLowerCase().includes(q));
 
             if (ui.gps) list.sort((a, b) => (a.dist ?? 99999999) - (b.dist ?? 99999999));
             else list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -2060,7 +2265,7 @@
                         </div>
                         <div class="flex gap-1 shrink-0">
                             <button onclick="openFoodModal('${esc(f.id)}')" class="p-1.5 rounded-lg bg-paper border border-stone-200 text-slate-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                            <button onclick="deleteFoodItem('${esc(f.id)}')" class="p-1.5 rounded-lg bg-red-50 text-jrRed"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            ${canModify(f) ? `<button onclick="deleteFoodItem('${esc(f.id)}')" class="p-1.5 rounded-lg bg-red-50 text-jrRed" aria-label="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
                         </div>
                     </div>
                     <div class="text-[11px] text-slate-600 space-y-0.5">
@@ -2087,6 +2292,7 @@
             copyText(txt, '已複製店家資訊，可貼去 LINE 揪團！');
         };
         window.openFoodModal = function(id) {
+            if (!requireMember()) return;
             const f = id ? appData.foodsMap[id] : null;
             document.getElementById('foodModalTitle').textContent = f ? '編輯口袋餐廳' : '新增口袋餐廳';
             document.getElementById('foodEditId').value = id || '';
@@ -2108,7 +2314,8 @@
             const name = document.getElementById('foodName').value.trim();
             if (!name) return showToast('請輸入店名');
             const editId = document.getElementById('foodEditId').value;
-            const id = editId || `food_${Date.now()}`;
+            const id = editId || newId('food');
+            const prev = editId ? appData.foodsMap[editId] : null;
             const areaSel = document.getElementById('foodArea');
             const rec = {
                 id,
@@ -2125,20 +2332,22 @@
                 lat: document.getElementById('foodLat').value ? parseFloat(document.getElementById('foodLat').value) : null,
                 lng: document.getElementById('foodLng').value ? parseFloat(document.getElementById('foodLng').value) : null,
                 note: document.getElementById('foodNote').value.trim(),
-                createdAt: editId && appData.foodsMap[editId] ? appData.foodsMap[editId].createdAt : Date.now()
+                createdAt: prev ? (prev.createdAt || 0) : Date.now(),
+                createdBy: prev ? (prev.createdBy || null) : ui.memberId,
+                updatedBy: ui.memberId,
+                updatedAt: Date.now()
             };
             appData.foodsMap[id] = rec;
-            persistLocal();
-            if (rootRef && isFbReady) rootRef.child('foodsMap').child(id).set(rec);
+            cloudWrite('foodsMap/' + id, rec, prev ? 'edit' : 'new');
             closeModal('modal-food');
             renderFoodList();
             showToast('已儲存口袋餐廳');
         };
         window.deleteFoodItem = function(id) {
+            if (!canModify(appData.foodsMap[id])) return showToast('只有新增的人或管理員可以刪除');
             if (!window.confirm('確定刪除此口袋餐廳？')) return;
             delete appData.foodsMap[id];
-            persistLocal();
-            if (rootRef && isFbReady) rootRef.child('foodsMap').child(id).remove();
+            cloudWrite('foodsMap/' + id, null, 'del');
             renderFoodList();
             showToast('已刪除餐廳');
         };
@@ -2148,11 +2357,11 @@
          * ========================================================================= */
         function renderTransit() {
             const r = Number(appData.exchangeRate) || 0.215;
-            document.getElementById('transitPlan1Twd').textContent = `約 NT$ ${Math.round(14530 * r).toLocaleString()}`;
-            document.getElementById('transitSaveGroupTwd').textContent = `約 NT$ ${Math.round(62700 * r).toLocaleString()}`;
-            document.getElementById('tblPlan1Twd').textContent = `NT$ ${Math.round(14530 * r).toLocaleString()}`;
-            document.getElementById('tblPlan2Twd').textContent = `NT$ ${Math.round(18200 * r).toLocaleString()}`;
-            document.getElementById('tblPlan3Twd').textContent = `NT$ ${Math.round(20230 * r).toLocaleString()}`;
+            document.getElementById('transitPlan1Twd').textContent = `約 NT$ ${Math.round(16350 * r).toLocaleString()}`;
+            document.getElementById('transitSaveGroupTwd').textContent = `約 NT$ ${Math.round(43450 * r).toLocaleString()}`;
+            document.getElementById('tblPlan1Twd').textContent = `NT$ ${Math.round(16350 * r).toLocaleString()}`;
+            document.getElementById('tblPlan2Twd').textContent = `NT$ ${Math.round(14530 * r).toLocaleString()}`;
+            document.getElementById('tblPlan3Twd').textContent = `NT$ ${Math.round(20300 * r).toLocaleString()}`;
         }
 
         /* =========================================================================
@@ -2160,8 +2369,9 @@
          * ========================================================================= */
         window.togglePoolPaid = function(id) {
             if (id === 'chiuzi') return;
+            if (!requireAdmin()) return renderExpenses();
             appData.poolPaidMap[id] = !appData.poolPaidMap[id];
-            savePatch({ poolPaidMap: appData.poolPaidMap });
+            cloudWrite('poolPaidMap/' + id, appData.poolPaidMap[id]);
             renderExpenses();
         };
 
@@ -2178,7 +2388,7 @@
             const entries = Object.entries(appData.expensesMap || {}).map(([k, v]) => ({ ...v, _key: k }));
             entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-            let poolSpent = 0, advSpent = 0;
+            let poolSpent = 0, advSpent = 0, badPayer = 0;
             const advById = {}, shareById = {};
             MEMBERS.forEach(m => { advById[m.id] = 0; shareById[m.id] = 0; });
 
@@ -2193,15 +2403,18 @@
                 else {
                     advSpent += amt;
                     if (advById[e.payerId] !== undefined) advById[e.payerId] += amt;
+                    else badPayer++;
                 }
             });
 
             const poolRemain = poolIn - poolSpent;
+            document.getElementById('poolRemainLabel').textContent = poolRemain < 0 ? '公費已超支（請看下方結算表補款）' : '剩餘公費現金（池內總投入 − 公費池支出）';
+            document.getElementById('poolRemainJpy').className = `text-3xl font-black mono ${poolRemain < 0 ? 'text-rose-300' : 'text-amber-300'}`;
             document.getElementById('poolTotalIn').textContent = `¥${poolIn.toLocaleString()}`;
             document.getElementById('poolTotalSpent').textContent = `¥${poolSpent.toLocaleString()}`;
             document.getElementById('advTotalSpent').textContent = `¥${advSpent.toLocaleString()}`;
-            document.getElementById('poolRemainJpy').textContent = `¥${poolRemain.toLocaleString()}`;
-            document.getElementById('poolRemainTwd').textContent = `約 NT$ ${Math.round(poolRemain * rate).toLocaleString()}`;
+            document.getElementById('poolRemainJpy').textContent = `${poolRemain < 0 ? '−' : ''}¥${Math.abs(poolRemain).toLocaleString()}`;
+            document.getElementById('poolRemainTwd').textContent = `約 NT$ ${Math.round(poolRemain * rate).toLocaleString()}`.replace('NT$ -', '−NT$ ');
             document.getElementById('poolPaidSummaryBadge').textContent = `${paidUnits} / ${TOTAL_ADULT_UNITS} 人`;
 
             // 繳交勾選板（情侶並排、獨立勾選）
@@ -2218,7 +2431,7 @@
                             ${pair.map(p => {
                                 const ck = !!appData.poolPaidMap[p.id];
                                 return `<label class="flex items-center justify-between bg-white border border-stone-200 rounded-lg px-2.5 py-2 cursor-pointer">
-                                    <span class="flex items-center space-x-1.5"><input type="checkbox" ${ck ? 'checked' : ''} onchange="togglePoolPaid('${p.id}')" class="rounded text-setoTeal"><span class="text-xs font-black">${esc(p.name)}</span></span>
+                                    <span class="flex items-center space-x-1.5"><input type="checkbox" ${ck ? 'checked' : ''} ${ui.isAdmin ? '' : 'disabled'} onchange="togglePoolPaid('${p.id}')" class="rounded text-setoTeal"><span class="text-xs font-black">${esc(p.name)}</span></span>
                                     <span class="mono text-[10px] text-slate-500">¥10,000</span>
                                 </label>`;
                             }).join('')}
@@ -2228,7 +2441,7 @@
                     const ck = m.isCustodian || !!appData.poolPaidMap[m.id];
                     gridHtml += `<label class="flex items-center justify-between ${m.isCustodian ? 'bg-amber-50 border-amber-300' : 'bg-paper border-stone-200'} border rounded-xl px-3 py-2.5 cursor-pointer">
                         <span class="flex items-center space-x-2">
-                            <input type="checkbox" ${ck ? 'checked' : ''} ${m.isCustodian ? 'disabled' : ''} onchange="togglePoolPaid('${m.id}')" class="rounded text-setoTeal">
+                            <input type="checkbox" ${ck ? 'checked' : ''} ${m.isCustodian || !ui.isAdmin ? 'disabled' : ''} onchange="togglePoolPaid('${m.id}')" class="rounded text-setoTeal">
                             <span class="text-xs font-black text-jrNavy">${esc(m.name)} ${m.note ? `<span class="text-[10px] font-semibold text-slate-500">(${esc(m.note)})</span>` : ''}</span>
                         </span>
                         <span class="mono text-[11px] font-black ${ck ? 'text-setoTeal' : 'text-slate-500'}">¥${(m.units * POOL_PER_UNIT).toLocaleString()}</span>
@@ -2247,14 +2460,16 @@
                             <span class="mono text-[10px] font-black bg-jrNavy text-white px-1.5 py-0.5 rounded">${esc(e.day || '')}</span>
                             <span class="text-xs font-black text-jrNavy truncate">${esc(e.title)}</span>
                         </div>
-                        <div class="text-[10px] text-slate-500 mt-0.5">${e.payType === 'pool' ? '公費池扣款' : `${payer ? esc(payer.name) : '個人'}代墊`}</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">${e.payType === 'pool' ? '公費池扣款' : `${payer ? esc(payer.name) : '個人'}代墊`}・${splitLabel(e)}</div>
+                        ${e.createdBy ? `<div class="text-[10px] text-slate-400">${esc(memberName(e.createdBy))} 記錄${e.updatedBy && e.updatedBy !== e.createdBy ? `，${esc(memberName(e.updatedBy))} 修改` : ''}</div>` : ''}
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <div class="text-right mono">
                             <div class="text-sm font-black text-jrNavy">¥${Number(e.amount).toLocaleString()}</div>
                             <div class="text-[10px] text-slate-400">NT$ ${Math.round(Number(e.amount) * rate).toLocaleString()}</div>
                         </div>
-                        <button onclick="deleteExpense('${esc(e._key)}')" class="p-1 text-jrRed hover:bg-red-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        ${canModify(e) ? `<button onclick="editExpense('${esc(e._key)}')" class="p-1.5 text-slate-600 hover:bg-stone-200 rounded" aria-label="編輯"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button onclick="deleteExpense('${esc(e._key)}')" class="p-1.5 text-jrRed hover:bg-red-50 rounded" aria-label="刪除"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
                     </div>
                 </div>`;
             }).join('') : `<div class="text-center py-4 text-xs text-slate-400 bg-paper rounded-xl border border-dashed border-stone-300">尚無支出紀錄</div>`;
@@ -2264,8 +2479,9 @@
                 const dep = (m.isCustodian || appData.poolPaidMap[m.id]) ? m.units * POOL_PER_UNIT : 0;
                 const adv = advById[m.id];
                 const share = shareById[m.id];
-                return { name: m.name, units: m.units, dep, adv, share, net: Math.round(dep + adv - share) };
+                return { name: m.name, units: m.units, dep, adv, share, raw: dep + adv - share };
             });
+            roundNets(balances, Math.round(poolRemain));
             document.getElementById('memberBalancesContainer').innerHTML = balances.map(b => `
                 <div class="py-2 flex items-center justify-between text-xs gap-2">
                     <div>
@@ -2282,6 +2498,7 @@
             const creditors = balances.filter(b => b.net > 0).map(b => ({ name: b.name, amt: b.net }));
             const debtors = balances.filter(b => b.net < 0).map(b => ({ name: b.name, amt: -b.net }));
             if (poolRemain > 0) debtors.push({ name: '公費池現金', amt: Math.round(poolRemain) });
+            if (poolRemain < 0) creditors.push({ name: '公費池（交給保管人邱子）', amt: Math.round(-poolRemain) });
             const transfers = [];
             let ci = 0, di = 0;
             while (ci < creditors.length && di < debtors.length) {
@@ -2292,6 +2509,7 @@
                 if (creditors[ci].amt === 0) ci++;
                 if (debtors[di].amt === 0) di++;
             }
+            renderMathCheck({ balances, poolIn, poolSpent, advSpent, poolRemain, badPayer, leftover: creditors.concat(debtors).reduce((t, x) => t + x.amt, 0) });
             document.getElementById('minTransfersContainer').innerHTML = transfers.length
                 ? transfers.map(t => `<div class="bg-paper border border-stone-200 rounded-lg px-2.5 py-1.5 mono font-bold text-jrNavy">${esc(t)}</div>`).join('')
                 : `<div class="text-slate-400 text-[11px]">目前無須轉帳（兩清）</div>`;
@@ -2299,7 +2517,54 @@
             if (window.lucide) lucide.createIcons();
         }
 
+        function splitLabel(e) {
+            const ids = safeArr(e.splitMemberIds);
+            const who = MEMBERS.filter(m => ids.includes(m.id));
+            if (!ids.length || who.length === MEMBERS.length) return '全員分攤';
+            if (who.length > 5) return `除 ${MEMBERS.filter(m => !ids.includes(m.id)).map(m => esc(m.name)).join('、')} 外分攤`;
+            return `${who.map(m => esc(m.name)).join('、')} 分攤`;
+        }
+        // 四捨五入到整數，並把零頭分配出去，讓淨額加總剛好等於剩餘公費
+        function roundNets(list, target) {
+            list.forEach(b => { b.net = Math.floor(b.raw + 1e-6); });
+            let diff = target - list.reduce((t, b) => t + b.net, 0);
+            const order = list.slice().sort((a, b) => (b.raw - b.net) - (a.raw - a.net));
+            for (let i = 0; diff > 0 && i < order.length; i++, diff--) order[i].net++;
+        }
+        function renderMathCheck(c) {
+            const yen = n => `${n < 0 ? '−' : ''}¥${Math.abs(Math.round(n)).toLocaleString()}`;
+            const sum = k => c.balances.reduce((t, b) => t + b[k], 0);
+            const near = (a, b) => Math.abs(a - b) < 0.5;
+            const checks = [
+                [near(sum('share'), c.poolSpent + c.advSpent), `各人分攤合計 ${yen(sum('share'))} = 全部支出 ${yen(c.poolSpent + c.advSpent)}`],
+                [near(sum('net'), c.poolRemain), `應收應付淨額 ${yen(sum('net'))} = ${c.poolRemain < 0 ? '公費超支' : '剩餘公費'} ${yen(c.poolRemain)}`],
+                [c.leftover === 0 && c.badPayer === 0, c.badPayer ? `有 ${c.badPayer} 筆代墊找不到付款人` : c.leftover ? `還有 ${yen(c.leftover)} 沒有配對到` : '照下方轉帳後，所有人都會結清']
+            ];
+            const ok = checks.every(x => x[0]);
+            const el = document.getElementById('mathCheckBanner');
+            el.className = `${ok ? 'bg-emerald-50 border-emerald-200 text-setoTeal' : 'bg-red-50 border-red-200 text-jrRed'} border rounded-xl p-2.5 text-[11px] font-bold space-y-0.5 mono`;
+            el.innerHTML = checks.map(([good, t]) => `<div>${good ? '✓' : '✗'} ${t}</div>`).join('');
+        }
+        window.editExpense = function(key) {
+            const e = appData.expensesMap[key];
+            if (!e || !canModify(e) || !openExpenseModal()) return;
+            document.getElementById('expEditId').value = key;
+            document.getElementById('expModalTitle').textContent = '編輯支出';
+            document.getElementById('expTitle').value = e.title || '';
+            document.getElementById('expDay').value = e.day || 'D1 5/13';
+            document.getElementById('expAmount').value = e.amount;
+            document.querySelector(`input[name="expPayType"][value="${e.payType === 'pool' ? 'pool' : 'advance'}"]`).checked = true;
+            if (e.payType !== 'pool') document.getElementById('expPayerId').value = e.payerId;
+            const ids = safeArr(e.splitMemberIds);
+            document.querySelectorAll('.exp-split-chk').forEach(c => { c.checked = !ids.length || ids.includes(c.value); });
+            toggleExpPayer();
+            updateExpTwdPreview();
+        };
         window.openExpenseModal = function() {
+            if (!requireMember()) return false;
+            document.getElementById('expEditId').value = '';
+            document.getElementById('expModalTitle').textContent = '新增支出';
+            document.getElementById('expDay').selectedIndex = Math.max(ui.todayIdx, 0);
             document.getElementById('expTitle').value = '';
             document.getElementById('expAmount').value = '';
             document.getElementById('expTwdPreview').textContent = '約 NT$ 0';
@@ -2311,11 +2576,13 @@
                     <span>${esc(m.name)}${m.units === 2 ? '(2)' : ''}</span>
                 </label>
             `).join('');
+            document.getElementById('expPayerId').value = ui.memberId;
             toggleExpPayer();
             openModal('modal-expense');
+            return true;
         };
         window.openQuickExpense = function(title, day, amount) {
-            openExpenseModal();
+            if (!openExpenseModal()) return;
             document.getElementById('expTitle').value = title;
             document.getElementById('expDay').value = day;
             document.getElementById('expAmount').value = amount;
@@ -2340,7 +2607,11 @@
             const payType = document.querySelector('input[name="expPayType"]:checked').value;
             const splitMemberIds = Array.from(document.querySelectorAll('.exp-split-chk:checked')).map(c => c.value);
             if (!splitMemberIds.length) return showToast('至少選擇 1 位分攤對象');
-            const key = `exp_${Date.now()}`;
+            const editId = document.getElementById('expEditId').value;
+            const prev = editId ? appData.expensesMap[editId] : null;
+            if (editId && !prev) { closeModal('modal-expense'); return showToast('這筆支出已被刪除'); }
+            if (prev && !canModify(prev)) return showToast('只有記錄的人或管理員可以修改');
+            const key = editId || newId('exp');
             const rec = {
                 title,
                 day: document.getElementById('expDay').value,
@@ -2348,20 +2619,22 @@
                 payType,
                 payerId: payType === 'advance' ? document.getElementById('expPayerId').value : 'pool',
                 splitMemberIds,
-                createdAt: Date.now()
+                createdAt: prev ? (prev.createdAt || 0) : Date.now(),
+                createdBy: prev ? (prev.createdBy || null) : ui.memberId,
+                updatedBy: ui.memberId,
+                updatedAt: Date.now()
             };
             appData.expensesMap[key] = rec;
-            persistLocal();
-            if (rootRef && isFbReady) rootRef.child('expensesMap').child(key).set(rec);
+            cloudWrite('expensesMap/' + key, rec, prev ? 'edit' : 'new');
             closeModal('modal-expense');
             renderExpenses();
-            showToast('已新增支出');
+            showToast(prev ? '已更新支出' : '已新增支出');
         };
         window.deleteExpense = function(key) {
+            if (!canModify(appData.expensesMap[key])) return showToast('只有記錄的人或管理員可以刪除');
             if (!window.confirm('確定刪除此筆支出？')) return;
             delete appData.expensesMap[key];
-            persistLocal();
-            if (rootRef && isFbReady) rootRef.child('expensesMap').child(key).remove();
+            cloudWrite('expensesMap/' + key, null, 'del');
             renderExpenses();
         };
 
@@ -2369,7 +2642,8 @@
          * 12. 行前清單、公告、備份還原
          * ========================================================================= */
         function renderChecklist() {
-            const list = safeArr(appData.checklist);
+            const mine = asMap(asMap(appData.checksMap)[ui.memberId]);
+            const list = safeArr(appData.checklist).map(i => ({ ...i, checked: !!mine[i.id] }));
             const done = list.filter(i => i.checked).length;
             const pct = list.length ? Math.round((done / list.length) * 100) : 0;
             document.getElementById('checklistProgressBar').style.width = `${pct}%`;
@@ -2387,7 +2661,7 @@
                                     <input type="checkbox" ${it.checked ? 'checked' : ''} onchange="toggleChk('${esc(it.id)}')" class="mt-0.5 rounded text-setoTeal">
                                     <span class="text-xs font-semibold ${it.checked ? 'line-through text-slate-400' : 'text-jrNavy'}">${esc(it.text)}</span>
                                 </label>
-                                <button onclick="deleteChk('${esc(it.id)}')" class="text-slate-400 hover:text-jrRed"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                                <button onclick="deleteChk('${esc(it.id)}')" aria-label="刪除" class="admin-only text-slate-400 hover:text-jrRed"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
                             </div>
                         `).join('')}
                     </div>
@@ -2396,23 +2670,34 @@
             if (window.lucide) lucide.createIcons();
         }
         window.openChecklistModal = function() { openModal('modal-checklist'); };
+        function saveSharedChecklist() {
+            // 空清單存成空字串，避免雲端把整個區塊移除後又出現預設項目
+            cloudWrite('checklist', appData.checklist.length ? appData.checklist : '');
+        }
         window.saveChecklistItem = function() {
+            if (!requireAdmin()) return;
             const text = document.getElementById('chkText').value.trim();
             if (!text) return showToast('請輸入項目內容');
-            appData.checklist = safeArr(appData.checklist);
-            appData.checklist.push({ id: `chk_${Date.now()}`, cat: document.getElementById('chkCat').value, text, checked: false });
+            appData.checklist = safeArr(appData.checklist).concat({ id: newId('chk'), cat: document.getElementById('chkCat').value, text, checked: false });
             document.getElementById('chkText').value = '';
-            savePatch({ checklist: appData.checklist });
+            saveSharedChecklist();
             closeModal('modal-checklist');
             renderChecklist();
         };
         window.toggleChk = function(id) {
-            const it = safeArr(appData.checklist).find(x => x.id === id);
-            if (it) { it.checked = !it.checked; savePatch({ checklist: appData.checklist }); renderChecklist(); }
+            if (!requireMember()) return renderChecklist();
+            const all = asMap(appData.checksMap), mine = asMap(all[ui.memberId]);
+            if (mine[id]) delete mine[id]; else mine[id] = true;
+            all[ui.memberId] = mine;
+            appData.checksMap = all;
+            cloudWrite(`checksMap/${ui.memberId}/${id}`, mine[id] || null);
+            renderChecklist();
         };
         window.deleteChk = function(id) {
+            if (!requireAdmin()) return;
+            if (!window.confirm('確定刪除這個共用項目？所有人的清單都會移除。')) return;
             appData.checklist = safeArr(appData.checklist).filter(x => x.id !== id);
-            savePatch({ checklist: appData.checklist });
+            saveSharedChecklist();
             renderChecklist();
         };
 
@@ -2421,8 +2706,9 @@
             openModal('modal-announcement');
         };
         window.saveAnnouncement = function() {
+            if (!requireAdmin()) return;
             appData.announcements = document.getElementById('announcementTextarea').value.trim();
-            savePatch({ announcements: appData.announcements });
+            cloudWrite('announcements', appData.announcements);
             closeModal('modal-announcement');
             renderAll();
             showToast('公告已同步');
@@ -2444,38 +2730,36 @@
             const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `hiroshima-trip-2027-v6.1-backup.json`;
+            const d = new Date(), p2 = n => String(n).padStart(2, '0');
+            a.download = `hiroshima-trip-2027-${APP_VERSION}-backup-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.json`;
             a.click();
             showToast('已匯出完整備份 JSON');
         };
         window.importBackupJson = function(e) {
             const file = e.target.files[0];
-            if (!file) return;
+            e.target.value = '';
+            if (!file || !requireAdmin()) return;
             const reader = new FileReader();
             reader.onload = () => {
-                try {
-                    const p = JSON.parse(reader.result);
-                    appData = {
-                        ...appData,
-                        ...p,
-                        tripVersion: TRIP_VERSION,
-                        days: normalizeTripDays(p.days)
-                    };
-                    savePatch(appData);
-                    renderAll();
-                    closeModal('modal-settings');
-                    showToast('已還原備份資料');
-                } catch (err) { showToast('匯入 JSON 解析失敗'); }
+                let p;
+                try { p = JSON.parse(reader.result); } catch (err) { return showToast('匯入 JSON 解析失敗'); }
+                const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+                if (!isObj(p) || !isObj(p.expensesMap) || !isObj(p.foodsMap)) return showToast('這不是旅遊手冊的備份檔');
+                const n = Object.keys(p.expensesMap).length, f = Object.keys(p.foodsMap).length;
+                if (!window.confirm(`備份檔內有 ${n} 筆支出、${f} 間餐廳。\n匯入會覆蓋全團目前的資料，系統會先下載一份現況備份。確定匯入？`)) return;
+                exportBackupJson();
+                const next = normalizeData({ ...appData, ...p, schema: Number(p.schema) || 0 });
+                migrateData(next);
+                appData = next;
+                ['announcements', 'exchangeRate', 'poolPaidMap', 'expensesMap', 'foodsMap', 'checklist', 'checksMap'].forEach(k => {
+                    const v = appData[k];
+                    cloudWrite(k, v && typeof v === 'object' && !Object.keys(v).length ? '' : v);
+                });
+                renderAll();
+                closeModal('modal-settings');
+                showToast('已還原備份資料');
             };
             reader.readAsText(file);
-        };
-        window.resetDaysOnly = function() {
-            if (!window.confirm('僅重設 D1–D6 行程至 v6.1 預設？（完整保留帳務、美食、清單）')) return;
-            appData.days = JSON.parse(JSON.stringify(DEFAULT_DAYS));
-            appData.tripVersion = TRIP_VERSION;
-            savePatch({ days: appData.days, tripVersion: TRIP_VERSION });
-            renderAll();
-            showToast('已重設行程至 v6.1 預設');
         };
 
         /* =========================================================================
@@ -2507,7 +2791,28 @@
             toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2600);
         }
 
+        /* =========================================================================
+         * 14. 離線開啟（需與 sw.js 放在同一個資料夾）
+         * ========================================================================= */
+        async function initOffline() {
+            const el = document.getElementById('offlineStatus');
+            if (!('serviceWorker' in navigator) || !/^http/.test(location.protocol)) { el.textContent = '這個瀏覽器或開啟方式不支援'; return; }
+            const check = async () => {
+                const need = [new URL('./', location.href).href, ...Array.from(document.querySelectorAll('script[src]')).map(x => x.src)];
+                const hit = await Promise.all(need.map(u => caches.match(u, { ignoreSearch: u.startsWith(location.origin), ignoreVary: true })));
+                const ok = hit.every(Boolean);
+                el.textContent = ok ? '✅ 已可離線開啟' : '⏳ 尚未完成，請保持連線並重新整理';
+                return ok;
+            };
+            try {
+                await navigator.serviceWorker.register('./sw.js');
+                await navigator.serviceWorker.ready;
+                for (let i = 0; i < 10 && !(await check()); i++) await new Promise(r => setTimeout(r, 1500));
+            } catch (e) { el.textContent = '⚠️ 找不到 sw.js，請確認已一起上傳'; }
+        }
+
         initApp();
+        initOffline();
     </script>
 </body>
 </html>
