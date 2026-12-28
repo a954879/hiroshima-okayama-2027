@@ -54,6 +54,7 @@
         @media (min-width: 768px) {
             body { padding-bottom: 32px; }
         }
+        body.chat-typing nav { display: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .jr-stripe {
@@ -106,7 +107,7 @@
                         2027 廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-semibold text-slate-500 mono">
-                        2027/05/13–05/18｜11大1小 (12人)｜v6.6
+                        2027/05/13–05/18｜11大1小 (12人)｜v6.7.1
                     </p>
                 </div>
                 <button onclick="openRatePrompt()" class="shrink-0 bg-paper border border-stone-300 rounded-xl px-2.5 py-1 text-right hover:bg-stone-200/70 transition">
@@ -117,12 +118,13 @@
             <div class="h-1 w-full jr-stripe rounded-full mt-2"></div>
 
             <!-- 桌面版分頁列 -->
-            <div class="hidden md:grid grid-cols-5 gap-1.5 pt-2">
+            <div class="hidden md:grid grid-cols-6 gap-1.5 pt-2">
                 <button onclick="switchTab('itinerary')" data-tab="itinerary" class="desk-nav-btn py-2 px-2 rounded-xl text-xs font-black bg-jrNavy text-white transition">總覽與行程</button>
                 <button onclick="switchTab('food')" data-tab="food" class="desk-nav-btn py-2 px-2 rounded-xl text-xs font-bold bg-paper text-slate-600 hover:bg-stone-200 transition">美食探索</button>
                 <button onclick="switchTab('transit')" data-tab="transit" class="desk-nav-btn py-2 px-2 rounded-xl text-xs font-bold bg-paper text-slate-600 hover:bg-stone-200 transition">交通票券</button>
                 <button onclick="switchTab('expenses')" data-tab="expenses" class="desk-nav-btn py-2 px-2 rounded-xl text-xs font-bold bg-paper text-slate-600 hover:bg-stone-200 transition">公費與分帳</button>
                 <button onclick="switchTab('checklist')" data-tab="checklist" class="desk-nav-btn py-2 px-2 rounded-xl text-xs font-bold bg-paper text-slate-600 hover:bg-stone-200 transition">行前清單</button>
+                <button onclick="switchTab('chat')" data-tab="chat" class="desk-nav-btn py-2 px-2 rounded-xl text-xs font-bold bg-paper text-slate-600 hover:bg-stone-200 transition">聊天室 <span class="chat-badge hidden bg-jrRed text-white rounded-full px-1.5 text-[10px]"></span></button>
             </div>
         </div>
     </header>
@@ -261,6 +263,18 @@
                         ➕ 新增口袋餐廳
                     </button>
                 </div>
+            </div>
+
+            <!-- 餐廳投票 -->
+            <div class="ticket-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-black text-jrNavy text-base">🗳️ 餐廳投票</h2>
+                        <p class="text-[11px] text-slate-500">每人一票，點別的選項就能改，再點一次取消</p>
+                    </div>
+                    <button onclick="openPollModal()" class="shrink-0 min-h-[40px] px-3 rounded-xl bg-jrBlue text-white text-xs font-black">發起投票</button>
+                </div>
+                <div id="pollList" class="space-y-2.5"></div>
             </div>
 
             <!-- 口袋名單篩選列 -->
@@ -495,11 +509,27 @@
                 <div id="checklistContainer" class="space-y-3 pt-1"></div>
             </div>
         </section>
+
+        <!-- ==================== 分頁六：聊天室 (chat) ==================== -->
+        <section id="tab-chat" class="tab-panel hidden">
+            <div id="chatPanel" class="ticket-card rounded-2xl overflow-hidden flex flex-col">
+                <div id="chatGate" class="flex-1 overflow-y-auto flex flex-col items-center justify-center text-center gap-3 p-6 max-w-sm mx-auto w-full"></div>
+                <div id="chatRoom" class="hidden flex-1 min-h-0 flex flex-col">
+                    <div id="chatPin" class="hidden flex items-start gap-2 bg-amber-50 border-b border-amber-200 px-3 py-2 text-xs font-bold text-jrNavy max-h-28 overflow-y-auto"></div>
+                    <div id="chatMessages" class="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-1 bg-paper"></div>
+                    <form onsubmit="event.preventDefault();sendChat()" class="flex items-end gap-2 p-2 border-t border-stone-200 bg-white">
+                        <textarea id="chatInput" rows="1" maxlength="1000" placeholder="輸入訊息" aria-label="輸入訊息" class="flex-1 min-w-0 resize-none rounded-2xl border border-stone-300 px-3 py-2.5 text-base leading-snug"></textarea>
+                        <button type="submit" onpointerdown="event.preventDefault()" class="shrink-0 h-11 px-4 rounded-2xl bg-jrBlue text-white text-sm font-black">送出</button>
+                    </form>
+                </div>
+                <button id="chatClearTest" onclick="clearTestChat()" class="hidden shrink-0 py-2 text-xs font-bold text-jrRed bg-amber-50 border-t border-amber-200">清空測試聊天室</button>
+            </div>
+        </section>
     </main>
 
     <!-- ==================== 手機底部固定導覽列 ==================== -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-stone-300 shadow-[0_-4px_12px_rgba(22,50,79,0.08)]">
-        <div class="grid grid-cols-5 h-16">
+        <div class="grid grid-cols-6 h-16">
             <button onclick="switchTab('itinerary')" data-tab="itinerary" class="mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-jrBlue font-black border-t-2 border-jrBlue bg-paper">
                 <i data-lucide="map" class="w-4 h-4"></i><span class="text-[10px]">行程</span>
             </button>
@@ -514,6 +544,9 @@
             </button>
             <button onclick="switchTab('checklist')" data-tab="checklist" class="mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-slate-500 font-semibold border-t-2 border-transparent">
                 <i data-lucide="check-square" class="w-4 h-4"></i><span class="text-[10px]">清單</span>
+            </button>
+            <button onclick="switchTab('chat')" data-tab="chat" class="mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-slate-500 font-semibold border-t-2 border-transparent">
+                <span class="relative"><i data-lucide="message-circle" class="w-4 h-4"></i><span class="chat-badge hidden absolute -top-2 left-2.5 bg-jrRed text-white rounded-full px-1 min-w-[16px] text-center text-[10px] leading-4 font-black"></span></span><span class="text-[10px]">聊天</span>
             </button>
         </div>
     </nav>
@@ -918,6 +951,34 @@
         <div id="bigCardBody" class="h-full max-w-2xl mx-auto p-5 flex flex-col overflow-y-auto" onclick="event.stopPropagation()"></div>
     </div>
 
+    <!-- 發起投票 Modal -->
+    <div id="modal-poll" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-jrNavy text-base">發起餐廳投票</h3>
+                <button onclick="closeModal('modal-poll')" aria-label="關閉" class="p-1.5 rounded-full bg-stone-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <input type="text" id="pollTitle" maxlength="60" placeholder="主題，如：D4 岡山晚餐吃哪間？" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm font-bold">
+            <div>
+                <div class="text-xs font-bold text-slate-600 mb-1">從口袋名單選</div>
+                <div id="pollFoods" class="max-h-48 overflow-y-auto bg-paper rounded-xl border border-stone-200 divide-y divide-stone-200"></div>
+            </div>
+            <label class="block">
+                <span class="block text-xs font-bold text-slate-600 mb-1">其他選項（一行一個）</span>
+                <textarea id="pollCustom" rows="2" placeholder="AEON 美食街" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"></textarea>
+            </label>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-poll')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-stone-100 text-slate-600">取消</button>
+                <button onclick="savePoll()" class="px-4 py-2.5 rounded-xl text-xs font-black bg-jrBlue text-white">開始投票</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 聊天訊息選項 Modal -->
+    <div id="modal-chat" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
+        <div id="chatActionBody" class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-2 shadow-2xl" onclick="event.stopPropagation()"></div>
+    </div>
+
     <!-- 選擇身分 Modal -->
     <div id="modal-member" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
         <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
@@ -961,7 +1022,7 @@
         const IS_PREVIEW = window.location.hostname !== OFFICIAL_HOST;
         const DB_ROOT_PATH = IS_TEST_ENV ? 'hiroshima_trip_2027_test' : 'hiroshima_trip_2027';
         const TRIP_VERSION = '2027_v6_1_tabelog_genre'; // 與 v6.4 相同，勿改：避免新舊版同時在線時互相覆寫
-        const APP_VERSION = 'v6.6';
+        const APP_VERSION = 'v6.7.1';
         const SCHEMA = 65;
         const MEMBER_KEY = 'hiroshima_v65_member';
         const ADMIN_KEY = 'hiroshima_v65_admin';
@@ -1426,6 +1487,11 @@
             { id: 'xiaos', name: '小S', groupLabel: '情侶組', note: '', units: 1, isCustodian: false, coupleGroup: 'c3', coupleTitle: '蛋頭 & 小S' },
             { id: 'laomobro_family', name: '老ㄇ弟弟一家三口', groupLabel: '家庭組', note: '2大1小', units: 2, isCustodian: false, coupleGroup: null }
         ];
+        // 使用手冊的 11 位大人（身分、投票、清單、聊天用）；公費與分帳仍以 MEMBERS 的計費單位計算
+        const PEOPLE = MEMBERS.filter(m => m.units === 1).map(m => ({ id: m.id, name: m.name, billing: m.id })).concat([
+            { id: 'laomobro', name: '老ㄇ弟弟', billing: 'laomobro_family' },
+            { id: 'laomobro_wife', name: '老ㄇ弟媳', billing: 'laomobro_family' }
+        ]);
         const TOTAL_ADULT_UNITS = 11;
         const POOL_PER_UNIT = 10000;
 
@@ -1625,7 +1691,9 @@
                 checklist: list.length || isV65 ? list : clone(DEFAULT_CHECKLIST),
                 checksMap: asMap(p.checksMap),
                 topupsMap: asMap(p.topupsMap),
-                topupPaidMap: asMap(p.topupPaidMap)
+                topupPaidMap: asMap(p.topupPaidMap),
+                pollsMap: asMap(p.pollsMap),
+                pollVotes: asMap(p.pollVotes)
             };
         }
         // v6.4 → v6.5 只執行一次：更新舊公告、補上新的清單項目
@@ -1653,7 +1721,7 @@
                 const raw = localStorage.getItem(LOCAL_KEY);
                 if (raw) { appData = normalizeData(JSON.parse(raw)); migrateData(appData); }
                 const m = localStorage.getItem(MEMBER_KEY);
-                if (MEMBERS.some(x => x.id === m)) ui.memberId = m;
+                if (PEOPLE.some(x => x.id === m)) ui.memberId = m;
                 adminHash = localStorage.getItem(LOCAL_KEY + '_pin') || DEFAULT_ADMIN_HASH;
                 ui.isAdmin = localStorage.getItem(ADMIN_KEY) === adminHash;
             } catch (e) {}
@@ -1845,12 +1913,14 @@
                     ? 'mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-jrBlue font-black border-t-2 border-jrBlue bg-paper'
                     : 'mob-nav-btn flex flex-col items-center justify-center space-y-0.5 text-slate-500 font-semibold border-t-2 border-transparent';
             });
+            if (tab === 'chat') return onChatTab();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        function memberName(id) { const m = MEMBERS.find(x => x.id === id); return m ? m.name : '未知'; }
+        function billingOf(id) { const p = PEOPLE.find(x => x.id === id); return p ? p.billing : id; }
+        function memberName(id) { const m = PEOPLE.find(x => x.id === id) || MEMBERS.find(x => x.id === id); return m ? m.name : '未知'; }
         // 改刪限本人與管理員；v6.4 以前的資料沒有記錄者，只有管理員能改刪
-        function canModify(rec) { return ui.isAdmin || !!(rec && rec.createdBy && rec.createdBy === ui.memberId); }
+        function canModify(rec) { return ui.isAdmin || !!(rec && rec.createdBy && (rec.createdBy === ui.memberId || rec.createdBy === billingOf(ui.memberId))); }
         function requireMember() {
             if (ui.memberId) return true;
             openMemberModal();
@@ -1863,8 +1933,8 @@
             return false;
         }
         window.openMemberModal = function() {
-            document.getElementById('memberChoices').innerHTML = MEMBERS.map(m => `
-                <button onclick="chooseMember('${m.id}')" class="min-h-[44px] px-3 py-2.5 rounded-xl text-xs font-black border ${m.units === 2 ? 'col-span-2' : ''} ${
+            document.getElementById('memberChoices').innerHTML = PEOPLE.map(m => `
+                <button onclick="chooseMember('${m.id}')" class="min-h-[44px] px-3 py-2.5 rounded-xl text-xs font-black border ${
                     m.id === ui.memberId ? 'bg-jrNavy text-white border-jrNavy' : 'bg-paper text-jrNavy border-stone-300'}">${esc(m.name)}</button>
             `).join('');
             openModal('modal-member');
@@ -1948,9 +2018,11 @@
             renderDayDetail();
             renderFoodTags();
             renderFoodList();
+            renderPolls();
             renderTransit();
             renderExpenses();
             renderChecklist();
+            if (chat.booted) renderChat();
             if (window.lucide) lucide.createIcons();
         }
 
@@ -2772,7 +2844,7 @@
                     <span>${esc(m.name)}${m.units === 2 ? '(2)' : ''}</span>
                 </label>
             `).join('');
-            document.getElementById('expPayerId').value = ui.memberId;
+            document.getElementById('expPayerId').value = billingOf(ui.memberId);
             toggleExpPayer();
             openModal('modal-expense');
             return true;
@@ -2944,10 +3016,10 @@
                 const n = Object.keys(p.expensesMap).length, f = Object.keys(p.foodsMap).length;
                 if (!window.confirm(`備份檔內有 ${n} 筆支出、${f} 間餐廳。\n匯入會覆蓋全團目前的資料，系統會先下載一份現況備份。確定匯入？`)) return;
                 exportBackupJson();
-                const next = normalizeData({ ...appData, topupsMap: {}, topupPaidMap: {}, ...p, schema: Number(p.schema) || 0 });
+                const next = normalizeData({ ...appData, topupsMap: {}, topupPaidMap: {}, pollsMap: {}, pollVotes: {}, ...p, schema: Number(p.schema) || 0 });
                 migrateData(next);
                 appData = next;
-                ['announcements', 'exchangeRate', 'poolPaidMap', 'expensesMap', 'foodsMap', 'checklist', 'checksMap', 'topupsMap', 'topupPaidMap'].forEach(k => {
+                ['announcements', 'exchangeRate', 'poolPaidMap', 'expensesMap', 'foodsMap', 'checklist', 'checksMap', 'topupsMap', 'topupPaidMap', 'pollsMap', 'pollVotes'].forEach(k => {
                     // 用 next 而不是 appData：每次寫入都會觸發同步，appData 可能已被換掉
                     const v = next[k];
                     cloudWrite(k, v && typeof v === 'object' && !Object.keys(v).length ? '' : v);
@@ -3235,6 +3307,439 @@
         }
 
         /* =========================================================================
+         * 16. 餐廳投票（v6.7）
+         * ========================================================================= */
+        function pollList() {
+            return Object.entries(asMap(appData.pollsMap)).map(([id, p]) => ({ ...asMap(p), id, options: safeArr(asMap(p).options) }))
+                .filter(p => p.title && p.options.length)
+                .sort((a, b) => (a.closed ? 1 : 0) - (b.closed ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
+        }
+        function renderPolls() {
+            const box = document.getElementById('pollList');
+            if (!box) return;
+            const list = pollList();
+            box.innerHTML = list.length ? list.map(p => {
+                const votes = asMap(asMap(appData.pollVotes)[p.id]);
+                const by = o => PEOPLE.filter(m => votes[m.id] === o.id);
+                const total = p.options.reduce((t, o) => t + by(o).length, 0);
+                const top = Math.max(...p.options.map(o => by(o).length));
+                const waiting = PEOPLE.filter(m => !p.options.some(o => o.id === votes[m.id]));
+                return `<div class="border border-stone-200 rounded-xl p-3 space-y-2 ${p.closed ? 'bg-stone-50' : 'bg-white'}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-sm font-black text-jrNavy">${esc(p.title)}</div>
+                            <div class="text-[11px] text-slate-500">${esc(memberName(p.createdBy))} 發起・${p.closed ? '已結束' : '進行中'}・${total} / ${PEOPLE.length} 票</div>
+                        </div>
+                        ${canModify(p) ? `<div class="flex gap-1 shrink-0">
+                            <button onclick="togglePollClosed('${esc(p.id)}')" class="min-h-[36px] px-2.5 text-[11px] font-bold rounded-lg bg-paper border border-stone-300 text-jrNavy">${p.closed ? '重新開放' : '結束'}</button>
+                            <button onclick="deletePoll('${esc(p.id)}')" aria-label="刪除投票" class="min-h-[36px] px-2 rounded-lg bg-red-50 text-jrRed"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>` : ''}
+                    </div>
+                    ${p.options.map(o => {
+                        const who = by(o), mine = votes[ui.memberId] === o.id, win = p.closed && top > 0 && who.length === top;
+                        return `<div class="flex items-stretch gap-1.5">
+                            <button ${p.closed ? 'disabled' : ''} onclick="votePoll('${esc(p.id)}','${esc(o.id)}')" aria-pressed="${mine}" class="relative flex-1 min-w-0 min-h-[48px] text-left rounded-xl border-2 overflow-hidden px-3 py-2 ${mine ? 'border-jrBlue' : win ? 'border-stationAmber' : 'border-stone-200'}">
+                                <span class="absolute inset-y-0 left-0 ${win ? 'bg-amber-100' : 'bg-blue-50'}" style="width:${total ? who.length / total * 100 : 0}%"></span>
+                                <span class="relative flex items-center justify-between gap-2">
+                                    <span class="min-w-0"><span class="block text-xs font-black text-jrNavy">${win ? '🏆 ' : ''}${esc(o.name)}</span>
+                                    ${who.length ? `<span class="block text-[11px] text-slate-600">${who.map(m => esc(m.name)).join('、')}</span>` : ''}</span>
+                                    <span class="shrink-0 text-xs font-black ${mine ? 'text-jrBlue' : 'text-slate-600'}">${mine ? '✓ ' : ''}${who.length} 票</span>
+                                </span>
+                            </button>
+                            ${/^https?:\/\//.test(o.mapsUrl || '') ? `<a href="${esc(o.mapsUrl)}" target="_blank" rel="noopener noreferrer" aria-label="在地圖開啟 ${esc(o.name)}" class="shrink-0 w-11 flex items-center justify-center rounded-xl bg-paper border border-stone-200 text-jrBlue"><i data-lucide="map-pin" class="w-4 h-4"></i></a>` : ''}
+                        </div>`;
+                    }).join('')}
+                    ${!p.closed && waiting.length ? `<div class="text-[11px] text-slate-500">還沒投：${waiting.map(m => esc(m.name)).join('、')}</div>` : ''}
+                </div>`;
+            }).join('') : '<div class="text-xs text-slate-500 text-center py-3">目前沒有投票。選幾間口袋餐廳讓大家選吧！</div>';
+            if (window.lucide) lucide.createIcons();
+        }
+        window.openPollModal = function() {
+            if (!requireMember()) return;
+            document.getElementById('pollTitle').value = '';
+            document.getElementById('pollCustom').value = '';
+            const foods = Object.entries(asMap(appData.foodsMap)).filter(([, f]) => f && f.status !== '已吃過')
+                .sort((a, b) => String(a[1].area || '').localeCompare(String(b[1].area || '')));
+            document.getElementById('pollFoods').innerHTML = foods.length ? foods.map(([id, f]) => `
+                <label class="flex items-center gap-2 min-h-[40px] px-2 text-xs font-bold text-jrNavy">
+                    <input type="checkbox" class="poll-food rounded text-jrBlue" value="${esc(id)}"><span class="min-w-0">${esc(f.name)}<span class="text-slate-500 font-semibold">・${esc(f.areaLabel || '')}</span></span>
+                </label>`).join('') : '<div class="p-3 text-xs text-slate-500">口袋名單是空的，可以在下面直接輸入店名。</div>';
+            openModal('modal-poll');
+        };
+        window.savePoll = function() {
+            if (!requireMember()) return;
+            const title = document.getElementById('pollTitle').value.trim();
+            if (!title) return showToast('請輸入投票主題');
+            const options = Array.from(document.querySelectorAll('.poll-food:checked')).map(c => {
+                const f = appData.foodsMap[c.value];
+                return f ? { name: f.name, mapsUrl: f.mapsUrl || '' } : null;
+            }).filter(Boolean);
+            document.getElementById('pollCustom').value.split('\n').map(s => s.trim()).filter(Boolean).forEach(name => options.push({ name: name.slice(0, 60), mapsUrl: '' }));
+            if (options.length < 2) return showToast('至少要有 2 個選項');
+            if (options.length > 8) return showToast('最多 8 個選項');
+            const id = newId('poll');
+            appData.pollsMap[id] = { title: title.slice(0, 60), options: options.map((o, i) => ({ ...o, id: 'o' + i })), closed: false, createdBy: ui.memberId, createdAt: Date.now(), updatedAt: Date.now() };
+            cloudWrite('pollsMap/' + id, appData.pollsMap[id], 'new');
+            closeModal('modal-poll');
+            renderPolls();
+            showToast('投票已開始');
+        };
+        window.votePoll = function(pid, oid) {
+            if (!requireMember()) return;
+            const p = asMap(appData.pollsMap)[pid];
+            if (!p || p.closed) return renderPolls();
+            const v = asMap(asMap(appData.pollVotes)[pid]);
+            const next = v[ui.memberId] === oid ? null : oid; // 再點一次就取消
+            if (next) v[ui.memberId] = next; else delete v[ui.memberId];
+            appData.pollVotes[pid] = v;
+            cloudWrite(`pollVotes/${pid}/${ui.memberId}`, next);
+            renderPolls();
+        };
+        window.togglePollClosed = function(id) {
+            const p = asMap(appData.pollsMap)[id];
+            if (!p || !canModify(p)) return;
+            const rec = { ...p, closed: !p.closed, updatedAt: Date.now() };
+            appData.pollsMap[id] = rec;
+            cloudWrite('pollsMap/' + id, rec, 'edit');
+            renderPolls();
+        };
+        window.deletePoll = function(id) {
+            const p = asMap(appData.pollsMap)[id];
+            if (!p || !canModify(p) || !window.confirm('確定刪除這個投票？票數也會一起刪除。')) return;
+            delete appData.pollsMap[id];
+            delete appData.pollVotes[id];
+            cloudWrite('pollsMap/' + id, null, 'del');
+            cloudWrite('pollVotes/' + id, null);
+            renderPolls();
+        };
+
+        /* =========================================================================
+         * 17. 加密聊天室（v6.7）
+         * 訊息在手機上以通關密語加密（PBKDF2 + AES-GCM）後才上傳，雲端只有密文。
+         * 存在獨立路徑，不影響手冊其他資料的載入速度。
+         * ========================================================================= */
+        const CHAT_PATH = DB_ROOT_PATH + '_chat';
+        const CK = 'hiroshima_v67_chat_' + (IS_TEST_ENV ? 'test_' : '');
+        const CHAT_ITER = 600000, CHAT_MAX = 1000;
+        const chat = { ref: null, query: null, limit: 200, meta: undefined, denied: false, key: null, raw: {}, msgs: new Map(), pinRaw: null, pin: null, live: false, seq: 0, sending: new Set(), seen: new Set() };
+        const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(CK + k)) ?? d; } catch (e) { return d; } };
+        const lsSet = (k, v) => { try { v === null ? localStorage.removeItem(CK + k) : localStorage.setItem(CK + k, JSON.stringify(v)); } catch (e) {} };
+        const b64 = u8 => { let s = ''; u8.forEach(b => { s += String.fromCharCode(b); }); return btoa(s); };
+        const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+        async function deriveBits(pass, salt, iter) {
+            const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass.normalize('NFKC').trim()), 'PBKDF2', false, ['deriveBits']);
+            return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(salt), iterations: iter }, base, 256));
+        }
+        const importKey = bits => crypto.subtle.importKey('raw', bits, 'AES-GCM', false, ['encrypt', 'decrypt']);
+        // aad 綁定訊息編號，密文搬到別的位置就解不開
+        async function seal(key, obj, aad) {
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(aad) }, key, new TextEncoder().encode(JSON.stringify(obj))));
+            const out = new Uint8Array(12 + ct.length);
+            out.set(iv); out.set(ct, 12);
+            return b64(out);
+        }
+        async function unseal(key, s, aad) {
+            const u = unb64(s);
+            return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12), additionalData: new TextEncoder().encode(aad) }, key, u.slice(12))));
+        }
+
+        async function initChat() {
+            window.addEventListener('resize', layoutChat);
+            if (window.visualViewport) visualViewport.addEventListener('resize', layoutChat);
+            const input = document.getElementById('chatInput');
+            input.addEventListener('focus', () => { document.body.classList.add('chat-typing'); setTimeout(layoutChat, 50); });
+            input.addEventListener('blur', () => { setTimeout(() => { document.body.classList.remove('chat-typing'); layoutChat(); }, 150); });
+            input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
+            if (IS_PREVIEW || !window.crypto || !crypto.subtle) return renderChat();
+
+            chat.meta = lsGet('meta', undefined);
+            chat.raw = lsGet('msgs', {});
+            chat.pinRaw = lsGet('pin', null);
+            await restoreKey();
+            await decryptAll();
+            renderChat();
+            if (!isFbReady || !db) return;
+            chat.ref = db.ref(CHAT_PATH);
+            const denied = () => { chat.denied = true; renderChat(); };
+            chat.ref.child('meta').on('value', async s => {
+                chat.denied = false;
+                const m = s.val();
+                chat.meta = m && m.salt && m.check ? m : null;
+                lsSet('meta', chat.meta);
+                await restoreKey();
+                await decryptAll();
+                renderChat();
+                flushChat();
+            }, denied);
+            chat.ref.child('pin').on('value', async s => { chat.pinRaw = s.val(); lsSet('pin', chat.pinRaw); await decryptAll(); renderChat(); }, denied);
+            listenMessages();
+        }
+        function listenMessages() {
+            if (chat.query) chat.query.off();
+            chat.query = chat.ref.child('messages').orderByChild('t').limitToLast(chat.limit);
+            chat.query.on('value', async s => {
+                const raw = {};
+                s.forEach(c => { const v = c.val(); if (v && typeof v.c === 'string') raw[c.key] = { t: Number(v.t) || 0, c: v.c }; });
+                chat.raw = raw;
+                lsSet('msgs', raw);
+                const done = await decryptAll();
+                if (!done) return;
+                announceNew();
+                chat.live = true;
+                renderChat();
+            }, () => { chat.denied = true; renderChat(); });
+        }
+        async function restoreKey() {
+            const saved = lsGet('key', null);
+            chat.key = saved && chat.meta && saved.salt === chat.meta.salt ? await importKey(unb64(saved.k)) : null;
+            if (!chat.key) { chat.msgs.clear(); chat.pin = null; }
+        }
+        async function decryptAll() {
+            const seq = ++chat.seq, key = chat.key;
+            if (!key) return true;
+            const out = new Map();
+            for (const [id, r] of Object.entries(chat.raw)) {
+                const old = chat.msgs.get(id);
+                if (old && old.c === r.c) { out.set(id, { ...old, t: r.t }); continue; }
+                try { const p = await unseal(key, r.c, id); out.set(id, { id, t: r.t, c: r.c, m: String(p.m), x: String(p.x) }); }
+                catch (e) { out.set(id, { id, t: r.t, c: r.c, bad: true }); }
+            }
+            let pin = null;
+            if (chat.pinRaw && chat.pinRaw.c) { try { pin = await unseal(key, chat.pinRaw.c, 'pin'); } catch (e) {} }
+            if (seq !== chat.seq || key !== chat.key) return false; // 有更新的資料正在處理
+            chat.msgs = out;
+            chat.pin = pin;
+            return true;
+        }
+        function chatSorted() {
+            const list = [...chat.msgs.values()].filter(m => !m.bad);
+            const ids = new Set(Object.keys(chat.raw));
+            lsGet('out', []).forEach(o => { if (!ids.has(o.id) && chat.meta && o.salt === chat.meta.salt) list.push({ id: o.id, t: o.at, m: o.m, x: o.x, local: true }); });
+            return list.sort((a, b) => a.t - b.t);
+        }
+        function unreadCount() {
+            const last = Number(lsGet('read', 0));
+            return chat.key ? [...chat.msgs.values()].filter(m => !m.bad && m.t > last && m.m !== ui.memberId).length : 0;
+        }
+        function markRead() {
+            const t = Math.max(0, ...[...chat.msgs.values()].map(m => m.t));
+            if (t > Number(lsGet('read', 0))) lsSet('read', t);
+        }
+        const chatVisible = () => ui.tab === 'chat' && !document.hidden;
+        function announceNew() {
+            const fresh = [...chat.msgs.values()].filter(m => !m.bad && !chat.seen.has(m.id));
+            fresh.forEach(m => chat.seen.add(m.id));
+            const last = fresh.filter(m => m.m !== ui.memberId).sort((a, b) => a.t - b.t).pop();
+            if (chat.live && last && !chatVisible()) showToast(`💬 ${memberName(last.m)}：${last.x.replace(/\s+/g, ' ').slice(0, 24)}`);
+        }
+
+        function linkify(text) {
+            return text.split(/(https?:\/\/[^\s<>"']+)/g).map((s, i) => i % 2 ? `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer" class="underline break-all">${esc(s)}</a>` : esc(s)).join('');
+        }
+        function renderChat() {
+            const gate = document.getElementById('chatGate'), room = document.getElementById('chatRoom');
+            const mode = IS_PREVIEW ? 'preview' : chat.denied ? 'denied' : !isFbReady && !chat.meta ? 'offline' : chat.meta === undefined ? 'wait' : chat.meta === null ? (ui.isAdmin ? 'setup' : 'unset') : chat.key ? 'open' : 'lock';
+            gate.classList.toggle('hidden', mode === 'open');
+            room.classList.toggle('hidden', mode !== 'open');
+            if (mode !== 'open') {
+                if (gate.dataset.mode !== mode) { // 避免同步時清掉正在輸入的密語
+                    gate.dataset.mode = mode;
+                    const msg = (icon, h, p) => `<div class="text-4xl">${icon}</div><h2 class="text-base font-black text-jrNavy">${h}</h2><p class="text-xs text-slate-600 leading-relaxed">${p}</p>`;
+                    const field = (id, ph) => `<input type="text" id="${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${ph}" class="w-full rounded-xl border border-stone-300 px-3 py-3 text-sm font-bold bg-white">`;
+                    gate.innerHTML = {
+                        preview: msg('👀', '預覽模式沒有聊天室', '請從正式網址開啟手冊。'),
+                        denied: msg('🔧', '聊天室還沒開通', '請管理員到 Firebase 更新 v6.7 的規則，再重新整理。手冊其他功能不受影響。'),
+                        offline: msg('📶', '需要網路', '第一次使用聊天室要先連上網路。'),
+                        wait: msg('⏳', '連線中…', '第一次使用需要網路。'),
+                        unset: msg('🔒', '聊天室還沒設定', '請管理員先設定通關密語。'),
+                        setup: msg('🔑', '設定通關密語', '至少 12 個字，可用中文。設定後不能在手冊裡更改，請先記下來，再私下告訴團員。') + `<form class="w-full space-y-2" onsubmit="event.preventDefault();setupChat()">${field('chatPass1', '通關密語')}${field('chatPass2', '再輸入一次')}<button id="chatGateBtn" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black">建立聊天室</button></form>`,
+                        lock: msg('🔒', '輸入通關密語', '請向管理員索取。輸入一次後，這台手機會記住。') + `<form class="w-full space-y-2" onsubmit="event.preventDefault();unlockChat()">${field('chatPass', '通關密語')}<button id="chatGateBtn" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black">進入聊天室</button></form>`
+                    }[mode];
+                }
+            } else {
+                gate.dataset.mode = '';
+                const box = document.getElementById('chatMessages');
+                const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+                const out = lsGet('out', []), pend = new Map(out.map(o => [o.id, o]));
+                const list = chatSorted(), bad = [...chat.msgs.values()].filter(m => m.bad).length;
+                const p2 = n => String(n).padStart(2, '0');
+                let day = '', prev = null;
+                const sig = JSON.stringify([list.map(m => [m.id, m.t, pend.has(m.id) ? (pend.get(m.id).fail ? 2 : 1) : 0]), ui.memberId, ui.isAdmin, bad, chat.limit]);
+                if (box.dataset.sig !== sig) {
+                    box.dataset.sig = sig;
+                    box.innerHTML = (Object.keys(chat.raw).length >= chat.limit ? '<button onclick="loadOlderChat()" class="block mx-auto px-4 py-2 text-xs font-bold text-jrBlue">載入更早的訊息</button>' : '')
+                        + (bad ? `<div class="text-center text-[11px] text-slate-500">有 ${bad} 則訊息無法解密</div>` : '')
+                        + (list.length ? '' : '<div class="text-center text-xs text-slate-500 py-10">還沒有訊息，打個招呼吧！</div>')
+                        + list.map(m => {
+                            const d = new Date(m.t), dk = `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`;
+                            const sep = dk !== day ? `<div class="text-center py-2"><span class="text-[11px] font-bold text-slate-600 bg-stone-200 rounded-full px-3 py-1">${dk}</span></div>` : '';
+                            const mine = m.m === ui.memberId, head = !mine && (sep || prev !== m.m), o = pend.get(m.id);
+                            day = dk; prev = m.m;
+                            return `${sep}<div class="flex flex-col ${mine ? 'items-end' : 'items-start'}">
+                                ${head ? `<span class="text-[11px] font-black text-slate-600 mt-1 mb-0.5 px-1">${esc(memberName(m.m))}</span>` : ''}
+                                <div class="flex items-end gap-1.5 max-w-[88%] ${mine ? 'flex-row-reverse' : ''}">
+                                    <div onclick="if(event.target.tagName!=='A')openChatActions('${esc(m.id)}')" class="rounded-2xl px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words min-w-0 ${mine ? 'bg-jrBlue text-white rounded-br-md' : 'bg-white border border-stone-200 text-jrNavy rounded-bl-md'}">${linkify(m.x)}</div>
+                                    <span class="shrink-0 text-[10px] text-slate-500 mono">${o ? (o.fail ? '⚠️ 未送出' : '待送出') : `${p2(d.getHours())}:${p2(d.getMinutes())}`}</span>
+                                </div>
+                            </div>`;
+                        }).join('');
+                    if (atEnd || box.dataset.init !== '1') box.scrollTop = box.scrollHeight;
+                    box.dataset.init = '1';
+                }
+                const pin = document.getElementById('chatPin');
+                pin.classList.toggle('hidden', !chat.pin);
+                if (chat.pin) pin.innerHTML = `<span aria-hidden="true">📌</span><span class="flex-1 min-w-0 whitespace-pre-wrap break-words">${linkify(String(chat.pin.x))}<span class="block text-[10px] font-semibold text-slate-500">${esc(memberName(chat.pin.m))}</span></span>${ui.isAdmin ? '<button onclick="unpinChat()" class="shrink-0 px-2 py-1 text-[11px] font-bold text-jrRed">取消置頂</button>' : ''}`;
+            }
+            document.getElementById('chatClearTest').classList.toggle('hidden', !(IS_TEST_ENV && ui.isAdmin && chat.meta));
+            if (chatVisible() && mode === 'open') markRead();
+            const n = unreadCount();
+            document.querySelectorAll('.chat-badge').forEach(b => { b.classList.toggle('hidden', !n); b.textContent = n > 99 ? '99+' : n; });
+        }
+        function layoutChat() {
+            if (ui.tab !== 'chat') return;
+            const panel = document.getElementById('chatPanel');
+            const vh = window.visualViewport ? visualViewport.height : window.innerHeight;
+            const nav = document.querySelector('nav');
+            const navH = nav && getComputedStyle(nav).display !== 'none' ? nav.offsetHeight : 0;
+            const top = panel.getBoundingClientRect().top + window.scrollY;
+            const box = document.getElementById('chatMessages'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+            panel.style.height = Math.max(220, vh - top - navH - 8) + 'px';
+            if (atEnd) box.scrollTop = box.scrollHeight;
+        }
+        function onChatTab() {
+            window.scrollTo(0, 0);
+            layoutChat();
+            renderChat();
+            const box = document.getElementById('chatMessages');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function withGateBusy(fn) {
+            const b = document.getElementById('chatGateBtn');
+            if (b.disabled) return;
+            const old = b.textContent;
+            b.disabled = true; b.textContent = '處理中…';
+            await new Promise(r => setTimeout(r, 30));
+            try { await fn(); } catch (e) { showToast('處理失敗，請再試一次'); }
+            const nb = document.getElementById('chatGateBtn');
+            if (nb) { nb.disabled = false; nb.textContent = old; }
+        }
+        window.setupChat = function() {
+            if (!requireAdmin()) return;
+            const a = document.getElementById('chatPass1').value.normalize('NFKC').trim(), b = document.getElementById('chatPass2').value.normalize('NFKC').trim();
+            if ([...a].length < 12) return showToast('密語至少要 12 個字');
+            if (a !== b) return showToast('兩次輸入不一樣');
+            if (!isOnline) return showToast('請先連上網路');
+            withGateBusy(async () => {
+                const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+                const bits = await deriveBits(a, salt, CHAT_ITER);
+                const meta = { salt, iter: CHAT_ITER, check: await seal(await importKey(bits), { ok: 1 }, 'check') };
+                lsSet('key', { salt, k: b64(bits) });
+                try { await chat.ref.child('meta').set(meta); } catch (e) { lsSet('key', null); return showToast('無法建立，可能已經有人設定了'); }
+                showToast('聊天室已建立');
+            });
+        };
+        window.unlockChat = function() {
+            const pass = document.getElementById('chatPass').value;
+            if (!pass.trim()) return showToast('請輸入通關密語');
+            withGateBusy(async () => {
+                const meta = chat.meta;
+                const iter = Math.min(Math.max(Number(meta.iter) || CHAT_ITER, 100000), 2000000);
+                const bits = await deriveBits(pass, meta.salt, iter);
+                try { await unseal(await importKey(bits), meta.check, 'check'); } catch (e) { return showToast('通關密語不正確'); }
+                lsSet('key', { salt: meta.salt, k: b64(bits) });
+                await restoreKey();
+                await decryptAll();
+                chat.msgs.forEach(m => chat.seen.add(m.id));
+                renderChat();
+                layoutChat();
+                const box = document.getElementById('chatMessages'); box.scrollTop = box.scrollHeight;
+            });
+        };
+        window.sendChat = async function() {
+            if (!requireMember() || !chat.key) return;
+            const el = document.getElementById('chatInput'), x = el.value.trim();
+            if (!x) return;
+            if (x.length > CHAT_MAX) return showToast(`一則最多 ${CHAT_MAX} 個字`);
+            el.value = ''; el.style.height = 'auto';
+            const id = newId('m'), m = ui.memberId;
+            const c = await seal(chat.key, { m, x }, id);
+            lsSet('out', lsGet('out', []).concat({ id, c, m, x, at: Date.now(), salt: chat.meta.salt }));
+            const box = document.getElementById('chatMessages');
+            box.scrollTop = box.scrollHeight;
+            renderChat();
+            box.scrollTop = box.scrollHeight;
+            flushChat();
+        };
+        function dropOut(id) { lsSet('out', lsGet('out', []).filter(o => o.id !== id)); }
+        function flushChat() {
+            if (!chat.ref || !chat.meta) return;
+            lsGet('out', []).forEach(o => {
+                if (o.salt !== chat.meta.salt) return dropOut(o.id); // 聊天室已重設，舊密語的訊息不再送出
+                if (chat.sending.has(o.id)) return;
+                chat.sending.add(o.id);
+                chat.ref.child('messages/' + o.id).set({ t: firebase.database.ServerValue.TIMESTAMP, c: o.c })
+                    .then(() => dropOut(o.id))
+                    .catch(async () => {
+                        // 被拒絕也可能是上次其實已送達：查一次再決定
+                        const s = await chat.ref.child('messages/' + o.id).once('value').catch(() => null);
+                        if (s && s.exists()) dropOut(o.id);
+                        else lsSet('out', lsGet('out', []).map(x => x.id === o.id ? { ...x, fail: true } : x));
+                    })
+                    .finally(() => { chat.sending.delete(o.id); renderChat(); });
+            });
+        }
+        window.openChatActions = function(id) {
+            const m = chatSorted().find(x => x.id === id);
+            if (!m || String(window.getSelection())) return;
+            const out = lsGet('out', []).find(o => o.id === id);
+            const btn = (label, fn, cls = 'bg-paper text-jrNavy border border-stone-300') => `<button onclick="${fn}" class="w-full min-h-[48px] rounded-xl text-sm font-bold ${cls}">${label}</button>`;
+            document.getElementById('chatActionBody').innerHTML = `
+                <div class="text-xs text-slate-600 bg-paper rounded-xl p-3 max-h-32 overflow-y-auto whitespace-pre-wrap break-words">${esc(m.x)}</div>
+                ${out && out.fail ? btn('重新送出', `retryChat('${esc(id)}')`) : ''}
+                ${btn('複製文字', `copyChat('${esc(id)}')`)}
+                ${ui.isAdmin && !out ? btn('📌 置頂這則', `pinChat('${esc(id)}')`) : ''}
+                ${ui.isAdmin || m.m === ui.memberId ? btn('刪除', `deleteChat('${esc(id)}')`, 'bg-red-50 text-jrRed') : ''}
+                ${btn('取消', "closeModal('modal-chat')", 'bg-stone-100 text-slate-600')}`;
+            openModal('modal-chat');
+        };
+        window.copyChat = function(id) { const m = chatSorted().find(x => x.id === id); closeModal('modal-chat'); if (m) copyText(m.x, '已複製'); };
+        window.retryChat = function(id) { closeModal('modal-chat'); lsSet('out', lsGet('out', []).map(x => x.id === id ? { ...x, fail: false } : x)); renderChat(); flushChat(); };
+        window.deleteChat = async function(id) {
+            const m = chatSorted().find(x => x.id === id);
+            if (!m || !(ui.isAdmin || m.m === ui.memberId)) return;
+            if (m.local) { dropOut(id); closeModal('modal-chat'); return renderChat(); }
+            if (!isOnline) return showToast('刪除需要網路');
+            if (!window.confirm('確定刪除這則訊息？所有人都會看不到。')) return;
+            closeModal('modal-chat');
+            dropOut(id);
+            chat.ref.child('messages/' + id).remove().catch(() => showToast('刪除失敗'));
+        };
+        window.pinChat = async function(id) {
+            const m = chatSorted().find(x => x.id === id);
+            if (!m || !requireAdmin()) return;
+            if (!isOnline) return showToast('置頂需要網路');
+            closeModal('modal-chat');
+            chat.ref.child('pin').set({ c: await seal(chat.key, { m: m.m, x: m.x }, 'pin') }).then(() => showToast('已置頂')).catch(() => showToast('置頂失敗'));
+        };
+        window.unpinChat = function() {
+            if (!requireAdmin()) return;
+            if (!isOnline) return showToast('需要網路');
+            chat.ref.child('pin').remove().catch(() => showToast('取消失敗'));
+        };
+        window.loadOlderChat = function() { if (!chat.ref) return showToast('需要網路'); chat.limit += 200; listenMessages(); };
+        window.clearTestChat = function() {
+            if (!IS_TEST_ENV || !requireAdmin() || !chat.ref) return;
+            if (!window.confirm('清空測試聊天室和密語？正式聊天室不受影響。')) return;
+            ['msgs', 'out', 'read', 'key', 'pin'].forEach(k => lsSet(k, null));
+            chat.raw = {}; chat.msgs.clear();
+            chat.ref.remove().catch(() => showToast('清空失敗'));
+        };
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderChat(); flushChat(); } });
+
+        /* =========================================================================
          * 13. 通用 UI 工具
          * ========================================================================= */
         window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); };
@@ -3285,6 +3790,8 @@
 
         initApp();
         initV66();
+        chat.booted = true;
+        initChat();
         initOffline();
     </script>
 </body>
