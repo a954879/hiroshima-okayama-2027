@@ -104,7 +104,7 @@
                         2027 廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-semibold text-slate-500 mono">
-                        2027/05/13–05/18｜11大1小 (12人)｜v6.2
+                        2027/05/13–05/18｜11大1小 (12人)｜v6.4
                     </p>
                 </div>
                 <button onclick="openRatePrompt()" class="shrink-0 bg-paper border border-stone-300 rounded-xl px-2.5 py-1 text-right hover:bg-stone-200/70 transition">
@@ -235,7 +235,7 @@
                     </div>
                 </div>
                 <button onclick="openTabelogModal()" class="w-full bg-jrBlue hover:bg-jrNavy text-white font-black text-sm py-3 px-4 rounded-xl shadow-sm active:scale-[0.99] transition flex items-center justify-center">
-                    🔎 Tabelog 條件搜尋模板（v6.2）
+                    🔎 Tabelog 條件搜尋模板（v6.4）
                 </button>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="quickGoogleMapsNearby()" class="bg-setoTeal hover:opacity-90 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center active:scale-95 transition">
@@ -505,7 +505,7 @@
             <div class="bg-jrNavy text-white px-4 py-3 flex items-center justify-between shrink-0">
                 <div>
                     <div class="font-black text-sm flex items-center">🔎 Tabelog 條件搜尋模板</div>
-                    <div class="text-[10px] text-amber-300 mono">DOM Verified v6.2・依評分高到低排序 (SrtT=rt)</div>
+                    <div class="text-[10px] text-amber-300 mono">DOM Verified v6.4・依評分高到低排序 (SrtT=rt)</div>
                 </div>
                 <button onclick="closeModal('modal-tabelog')" class="p-1.5 rounded-full bg-white/15 hover:bg-white/25"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
@@ -874,6 +874,7 @@
         ];
 
         const TABELOG_AREAS = {
+            hiroshima_all: { group: '廣島市', name: '廣島市（全市／所有）', pcd: '34', LstPrf: 'A3401', LstAre: '', mapsCenter: '', stations: [] },
             hiroshima_station: {
                 group: '廣島市', name: '廣島站周邊', pcd: '34', LstPrf: 'A3401', LstAre: 'A340121', mapsCenter: '34.397667,132.475379',
                 stations: [
@@ -912,6 +913,203 @@
             fukuromachi: { group: '廣島市', name: '并木・袋町', pcd: '34', LstPrf: 'A3401', LstAre: 'A340114', mapsCenter: '34.3908,132.4596', stations: [{ id: '8743', name: '袋町 車站' }] },
             nakamachi: { group: '廣島市', name: '中町', pcd: '34', LstPrf: 'A3401', LstAre: 'A340115', mapsCenter: '34.3895,132.4606', stations: [] },
             otemachi: { group: '廣島市', name: '大手町・廣島市政廳前', pcd: '34', LstPrf: 'A3401', LstAre: 'A340116', mapsCenter: '34.3853,132.4553', stations: [{ id: '4868', name: '市公所前 車站' }] },
+            komachi: { group: '廣島市', name: '小町・地藏街', pcd: '34', LstPrf: 'A3401', LstAre: 'A340117', mapsCenter: '', stations: [{ id: '6256', name: '中電前 車站' }] },
+            hakushima: {
+                group: '廣島市', name: '白島', pcd: '34', LstPrf: 'A3401', LstAre: 'A340118', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '11797', name: '新白島 車站 (#11797)' },
+                    { id: '7832', name: '白島 車站 (#7832)' },
+                    { id: '4968', name: '城北 車站' },
+                    { id: '11802', name: '新白島 車站 (#11802)' },
+                    { id: '7833', name: '白島 車站 (#7833)' },
+                ]
+            },
+            tokaichimachi: {
+                group: '廣島市', name: '十日市町', pcd: '34', LstPrf: 'A3401', LstAre: 'A340119', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '6655', name: '十日市町 車站' },
+                    { id: '6778', name: '土橋 車站' },
+                    { id: '3752', name: '小網町 車站' },
+                ]
+            },
+            funairi: {
+                group: '廣島市', name: '舟入', pcd: '34', LstPrf: 'A3401', LstAre: 'A340120', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '8877', name: '舟入町 車站' },
+                    { id: '8875', name: '舟入本町 車站' },
+                    { id: '8873', name: '舟入幸町 車站' },
+                    { id: '8871', name: '舟入川口町 車站' },
+                    { id: '8879', name: '舟入南 車站' },
+                ]
+            },
+            naka_other: {
+                group: '廣島市', name: '中區其他', pcd: '34', LstPrf: 'A3401', LstAre: 'A340101', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '5807', name: '鷹野橋 車站' },
+                    { id: '7619', name: '日本紅十字會醫院前 車站' },
+                    { id: '8638', name: '廣電本社前 車站' },
+                    { id: '9829', name: '御幸橋 車站' },
+                    { id: '9096', name: '本川町 車站' },
+                    { id: '1519', name: '江波 車站' },
+                    { id: '8972', name: '別院前 車站' },
+                    { id: '6496', name: '寺町 車站' },
+                ]
+            },
+            higashi_ku: {
+                group: '廣島市', name: '東區', pcd: '34', LstPrf: 'A3401', LstAre: 'A340104', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '8970', name: '戶坂 車站' },
+                    { id: '10105', name: '矢賀 車站' },
+                    { id: '1225', name: '牛田 車站' },
+                    { id: '8867', name: '不動院前 車站' },
+                ]
+            },
+            yokogawa: {
+                group: '廣島市', name: '橫川', pcd: '34', LstPrf: 'A3401', LstAre: 'A340103', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '10426', name: '橫川 車站' },
+                    { id: '10430', name: '橫川車站 車站' },
+                    { id: '10428', name: '橫川一丁目 車站' },
+                ]
+            },
+            nishi_other: {
+                group: '廣島市', name: '西區其他', pcd: '34', LstPrf: 'A3401', LstAre: 'A340122', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '7547', name: '西廣島 車站' },
+                    { id: '5063', name: '新井口 車站' },
+                    { id: '9483', name: '三瀧 車站' },
+                    { id: '6547', name: '天滿町 車站' },
+                    { id: '2940', name: '觀音町 車站' },
+                    { id: '7393', name: '西觀音町 車站' },
+                    { id: '8718', name: '福島町 車站' },
+                    { id: '8635', name: '廣電西廣島 車站' },
+                    { id: '8230', name: '東高須 車站' },
+                    { id: '5765', name: '高須 車站' },
+                    { id: '8918', name: '古江 車站' },
+                    { id: '3424', name: '草津 車站' },
+                    { id: '3425', name: '草津南 車站' },
+                    { id: '4932', name: '商工中心入口 車站' },
+                    { id: '938', name: '井口 車站' },
+                    { id: '5406', name: '修大協創中高前 車站' },
+                ]
+            },
+            ujina: {
+                group: '廣島市', name: '宇品', pcd: '34', LstPrf: 'A3401', LstAre: 'A340102', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '3743', name: '縣醫院前 車站' },
+                    { id: '1237', name: '宇品二丁目 車站' },
+                    { id: '1234', name: '宇品三丁目 車站' },
+                    { id: '1240', name: '宇品四丁目 車站' },
+                    { id: '1231', name: '宇品五丁目 車站' },
+                    { id: '2214', name: '海岸通 車站' },
+                    { id: '10002', name: '元宇品口 車站' },
+                    { id: '8623', name: '廣島港 車站' },
+                    { id: '13933', name: 'Matsukawa Cho 車站' },
+                ]
+            },
+            minami_other: {
+                group: '廣島市', name: '南區其他', pcd: '34', LstPrf: 'A3401', LstAre: 'A340123', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '13957', name: 'Minami Machi 6 Chome Kitagawa 車站' },
+                    { id: '10837', name: '天神川 車站' },
+                    { id: '9694', name: 'Minami Machi 6 Chome Nishigawa 車站' },
+                    { id: '8629', name: '廣大附屬學校前 車站' },
+                    { id: '8395', name: '比治山下 車站' },
+                    { id: '8396', name: '比治山橋 車站' },
+                    { id: '9602', name: '南區公所前 車站' },
+                    { id: '9693', name: '皆實町二丁目 車站' },
+                ]
+            },
+            itsukaichi: {
+                group: '廣島市', name: '五日市', pcd: '34', LstPrf: 'A3401', LstAre: 'A340126', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '843', name: '五日市 車站' },
+                    { id: '8633', name: '廣電五日市 車站' },
+                    { id: '4201', name: '佐伯區公所前 車站' },
+                    { id: '10558', name: '樂樂園 車站' },
+                ]
+            },
+            saeki_other: { group: '廣島市', name: '佐伯區其他', pcd: '34', LstPrf: 'A3401', LstAre: 'A340127', mapsCenter: '', stations: [] },
+            fuchu_cho: { group: '廣島市', name: '府中町', pcd: '34', LstPrf: 'A3401', LstAre: 'A340105', mapsCenter: '', stations: [{ id: '9869', name: '向洋 車站' }] },
+            kaita_funakoshi: { group: '廣島市', name: '海田町・船越', pcd: '34', LstPrf: 'A3401', LstAre: 'A340404', mapsCenter: '', stations: [{ id: '2227', name: '海田市 車站' }] },
+            saka_yano: {
+                group: '廣島市', name: '坂町・矢野', pcd: '34', LstPrf: 'A3401', LstAre: 'A340124', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '4140', name: '小屋浦 車站' },
+                    { id: '9456', name: '水尻 車站' },
+                    { id: '4204', name: '坂 車站' },
+                    { id: '10221', name: '矢野 車站' },
+                ]
+            },
+            aki_other: {
+                group: '廣島市', name: '安藝區・安藝郡其他', pcd: '34', LstPrf: 'A3401', LstAre: 'A340125', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '5529', name: '瀨野 車站' },
+                    { id: '7070', name: '中野東 車站' },
+                    { id: '171', name: '安藝中野 車站' },
+                ]
+            },
+            asaminami: {
+                group: '廣島市', name: '安佐南區', pcd: '34', LstPrf: 'A3401', LstAre: 'A340107', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '170', name: '安藝長束 車站' },
+                    { id: '4781', name: '下祇園 車站' },
+                    { id: '8916', name: '古市橋 車站' },
+                    { id: '1864', name: '大町 車站' },
+                    { id: '9531', name: '綠井 車站' },
+                    { id: '4621', name: '七軒茶屋 車站' },
+                    { id: '7800', name: '梅林 車站' },
+                    { id: '2740', name: '上八木 車站' },
+                    { id: '3011', name: '祇園新橋北 車站' },
+                    { id: '7539', name: '西原 車站' },
+                    { id: '6994', name: '中筋 車站' },
+                    { id: '8915', name: '古市 車站' },
+                    { id: '8398', name: '毘沙門台 車站' },
+                    { id: '10166', name: '安東 車站' },
+                    { id: '2743', name: '上安 車站' },
+                    { id: '5797', name: '高取 車站' },
+                    { id: '6280', name: '長樂寺 車站' },
+                    { id: '6821', name: '伴 車站' },
+                    { id: '1838', name: '大原 車站' },
+                    { id: '6824', name: '伴中央 車站' },
+                    { id: '1777', name: '大塚 車站' },
+                    { id: '3779', name: '廣域公園前 車站' },
+                ]
+            },
+            asakita: {
+                group: '廣島市', name: '安佐北區', pcd: '34', LstPrf: 'A3401', LstAre: 'A340106', mapsCenter: '',
+                stations: [
+                    { id: '0', name: '所有' },
+                    { id: '947', name: '井原市 車站' },
+                    { id: '5042', name: '志和口 車站' },
+                    { id: '2734', name: '上三田 車站' },
+                    { id: '7106', name: '中三田 車站' },
+                    { id: '4998', name: '白木山 車站' },
+                    { id: '2830', name: '狩留家 車站' },
+                    { id: '2709', name: '上深川 車站' },
+                    { id: '7085', name: '中深川 車站' },
+                    { id: '4841', name: '下深川 車站' },
+                    { id: '3532', name: '玖村 車站' },
+                    { id: '177', name: '安藝矢口 車站' },
+                    { id: '6980', name: '中島 車站' },
+                    { id: '2560', name: '可部 車站' },
+                    { id: '11901', name: '河戸帆待川 車站' },
+                    { id: '11902', name: '安芸亀山 車站' },
+                ]
+            },
             miyajima: { group: '宮島・尾道', name: '宮島（島上）', pcd: '34', LstPrf: 'A3402', LstAre: 'A340202', mapsCenter: '34.2960,132.3198', stations: [] },
             miyajimaguchi: {
                 group: '宮島・尾道', name: '宮島口', pcd: '34', LstPrf: 'A3402', LstAre: 'A340205', mapsCenter: '34.3122,132.3033',
@@ -931,10 +1129,58 @@
                 ]
             },
             okayama_city: {
-                group: '岡山・倉敷', name: '岡山市（核心站）', pcd: '33', LstPrf: 'A3301', LstAre: 'A330101', mapsCenter: '34.6662,133.9182',
+                group: '岡山・倉敷', name: '岡山市', pcd: '33', LstPrf: 'A3301', LstAre: 'A330101', mapsCenter: '34.6662,133.9182',
                 stations: [
                     { id: '0', name: '所有' },
+                    { id: '9355', name: '萬富 車站' },
+                    { id: '5522', name: '瀨戶 車站' },
+                    { id: '4947', name: '上道 車站' },
+                    { id: '8163', name: '東岡山 車站' },
+                    { id: '5756', name: '高島 車站' },
+                    { id: '11060', name: '西川原 車站' },
                     { id: '1953', name: '岡山 車站' },
+                    { id: '10972', name: '北長瀨 車站' },
+                    { id: '7670', name: '庭瀨 車站' },
+                    { id: '4190', name: '西大寺 車站' },
+                    { id: '1774', name: '大多羅 車站' },
+                    { id: '8746', name: '福渡 車站' },
+                    { id: '5926', name: '建部 車站' },
+                    { id: '2494', name: '金川 車站' },
+                    { id: '7771', name: '野野口 車站' },
+                    { id: '9194', name: '牧山 車站' },
+                    { id: '6064', name: '玉柏 車站' },
+                    { id: '8420', name: '備前原 車站' },
+                    { id: '8994', name: '法界院 車站' },
+                    { id: '8423', name: '備前三門 車站' },
+                    { id: '5649', name: '大安寺 車站' },
+                    { id: '8405', name: '備前一宮 車站' },
+                    { id: '3265', name: '吉備津 車站' },
+                    { id: '8464', name: '備中高松 車站' },
+                    { id: '290', name: '足守 車站' },
+                    { id: '1899', name: '大元 車站' },
+                    { id: '8417', name: '備前西市 車站' },
+                    { id: '5531', name: '妹尾 車站' },
+                    { id: '8466', name: '備中箕島 車站' },
+                    { id: '8377', name: '彥崎 車站' },
+                    { id: '8408', name: '備前片岡 車站' },
+                    { id: '7867', name: '迫川 車站' },
+                    { id: '1173', name: '植松 車站' },
+                    { id: '1960', name: '岡山車站前 車站' },
+                    { id: '7388', name: '西川綠道公園 車站' },
+                    { id: '10200', name: '柳川 車站' },
+                    { id: '5037', name: '城下 車站' },
+                    { id: '3728', name: '縣廳通 車站' },
+                    { id: '4191', name: '西大寺町、岡山藝術創造劇場Harenowa前 車站' },
+                    { id: '4059', name: '小橋 車站' },
+                    { id: '6259', name: '中納言 車站' },
+                    { id: '2481', name: '門田屋敷 車站' },
+                    { id: '8347', name: '東山、岡電博物館站 車站' },
+                    { id: '10343', name: '郵局前 車站' },
+                    { id: '6078', name: '田町 車站' },
+                    { id: '5149', name: '新西大寺町筋 車站' },
+                    { id: '5651', name: '大雲寺前 車站' },
+                    { id: '11046', name: '東中央町 車站' },
+                    { id: '5469', name: '清輝橋 車站' },
                 ]
             },
             kurashiki: {
@@ -1710,15 +1956,22 @@
                     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(area.name.replace(/（.*）/, '') + ' ' + kw)}`;
                 window.open(url, '_blank', 'noopener,noreferrer');
             };
+            const fallbackMaps = () => {
+                if (area.mapsCenter) {
+                    const [la, ln] = area.mapsCenter.split(',');
+                    openMaps(la, ln);
+                } else {
+                    openMaps();
+                }
+            };
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     (pos) => openMaps(pos.coords.latitude, pos.coords.longitude),
-                    () => { const [la, ln] = area.mapsCenter.split(','); openMaps(la, ln); },
+                    fallbackMaps,
                     { timeout: 5000 }
                 );
             } else {
-                const [la, ln] = area.mapsCenter.split(',');
-                openMaps(la, ln);
+                fallbackMaps();
             }
         };
         window.copyTabelogLineShare = function() {
