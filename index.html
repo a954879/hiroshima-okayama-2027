@@ -107,7 +107,7 @@
                         2027 廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-semibold text-slate-500 mono">
-                        2027/05/13–05/18｜11大1小 (12人)｜v6.7.1
+                        2027/05/13–05/18｜11大1小 (12人)｜v6.7.2
                     </p>
                 </div>
                 <button onclick="openRatePrompt()" class="shrink-0 bg-paper border border-stone-300 rounded-xl px-2.5 py-1 text-right hover:bg-stone-200/70 transition">
@@ -515,6 +515,10 @@
             <div id="chatPanel" class="ticket-card rounded-2xl overflow-hidden flex flex-col">
                 <div id="chatGate" class="flex-1 overflow-y-auto flex flex-col items-center justify-center text-center gap-3 p-6 max-w-sm mx-auto w-full"></div>
                 <div id="chatRoom" class="hidden flex-1 min-h-0 flex flex-col">
+                    <div class="shrink-0 flex items-center justify-between gap-2 pl-4 pr-2 py-1 border-b border-stone-200">
+                        <span class="text-xs font-black text-jrNavy">🔒 12 人聊天室</span>
+                        <button id="chatExport" onclick="exportChat()" class="min-h-[36px] px-2.5 text-xs font-bold text-jrBlue disabled:opacity-50">匯出紀錄</button>
+                    </div>
                     <div id="chatPin" class="hidden flex items-start gap-2 bg-amber-50 border-b border-amber-200 px-3 py-2 text-xs font-bold text-jrNavy max-h-28 overflow-y-auto"></div>
                     <div id="chatMessages" class="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-1 bg-paper"></div>
                     <form onsubmit="event.preventDefault();sendChat()" class="flex items-end gap-2 p-2 border-t border-stone-200 bg-white">
@@ -1022,7 +1026,7 @@
         const IS_PREVIEW = window.location.hostname !== OFFICIAL_HOST;
         const DB_ROOT_PATH = IS_TEST_ENV ? 'hiroshima_trip_2027_test' : 'hiroshima_trip_2027';
         const TRIP_VERSION = '2027_v6_1_tabelog_genre'; // 與 v6.4 相同，勿改：避免新舊版同時在線時互相覆寫
-        const APP_VERSION = 'v6.7.1';
+        const APP_VERSION = 'v6.7.2';
         const SCHEMA = 65;
         const MEMBER_KEY = 'hiroshima_v65_member';
         const ADMIN_KEY = 'hiroshima_v65_admin';
@@ -3554,7 +3558,7 @@
                         offline: msg('📶', '需要網路', '第一次使用聊天室要先連上網路。'),
                         wait: msg('⏳', '連線中…', '第一次使用需要網路。'),
                         unset: msg('🔒', '聊天室還沒設定', '請管理員先設定通關密語。'),
-                        setup: msg('🔑', '設定通關密語', '至少 12 個字，可用中文。設定後不能在手冊裡更改，請先記下來，再私下告訴團員。') + `<form class="w-full space-y-2" onsubmit="event.preventDefault();setupChat()">${field('chatPass1', '通關密語')}${field('chatPass2', '再輸入一次')}<button id="chatGateBtn" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black">建立聊天室</button></form>`,
+                        setup: msg('🔑', '設定通關密語', '中文、英文、數字都可以，不限字數。設定後不能在手冊裡更改，請先記下來，再私下告訴團員。') + `<form class="w-full space-y-2" onsubmit="event.preventDefault();setupChat()">${field('chatPass1', '通關密語')}${field('chatPass2', '再輸入一次')}<button id="chatGateBtn" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black">建立聊天室</button></form>`,
                         lock: msg('🔒', '輸入通關密語', '請向管理員索取。輸入一次後，這台手機會記住。') + `<form class="w-full space-y-2" onsubmit="event.preventDefault();unlockChat()">${field('chatPass', '通關密語')}<button id="chatGateBtn" class="w-full min-h-[48px] rounded-xl bg-jrBlue text-white text-sm font-black">進入聊天室</button></form>`
                     }[mode];
                 }
@@ -3629,7 +3633,7 @@
         window.setupChat = function() {
             if (!requireAdmin()) return;
             const a = document.getElementById('chatPass1').value.normalize('NFKC').trim(), b = document.getElementById('chatPass2').value.normalize('NFKC').trim();
-            if ([...a].length < 12) return showToast('密語至少要 12 個字');
+            if (!a) return showToast('請輸入通關密語');
             if (a !== b) return showToast('兩次輸入不一樣');
             if (!isOnline) return showToast('請先連上網路');
             withGateBusy(async () => {
@@ -3730,6 +3734,41 @@
             chat.ref.child('pin').remove().catch(() => showToast('取消失敗'));
         };
         window.loadOlderChat = function() { if (!chat.ref) return showToast('需要網路'); chat.limit += 200; listenMessages(); };
+        window.exportChat = async function() {
+            const btn = document.getElementById('chatExport');
+            if (!chat.key || btn.disabled) return;
+            btn.disabled = true;
+            try {
+                // 連線時抓完整紀錄；離線時只匯出手機裡有的
+                let raw = chat.raw, full = false;
+                if (isOnline && chat.ref) {
+                    const s = await chat.ref.child('messages').once('value').catch(() => null);
+                    if (s) { raw = s.val() || {}; full = true; }
+                }
+                if (!full && !window.confirm('目前沒有網路，只能匯出這台手機裡的最近訊息。要繼續嗎？')) return;
+                let bad = 0;
+                const list = (await Promise.all(Object.entries(raw).map(async ([id, r]) => {
+                    try { const p = await unseal(chat.key, r.c, id); return { t: Number(r.t) || 0, m: String(p.m), x: String(p.x) }; } catch (e) { bad++; return null; }
+                }))).filter(Boolean).sort((a, b) => a.t - b.t);
+                if (!list.length) return showToast('還沒有訊息可以匯出');
+                const p2 = n => String(n).padStart(2, '0');
+                const lines = ['2027 廣島・岡山 6日慢遊 聊天紀錄', `共 ${list.length} 則${full ? '' : '（離線匯出，可能不完整）'}${bad ? `，另有 ${bad} 則無法解密` : ''}`, '時間以匯出的手機時區為準'];
+                let day = '';
+                list.forEach(m => {
+                    const d = new Date(m.t), dk = `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())}（${'日一二三四五六'[d.getDay()]}）`;
+                    if (dk !== day) { lines.push('', `── ${dk} ──`); day = dk; }
+                    lines.push(`${p2(d.getHours())}:${p2(d.getMinutes())}  ${memberName(m.m)}：${m.x.replace(/\n/g, '\n        ')}`);
+                });
+                const url = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/plain;charset=utf-8' }));
+                const a = document.createElement('a'), n = new Date();
+                a.href = url;
+                a.download = `hiroshima-trip-2027-chat-${n.getFullYear()}${p2(n.getMonth() + 1)}${p2(n.getDate())}.txt`;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+                showToast(`已匯出 ${list.length} 則訊息`);
+            } catch (e) { showToast('匯出失敗，請再試一次'); }
+            finally { btn.disabled = false; }
+        };
         window.clearTestChat = function() {
             if (!IS_TEST_ENV || !requireAdmin() || !chat.ref) return;
             if (!window.confirm('清空測試聊天室和密語？正式聊天室不受影響。')) return;
