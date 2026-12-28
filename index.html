@@ -106,7 +106,7 @@
                         2027 廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-semibold text-slate-500 mono">
-                        2027/05/13–05/18｜11大1小 (12人)｜v6.5.1
+                        2027/05/13–05/18｜11大1小 (12人)｜v6.5.2
                     </p>
                 </div>
                 <button onclick="openRatePrompt()" class="shrink-0 bg-paper border border-stone-300 rounded-xl px-2.5 py-1 text-right hover:bg-stone-200/70 transition">
@@ -384,14 +384,19 @@
             <div class="bg-jrNavy text-white rounded-2xl p-4 shadow-md space-y-3">
                 <div class="flex items-start justify-between gap-2">
                     <div>
-                        <span class="bg-amber-300 text-jrNavy text-[10px] font-black px-2 py-0.5 rounded-full">11 位計費大人 × ¥10,000 = ¥110,000</span>
+                        <span id="poolPlanBadge" class="inline-block bg-amber-300 text-jrNavy text-[10px] font-black px-2 py-0.5 rounded-full"></span>
                         <div class="text-[11px] text-slate-300 mt-2" id="poolRemainLabel">剩餘公費現金（池內總投入 − 公費池支出）</div>
                         <div class="text-3xl font-black mono text-amber-300" id="poolRemainJpy">¥10,000</div>
                         <div class="text-xs font-bold text-emerald-300 mono" id="poolRemainTwd">約 NT$ 2,150</div>
                     </div>
-                    <button onclick="openExpenseModal()" class="bg-stationAmber hover:opacity-90 text-white text-xs font-black px-3.5 py-2.5 rounded-xl active:scale-95 transition">
-                        ➕ 新增支出
-                    </button>
+                    <div class="flex flex-col gap-2 shrink-0">
+                        <button onclick="openExpenseModal()" class="bg-stationAmber hover:opacity-90 text-white text-xs font-black px-3.5 py-2.5 rounded-xl active:scale-95 transition">
+                            ➕ 新增支出
+                        </button>
+                        <button onclick="openTopupModal()" class="admin-only bg-setoTeal hover:opacity-90 text-white text-xs font-black px-3.5 py-2.5 rounded-xl active:scale-95 transition">
+                            ➕ 加收公費
+                        </button>
+                    </div>
                 </div>
                 <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-center">
                     <div class="bg-white/10 rounded-xl p-2">
@@ -427,11 +432,13 @@
                 <div class="flex items-start justify-between gap-2">
                     <div>
                         <h3 class="font-black text-jrNavy text-sm">公費繳交勾選板（10 個計費單位）</h3>
-                        <p class="text-[10px] text-slate-500">由管理員勾選；情侶組並排顯示、各自計算</p>
+                        <p class="text-[10px] text-slate-500">收到錢後由管理員勾選，才會算進公費</p>
                     </div>
                     <span id="poolPaidSummaryBadge" class="shrink-0 text-[10px] font-black bg-emerald-100 text-setoTeal px-2 py-0.5 rounded-full">1 / 11 人</span>
                 </div>
+                <div class="text-xs font-black text-jrNavy">第 1 次・每位大人 ¥10,000</div>
                 <div id="poolPaidGrid" class="space-y-2"></div>
+                <div id="topupContainer" class="space-y-3"></div>
             </div>
 
             <!-- 支出明細 -->
@@ -845,6 +852,32 @@
         </div>
     </div>
 
+    <!-- 加收公費 Modal -->
+    <div id="modal-topup" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-jrNavy text-base" id="topupModalTitle">加收公費</h3>
+                <button onclick="closeModal('modal-topup')" aria-label="關閉" class="p-1.5 rounded-full bg-stone-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <input type="hidden" id="topupEditId">
+            <div class="text-xs font-bold text-slate-600">每位大人加收</div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-v="10000" onclick="setTopupAmount(10000)" class="topup-chip">¥10,000</button>
+                <button type="button" data-v="5000" onclick="setTopupAmount(5000)" class="topup-chip">¥5,000</button>
+            </div>
+            <label class="block">
+                <span class="block text-[11px] font-bold text-slate-600 mb-1">其他金額 (¥)</span>
+                <input type="number" inputmode="numeric" id="topupAmount" oninput="updateTopupPreview()" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-black mono">
+            </label>
+            <input type="text" id="topupNote" placeholder="備註（選填，如：D4 晚上補收）" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold">
+            <div id="topupPreview" class="text-xs font-bold text-setoTeal"></div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-topup')" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-slate-600">取消</button>
+                <button onclick="saveTopup()" class="px-4 py-2 rounded-xl text-xs font-black bg-setoTeal text-white">儲存</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 選擇身分 Modal -->
     <div id="modal-member" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
         <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
@@ -888,7 +921,7 @@
         const IS_PREVIEW = window.location.hostname !== OFFICIAL_HOST;
         const DB_ROOT_PATH = IS_TEST_ENV ? 'hiroshima_trip_2027_test' : 'hiroshima_trip_2027';
         const TRIP_VERSION = '2027_v6_1_tabelog_genre'; // 與 v6.4 相同，勿改：避免新舊版同時在線時互相覆寫
-        const APP_VERSION = 'v6.5.1';
+        const APP_VERSION = 'v6.5.2';
         const SCHEMA = 65;
         const MEMBER_KEY = 'hiroshima_v65_member';
         const ADMIN_KEY = 'hiroshima_v65_admin';
@@ -1550,7 +1583,9 @@
                 expensesMap: asMap(p.expensesMap),
                 foodsMap: Object.keys(foods).length || isV65 ? foods : clone(DEFAULT_FOODS_MAP),
                 checklist: list.length || isV65 ? list : clone(DEFAULT_CHECKLIST),
-                checksMap: asMap(p.checksMap)
+                checksMap: asMap(p.checksMap),
+                topupsMap: asMap(p.topupsMap),
+                topupPaidMap: asMap(p.topupPaidMap)
             };
         }
         // v6.4 → v6.5 只執行一次：更新舊公告、補上新的清單項目
@@ -2373,6 +2408,120 @@
         /* =========================================================================
          * 11. 公費池與零矛盾分帳
          * ========================================================================= */
+        /* ---- 加收公費：可多次，每次各自勾選誰已繳 ---- */
+        function topupList() {
+            return Object.entries(asMap(appData.topupsMap))
+                .map(([id, t]) => ({ ...asMap(t), id, perUnit: Number(asMap(t).perUnit) || 0, paid: asMap(asMap(appData.topupPaidMap)[id]) }))
+                .filter(t => t.perUnit > 0)
+                .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        }
+        // 某人目前實際繳了多少公費（第 1 次＋所有加收）
+        function depositOf(m) {
+            const first = (m.isCustodian || appData.poolPaidMap[m.id]) ? POOL_PER_UNIT : 0;
+            return m.units * topupList().reduce((t, x) => t + (x.paid[m.id] ? x.perUnit : 0), first);
+        }
+        function renderTopups() {
+            const list = topupList();
+            const per = POOL_PER_UNIT + list.reduce((t, x) => t + x.perUnit, 0);
+            document.getElementById('poolPlanBadge').textContent = `每位大人 ¥${per.toLocaleString()} × ${TOTAL_ADULT_UNITS} 位 = 應收 ¥${(per * TOTAL_ADULT_UNITS).toLocaleString()}`;
+            document.getElementById('topupContainer').innerHTML = list.map((t, i) => {
+                const n = MEMBERS.reduce((s, m) => s + (t.paid[m.id] ? m.units : 0), 0);
+                return `<div class="border-t-2 border-stone-200 pt-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-black text-jrNavy">第 ${i + 2} 次・每位大人 ¥${t.perUnit.toLocaleString()}</div>
+                            ${t.note ? `<div class="text-[10px] text-slate-500 truncate">${esc(t.note)}</div>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <span class="text-[10px] font-black ${n === TOTAL_ADULT_UNITS ? 'bg-emerald-100 text-setoTeal' : 'bg-amber-100 text-amber-900'} px-2 py-0.5 rounded-full">${n} / ${TOTAL_ADULT_UNITS} 人</span>
+                            <button onclick="openTopupModal('${esc(t.id)}')" aria-label="修改加收" class="admin-only p-1.5 text-slate-600 hover:bg-stone-200 rounded"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                            <button onclick="deleteTopup('${esc(t.id)}')" aria-label="刪除加收" class="admin-only p-1.5 text-jrRed hover:bg-red-50 rounded"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${MEMBERS.map(m => `<label class="flex items-center justify-between gap-1 bg-paper border border-stone-200 rounded-lg px-2.5 py-2 ${m.units === 2 ? 'col-span-2' : ''} ${ui.isAdmin ? 'cursor-pointer' : ''}">
+                            <span class="flex items-center space-x-1.5 min-w-0"><input type="checkbox" ${t.paid[m.id] ? 'checked' : ''} ${ui.isAdmin ? '' : 'disabled'} onchange="toggleTopupPaid('${esc(t.id)}','${m.id}')" class="rounded text-setoTeal"><span class="text-xs font-black text-jrNavy truncate">${esc(m.name)}</span></span>
+                            <span class="mono text-[10px] shrink-0 ${t.paid[m.id] ? 'text-setoTeal font-black' : 'text-slate-500'}">¥${(t.perUnit * m.units).toLocaleString()}</span>
+                        </label>`).join('')}
+                    </div>
+                    ${n < TOTAL_ADULT_UNITS ? `<button onclick="payAllTopup('${esc(t.id)}')" class="admin-only w-full py-2 text-xs font-bold text-jrBlue bg-paper border border-stone-300 rounded-lg">全部標為已繳</button>` : ''}
+                </div>`;
+            }).join('');
+        }
+        window.openTopupModal = function(id) {
+            if (!requireAdmin()) return;
+            const t = id ? asMap(appData.topupsMap)[id] : null;
+            document.getElementById('topupEditId').value = id || '';
+            document.getElementById('topupModalTitle').textContent = t ? '修改加收公費' : '加收公費';
+            document.getElementById('topupAmount').value = t ? t.perUnit : 10000;
+            document.getElementById('topupNote').value = t ? (t.note || '') : '';
+            updateTopupPreview();
+            openModal('modal-topup');
+        };
+        window.setTopupAmount = function(n) {
+            document.getElementById('topupAmount').value = n;
+            updateTopupPreview();
+        };
+        window.updateTopupPreview = function() {
+            const v = Number(document.getElementById('topupAmount').value) || 0;
+            document.querySelectorAll('.topup-chip').forEach(b => {
+                const on = Number(b.dataset.v) === v;
+                b.className = `topup-chip py-3 rounded-xl text-sm font-black mono border-2 ${on ? 'bg-jrBlue text-white border-jrBlue' : 'bg-paper text-jrNavy border-stone-300'}`;
+            });
+            document.getElementById('topupPreview').textContent = v > 0
+                ? `全員繳清共 ¥${(v * TOTAL_ADULT_UNITS).toLocaleString()}（老ㄇ弟弟一家算 2 位，¥${(v * 2).toLocaleString()}）` : '請輸入金額';
+        };
+        window.saveTopup = function() {
+            if (!requireAdmin()) return;
+            const perUnit = Number(document.getElementById('topupAmount').value);
+            if (!Number.isInteger(perUnit) || perUnit <= 0) return showToast('請輸入正確的金額');
+            const editId = document.getElementById('topupEditId').value;
+            const prev = editId ? asMap(appData.topupsMap)[editId] : null;
+            if (editId && !prev) { closeModal('modal-topup'); return showToast('這次加收已被刪除'); }
+            const id = editId || newId('top');
+            appData.topupsMap[id] = {
+                perUnit,
+                note: document.getElementById('topupNote').value.trim(),
+                createdAt: prev ? (prev.createdAt || 0) : Date.now(),
+                createdBy: prev ? (prev.createdBy || null) : ui.memberId,
+                updatedAt: Date.now()
+            };
+            cloudWrite('topupsMap/' + id, appData.topupsMap[id], prev ? 'edit' : 'new');
+            closeModal('modal-topup');
+            renderExpenses();
+            showToast(prev ? '已更新加收金額' : '已新增，收到錢後請到勾選板勾選');
+        };
+        window.toggleTopupPaid = function(id, mid) {
+            if (!requireAdmin()) return renderExpenses();
+            if (!asMap(appData.topupPaidMap[id])[mid]) setTopupPaid(id, mid, true); else setTopupPaid(id, mid, false);
+            renderExpenses();
+        };
+        function setTopupPaid(id, mid, on) {
+            const p = asMap(appData.topupPaidMap[id]);
+            if (on) p[mid] = true; else delete p[mid];
+            appData.topupPaidMap[id] = p;
+            cloudWrite(`topupPaidMap/${id}/${mid}`, on ? true : null);
+        }
+        window.payAllTopup = function(id) {
+            if (!requireAdmin()) return;
+            if (!window.confirm('確定所有人這次都已經繳了？')) return;
+            MEMBERS.forEach(m => { if (!asMap(appData.topupPaidMap[id])[m.id]) setTopupPaid(id, m.id, true); });
+            renderExpenses();
+        };
+        window.deleteTopup = function(id) {
+            if (!requireAdmin()) return;
+            const t = topupList().find(x => x.id === id);
+            if (!t) return;
+            const got = MEMBERS.reduce((s, m) => s + (t.paid[m.id] ? m.units * t.perUnit : 0), 0);
+            if (!window.confirm(got ? `這次加收已登記收到 ¥${got.toLocaleString()}，刪除後會從公費扣除。確定刪除？` : '確定刪除這次加收？')) return;
+            delete appData.topupsMap[id];
+            delete appData.topupPaidMap[id];
+            cloudWrite('topupsMap/' + id, null, 'del');
+            cloudWrite('topupPaidMap/' + id, null);
+            renderExpenses();
+            showToast('已刪除這次加收');
+        };
+
         window.togglePoolPaid = function(id) {
             if (id === 'chiuzi') return;
             if (!requireAdmin()) return renderExpenses();
@@ -2385,10 +2534,8 @@
             const rate = Number(appData.exchangeRate) || 0.215;
             let poolIn = 0, paidUnits = 0;
             MEMBERS.forEach(m => {
-                if (m.isCustodian || appData.poolPaidMap[m.id]) {
-                    poolIn += m.units * POOL_PER_UNIT;
-                    paidUnits += m.units;
-                }
+                poolIn += depositOf(m);
+                if (m.isCustodian || appData.poolPaidMap[m.id]) paidUnits += m.units;
             });
 
             const entries = Object.entries(appData.expensesMap || {}).map(([k, v]) => ({ ...v, _key: k }));
@@ -2414,7 +2561,7 @@
             });
 
             const poolRemain = poolIn - poolSpent;
-            document.getElementById('poolRemainLabel').textContent = poolRemain < 0 ? '公費已超支（請看下方結算表補款）' : '剩餘公費現金（池內總投入 − 公費池支出）';
+            document.getElementById('poolRemainLabel').textContent = poolRemain < 0 ? '公費已超支（可加收公費，或照下方結算表補款）' : '剩餘公費現金（池內總投入 − 公費池支出）';
             document.getElementById('poolRemainJpy').className = `text-3xl font-black mono ${poolRemain < 0 ? 'text-rose-300' : 'text-amber-300'}`;
             document.getElementById('poolTotalIn').textContent = `¥${poolIn.toLocaleString()}`;
             document.getElementById('poolTotalSpent').textContent = `¥${poolSpent.toLocaleString()}`;
@@ -2455,6 +2602,7 @@
                 }
             });
             document.getElementById('poolPaidGrid').innerHTML = gridHtml;
+            renderTopups();
 
             // 支出明細
             document.getElementById('expenseCountLabel').textContent = `${entries.length} 筆`;
@@ -2482,7 +2630,7 @@
 
             // 個人應收應付淨額 & 最少轉帳筆數
             const balances = MEMBERS.map(m => {
-                const dep = (m.isCustodian || appData.poolPaidMap[m.id]) ? m.units * POOL_PER_UNIT : 0;
+                const dep = depositOf(m);
                 const adv = advById[m.id];
                 const share = shareById[m.id];
                 return { name: m.name, units: m.units, dep, adv, share, raw: dep + adv - share };
@@ -2754,11 +2902,12 @@
                 const n = Object.keys(p.expensesMap).length, f = Object.keys(p.foodsMap).length;
                 if (!window.confirm(`備份檔內有 ${n} 筆支出、${f} 間餐廳。\n匯入會覆蓋全團目前的資料，系統會先下載一份現況備份。確定匯入？`)) return;
                 exportBackupJson();
-                const next = normalizeData({ ...appData, ...p, schema: Number(p.schema) || 0 });
+                const next = normalizeData({ ...appData, topupsMap: {}, topupPaidMap: {}, ...p, schema: Number(p.schema) || 0 });
                 migrateData(next);
                 appData = next;
-                ['announcements', 'exchangeRate', 'poolPaidMap', 'expensesMap', 'foodsMap', 'checklist', 'checksMap'].forEach(k => {
-                    const v = appData[k];
+                ['announcements', 'exchangeRate', 'poolPaidMap', 'expensesMap', 'foodsMap', 'checklist', 'checksMap', 'topupsMap', 'topupPaidMap'].forEach(k => {
+                    // 用 next 而不是 appData：每次寫入都會觸發同步，appData 可能已被換掉
+                    const v = next[k];
                     cloudWrite(k, v && typeof v === 'object' && !Object.keys(v).length ? '' : v);
                 });
                 renderAll();
