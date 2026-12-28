@@ -115,7 +115,7 @@
                         2027 廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-semibold text-slate-500 mono">
-                        2027/05/13–05/18｜11大1小 (12人)｜v6.8
+                        2027/05/13–05/18｜11大1小 (12人)｜v6.8.1
                     </p>
                 </div>
                 <button onclick="openRatePrompt()" class="shrink-0 bg-paper border border-stone-300 rounded-xl px-2.5 py-1 text-right hover:bg-stone-200/70 transition">
@@ -1056,7 +1056,7 @@
         const IS_PREVIEW = window.location.hostname !== OFFICIAL_HOST;
         const DB_ROOT_PATH = IS_TEST_ENV ? 'hiroshima_trip_2027_test' : 'hiroshima_trip_2027';
         const TRIP_VERSION = '2027_v6_1_tabelog_genre'; // 與 v6.4 相同，勿改：避免新舊版同時在線時互相覆寫
-        const APP_VERSION = 'v6.8';
+        const APP_VERSION = 'v6.8.1';
         const SCHEMA = 65;
         const MEMBER_KEY = 'hiroshima_v65_member';
         const ADMIN_KEY = 'hiroshima_v65_admin';
@@ -3877,15 +3877,33 @@
 
         const itemSig = it => it ? stable([it.time || '', it.title || '', it.desc || '', it.map || '', safeArr(it.badges)]) : '';
         function curDay() { return appData.days[ui.dayIdx]; }
-        function saveDay(patch) {
-            if (!requireAdmin()) return false;
-            const d = curDay(), code = d.dayCode, had = !!asMap(appData.dayEdits)[code];
-            const rec = { title: d.title, items: clone(safeArr(d.items)), ...patch, updatedAt: Date.now(), updatedBy: ui.memberId || null };
-            if (!rec.items.length) rec.items = ''; // 空字串：雲端才會記得「整天清空」
+        /* 每次修改都把前一個狀態放進 hist（JSON 字串，最多 30 步），全團共用，換手機也能復原。
+         * base:true 代表「原始行程」：不存內容，永遠沿用程式內的版本。 */
+        const DAY_HIST_MAX = 30;
+        const dayRec = code => asMap(asMap(appData.dayEdits)[code]);
+        function dayHist(code) {
+            try { const h = JSON.parse(dayRec(code).hist || '[]'); return Array.isArray(h) ? h.filter(x => x && typeof x === 'object') : []; } catch (e) { return []; }
+        }
+        function daySnap(code) {
+            const r = dayRec(code), s = r.title ? { title: r.title, items: clone(safeArr(r.items)) } : { base: true };
+            return { ...s, act: r.act || '', by: r.updatedBy || null, at: r.at || r.updatedAt || 0 };
+        }
+        function putDay(code, s, hist) {
+            const rec = s.base ? { base: true } : { title: s.title, items: safeArr(s.items).length ? clone(s.items) : '' }; // 空字串：雲端才會記得「整天清空」
+            Object.assign(rec, { act: s.act || '', updatedBy: s.by || null, at: s.at || 0, updatedAt: Date.now(), hist: JSON.stringify(hist.slice(-DAY_HIST_MAX)) });
+            // updatedAt 是寫入時間（離線衝突時較新的優先）；at 是那一步原本發生的時間。節點不刪除，才比得出新舊
+            const had = !!asMap(appData.dayEdits)[code];
             appData.dayEdits[code] = rec;
             appData.days = buildDays(appData.dayEdits);
             cloudWrite('dayEdits/' + code, rec, had ? 'edit' : 'new');
             renderDayDetail();
+        }
+        function saveDay(patch, act = '修改行程') {
+            if (!requireAdmin()) return false;
+            const d = curDay(), code = d.dayCode;
+            const next = { title: d.title, items: safeArr(d.items), ...patch };
+            if (!patch.base && next.title === d.title && stable(next.items) === stable(safeArr(d.items))) return true; // 沒有真的改到，不佔一步
+            putDay(code, { ...next, act, by: ui.memberId, at: Date.now() }, [...dayHist(code), daySnap(code)]);
             return true;
         }
         window.toggleDayEditing = function() {
@@ -3897,24 +3915,46 @@
             const items = clone(safeArr(curDay().items)), j = i + step;
             if (j < 0 || j >= items.length) return;
             [items[i], items[j]] = [items[j], items[i]];
-            saveDay({ items });
+            saveDay({ items }, `移動「${items[j].title}」`);
         };
         window.deleteDayItem = function(i) {
             const items = clone(safeArr(curDay().items));
             if (!items[i] || !window.confirm(`確定刪除「${items[i].title}」？`)) return;
-            items.splice(i, 1);
-            if (saveDay({ items })) showToast('已刪除');
+            const [gone] = items.splice(i, 1);
+            if (saveDay({ items }, `刪除「${gone.title}」`)) showToast('已刪除，可按「上一步」救回');
         };
-        window.restoreDay = function() {
+        const stepInfo = s => `${s.by ? esc(memberName(s.by)) + ' ' : ''}${s.at ? (t => `${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`)(new Date(s.at)) : ''}`;
+        window.undoDay = function() {
             if (!requireAdmin()) return;
-            const code = curDay().dayCode;
-            if (!asMap(appData.dayEdits)[code]) return showToast('這天沒有改過');
-            if (!window.confirm(`把 ${code} 還原成手冊原本的行程？這天改過的內容會全部取消。`)) return;
-            delete appData.dayEdits[code];
-            appData.days = buildDays(appData.dayEdits);
-            cloudWrite('dayEdits/' + code, null, 'set');
-            renderDayDetail();
-            showToast('已還原');
+            const code = curDay().dayCode, h = dayHist(code), cur = daySnap(code);
+            if (!h.length) return showToast('沒有上一步了');
+            const who = cur.by && cur.by !== ui.memberId ? `（${memberName(cur.by)} 改的）` : '';
+            if (!window.confirm(`取消這一步？\n${cur.act || '修改行程'}${who}`)) return;
+            putDay(code, h[h.length - 1], h.slice(0, -1));
+            showToast('已回到上一步');
+        };
+        window.openDayHistory = function() {
+            if (!requireAdmin()) return;
+            const code = curDay().dayCode, h = dayHist(code), cur = daySnap(code);
+            const row = (s, i) => `<div class="flex items-center gap-2 rounded-xl border border-stone-200 bg-paper p-3">
+                <div class="flex-1 min-w-0"><div class="text-sm font-bold text-jrNavy break-words">${esc(s.act || '修改行程')}</div><div class="text-xs text-slate-500">${stepInfo(s)}</div></div>
+                ${i < 0 ? '<span class="text-xs font-black text-setoTeal shrink-0">目前</span>' : `<button type="button" onclick="jumpDay(${i}, ${s.at || 0})" class="shrink-0 min-h-[44px] px-3 rounded-lg text-xs font-bold bg-white border border-stone-300 text-jrBlue">回到這裡</button>`}</div>`;
+            openSheet(`<div class="space-y-2">
+                <h3 class="text-base font-black text-jrNavy">${esc(code)} 修改紀錄</h3>
+                <p class="text-xs text-slate-500">最新的在最上面，保留最近 ${DAY_HIST_MAX} 步。「回到這裡」會變成那一步剛做完的樣子，按錯可以再按「上一步」。</p>
+                ${cur.base && !cur.act ? '' : row(cur, -1)}
+                ${h.map((s, i) => s.base && !s.act ? '' : row(s, i)).reverse().join('')}
+                <div class="flex items-center gap-2 rounded-xl border border-stone-200 p-3">
+                    <div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-600">手冊原始行程</div><div class="text-xs text-slate-500">完全沒改過的樣子</div></div>
+                    ${cur.base ? '<span class="text-xs font-black text-setoTeal shrink-0">目前</span>' : '<button type="button" onclick="jumpDay(-1)" class="shrink-0 min-h-[44px] px-3 rounded-lg text-xs font-bold bg-white border border-red-200 text-jrRed">恢復原始</button>'}</div>
+                <div class="flex pt-1">${sheetBtn('關閉', "closeModal('modal-sheet')")}</div></div>`);
+        };
+        window.jumpDay = function(i, at) {
+            const code = curDay().dayCode, s = i < 0 ? { base: true } : dayHist(code)[i];
+            if (!s || (i >= 0 && (s.at || 0) !== at)) { openDayHistory(); return showToast('紀錄剛更新，請重新選擇'); }
+            if (i < 0 && !window.confirm(`把 ${code} 恢復成手冊原始行程？\n這天所有修改都會取消，按「上一步」可以救回。`)) return;
+            const ok = saveDay(s.base ? { base: true } : { title: s.title, items: safeArr(s.items) }, s.base ? '恢復原始行程' : `回到「${String(s.act || '修改行程').replace(/^回到「(.*)」$/, '$1')}」`);
+            if (ok) { closeModal('modal-sheet'); showToast('已更新，按「上一步」可以救回'); }
         };
         window.editDayTitle = function() {
             openSheet(`<form class="space-y-3" onsubmit="event.preventDefault();saveDayTitle()">
@@ -3926,7 +3966,7 @@
         window.saveDayTitle = function() {
             const title = document.getElementById('dayTitleInput').value.trim();
             if (!title) return showToast('請輸入標題');
-            if (saveDay({ title })) { closeModal('modal-sheet'); showToast('已更新標題'); }
+            if (saveDay({ title }, '改標題')) { closeModal('modal-sheet'); showToast('已更新標題'); }
         };
         window.openDayItem = function(i) {
             if (!requireAdmin()) return;
@@ -3958,14 +3998,15 @@
             const rec = { time: v('diTime'), title, desc: v('diDesc'), badges: Array.from(document.querySelectorAll('.di-badge:checked')).map(b => b.value) };
             if (m) rec.map = /^https?:\/\//i.test(m) ? m : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m);
             if (i >= 0) items[i] = rec; else items.splice(Number(document.getElementById('diPos').value), 0, rec);
-            if (saveDay({ items })) { closeModal('modal-sheet'); showToast('已儲存，全團同步'); }
+            if (saveDay({ items }, `${i >= 0 && ui.editingItem ? '修改' : '新增'}「${title}」`)) { closeModal('modal-sheet'); showToast('已儲存，全團同步'); }
         };
         function dayEditBar(d) {
-            const e = asMap(appData.dayEdits)[d.dayCode], t = e && e.updatedAt ? new Date(e.updatedAt) : null;
+            const e = dayRec(d.dayCode), t = e.title && (e.at || e.updatedAt) ? new Date(e.at || e.updatedAt) : null, n = dayHist(d.dayCode).length;
             return `<div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[11px] text-slate-500">${t ? `行程已調整・${esc(memberName(e.updatedBy))} ${t.getMonth() + 1}/${t.getDate()}` : ''}</span>
-                <span class="admin-only flex gap-1.5">
-                    ${ui.dayEditing && e ? '<button onclick="restoreDay()" class="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-red-50 text-jrRed">還原</button>' : ''}
+                <span class="admin-only flex flex-wrap gap-1.5">
+                    ${ui.dayEditing && n ? '<button onclick="undoDay()" class="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-paper border border-stone-300 text-jrNavy">↩ 上一步</button>' : ''}
+                    ${ui.dayEditing && (n || e.title) ? '<button onclick="openDayHistory()" class="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-paper border border-stone-300 text-jrNavy">修改紀錄</button>' : ''}
                     ${ui.dayEditing ? '<button onclick="editDayTitle()" class="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-paper border border-stone-300 text-jrNavy">改標題</button>' : ''}
                     <button onclick="toggleDayEditing()" class="min-h-[36px] px-3 rounded-lg text-xs font-black ${ui.dayEditing ? 'bg-setoTeal text-white' : 'bg-amber-100 text-amber-900'}">${ui.dayEditing ? '完成' : '✏️ 編輯這天'}</button>
                 </span></div>`;
