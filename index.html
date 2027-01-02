@@ -54,7 +54,17 @@
         @media (min-width: 768px) {
             body { padding-bottom: 32px; }
         }
+        /* 地圖 */
+        .map-svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+        .map-svg text { paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; }
+        .map-svg text[stroke=none] { stroke: none; }
+        .map-svg g:focus-visible { outline: 3px solid #0B4F8A; outline-offset: 2px; }
+        .food-view-btn { flex: 1; min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 900; color: #64748b; }
+        .food-view-btn[aria-pressed=true] { background: #16324F; color: #fff; }
+        .shop-btn { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #d6d3d1; background: #fff; color: #16324F; font-size: 13px; font-weight: 700; }
+        .shop-btn[aria-pressed=true] { background: #0B4F8A; border-color: #0B4F8A; color: #fff; }
         /* 大字模式 */
+        .big-text .shop-btn { font-size: 15px; }
         .big-text main .text-\[9px\], .big-text main .text-\[10px\], .big-text .modal-backdrop .text-\[10px\] { font-size: 13px !important; line-height: 1.45 !important; }
         .big-text main .text-\[11px\], .big-text .modal-backdrop .text-\[11px\] { font-size: 14.5px !important; line-height: 1.5 !important; }
         .big-text main .text-xs, .big-text .modal-backdrop .text-xs { font-size: 16px !important; line-height: 1.55 !important; }
@@ -115,7 +125,7 @@
                         2027 廣島・岡山 6日慢遊
                     </h1>
                     <p class="text-[11px] font-semibold text-slate-500 mono">
-                        2027/05/13–05/18｜11大1小 (12人)｜v6.8.1
+                        2027/05/13–05/18｜11大1小 (12人)｜v7.0
                     </p>
                 </div>
                 <button onclick="openRatePrompt()" class="shrink-0 bg-paper border border-stone-300 rounded-xl px-2.5 py-1 text-right hover:bg-stone-200/70 transition">
@@ -249,6 +259,27 @@
 
         <!-- ==================== 分頁二：美食探索 (food) ==================== -->
         <section id="tab-food" class="tab-panel hidden space-y-4">
+            <div class="ticket-card rounded-2xl p-1 flex gap-1">
+                <button class="food-view-btn" data-v="food" aria-pressed="true" onclick="setFoodView('food')">🍜 美食</button>
+                <button class="food-view-btn" data-v="shop" aria-pressed="false" onclick="setFoodView('shop')">🛍️ 逛街</button>
+            </div>
+            <div id="shopMain" class="hidden ticket-card rounded-2xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-black text-jrNavy text-base">🛍️ 逛街地圖</h2>
+                    <button onclick="openShopForm()" class="admin-only shrink-0 min-h-[40px] px-3 rounded-xl bg-jrBlue text-white text-xs font-black">新增店家</button>
+                </div>
+                <input type="search" id="shopSearch" oninput="onShopSearch(this.value)" placeholder="搜尋店名，例如 大創、松本清" aria-label="搜尋店名" class="w-full rounded-xl border border-stone-300 bg-paper px-3 py-2.5 text-base">
+                <div id="shopCats" class="flex flex-wrap gap-1.5"></div>
+                <div id="shopAreas" class="flex gap-1.5"></div>
+                <div id="shopMap"></div>
+                <div>
+                    <div id="shopMsg" class="text-xs text-slate-600 pb-1" aria-live="polite"></div>
+                    <div id="shopList" class="border-t border-stone-200"></div>
+                </div>
+                <button id="shopRestore" onclick="restoreShops()" class="admin-only hidden min-h-[40px] text-xs font-bold text-jrBlue">還原移除的店</button>
+                <p class="text-[11px] text-slate-500 leading-relaxed">營業時間是 2027/1/2 查的，可能會變，出發前請點 🗺️ 再確認。地圖是示意圖，位置參考：國土地理院地圖。</p>
+            </div>
+            <div id="foodMain" class="space-y-4">
 
             <!-- 核心主入口卡片 -->
             <div class="ticket-card rounded-2xl p-4 space-y-3 border-t-4 border-t-jrBlue">
@@ -317,6 +348,7 @@
 
             <!-- 口袋名單卡片容器 -->
             <div id="foodListContainer" class="space-y-3"></div>
+            </div>
         </section>
 
         <!-- ==================== 分頁三：交通票券試算 (transit) ==================== -->
@@ -607,6 +639,8 @@
                         <div id="tbStationControl"></div>
                     </div>
                 </div>
+
+                <div id="foodMapBox" class="bg-paper rounded-xl border border-stone-200 p-2.5"></div>
 
                 <!-- 3. 菜系分類兩層設計 -->
                 <div class="space-y-2">
@@ -1056,7 +1090,7 @@
         const IS_PREVIEW = window.location.hostname !== OFFICIAL_HOST;
         const DB_ROOT_PATH = IS_TEST_ENV ? 'hiroshima_trip_2027_test' : 'hiroshima_trip_2027';
         const TRIP_VERSION = '2027_v6_1_tabelog_genre'; // 與 v6.4 相同，勿改：避免新舊版同時在線時互相覆寫
-        const APP_VERSION = 'v6.8.1';
+        const APP_VERSION = 'v7.0';
         const SCHEMA = 65;
         const MEMBER_KEY = 'hiroshima_v65_member';
         const ADMIN_KEY = 'hiroshima_v65_admin';
@@ -1740,6 +1774,8 @@
                 topupPaidMap: asMap(p.topupPaidMap),
                 pollsMap: asMap(p.pollsMap),
                 pollVotes: asMap(p.pollVotes),
+                shopsMap: asMap(p.shopsMap),
+                shopWants: asMap(p.shopWants),
                 chatHint: typeof p.chatHint === 'string' ? p.chatHint.slice(0, 60) : ''
             };
         }
@@ -2066,6 +2102,7 @@
             renderFoodTags();
             renderFoodList();
             renderPolls();
+            renderShops();
             renderTransit();
             renderExpenses();
             renderChecklist();
@@ -2371,6 +2408,7 @@
         }
 
         window.updateTabelogPreview = function() {
+            renderFoodMap();
             const isMob = isMobileTabelogClient();
             const hint = document.getElementById('tbUrlModeHint');
             if (hint) hint.textContent = isMob ? '目前偵測：手機版（附帶 genre_name 參數）' : '目前偵測：電腦版（不帶 genre_name，避免退回綜合查詢）';
@@ -3066,10 +3104,10 @@
                 const n = Object.keys(p.expensesMap).length, f = Object.keys(p.foodsMap).length;
                 if (!window.confirm(`備份檔內有 ${n} 筆支出、${f} 間餐廳。\n匯入會覆蓋全團目前的資料，系統會先下載一份現況備份。確定匯入？`)) return;
                 exportBackupJson();
-                const next = normalizeData({ ...appData, topupsMap: {}, topupPaidMap: {}, pollsMap: {}, pollVotes: {}, dayEdits: {}, ...p, priv: appData.priv, schema: Number(p.schema) || 0 });
+                const next = normalizeData({ ...appData, topupsMap: {}, topupPaidMap: {}, pollsMap: {}, pollVotes: {}, dayEdits: {}, shopsMap: {}, shopWants: {}, ...p, priv: appData.priv, schema: Number(p.schema) || 0 });
                 migrateData(next);
                 appData = next;
-                ['announcements', 'exchangeRate', 'poolPaidMap', 'expensesMap', 'foodsMap', 'checklist', 'checksMap', 'topupsMap', 'topupPaidMap', 'pollsMap', 'pollVotes', 'chatHint', 'dayEdits'].forEach(k => {
+                ['announcements', 'exchangeRate', 'poolPaidMap', 'expensesMap', 'foodsMap', 'checklist', 'checksMap', 'topupsMap', 'topupPaidMap', 'pollsMap', 'pollVotes', 'chatHint', 'dayEdits', 'shopsMap', 'shopWants'].forEach(k => {
                     // 用 next 而不是 appData：每次寫入都會觸發同步，appData 可能已被換掉
                     const v = next[k];
                     cloudWrite(k, v && typeof v === 'object' && !Object.keys(v).length ? '' : v);
@@ -4301,6 +4339,357 @@
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 60000);
             showToast('已下載');
+        };
+
+        /* =========================================================================
+         * 22. 美食地區簡圖與逛街地圖（v7.0）
+         * 位置是對著國土地理院地圖描的示意圖，座標單位為該圖的像素。
+         * ========================================================================= */
+        const MAP_C = { water: '#BCD7EE', road: '#D8D4CB', rail: '#8A94A3', ink: '#1B2A41', mute: '#64748B', on: '#1D5FA8', hotel: '#D85A30' };
+        const mRoad = (d, w, c) => `<path d="${d}" fill="none" stroke="${c || MAP_C.road}" stroke-width="${w}" stroke-linejoin="round"/>`;
+        const mRail = (d, w = 7) => `<path d="${d}" fill="none" stroke="${MAP_C.rail}" stroke-width="${w}" stroke-dasharray="${w * 2.3} ${w * 1.3}"/>`;
+        const mText = (x, y, t, size, a = 'middle', c = MAP_C.mute, b = 500) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="${size}" fill="${c}" font-weight="${b}">${esc(t)}</text>`;
+        const mSpot = (x, y, t, size, dx, dy, a) => `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" rx="3" fill="${MAP_C.mute}"/>` + mText(x + dx, y + dy, t, size, a);
+        const mHotel = (x, y, size, dy, a = 'middle', dx = 0) => `<circle cx="${x}" cy="${y}" r="${size * .68}" fill="${MAP_C.hotel}"/><circle cx="${x}" cy="${y}" r="${size * .25}" fill="#fff"/>` + mText(x + dx, y + dy, '你們的飯店', size, a, MAP_C.ink, 700);
+
+        /* ---------- 美食地區 ---------- */
+        // mpp：每單位幾公尺；pts：[代號, 名稱, x, y, 說明, 標籤位置]
+        const FOOD_MAPS = {
+            hiroshima: {
+                view: '385 205 708 482', mpp: 4.53, hotel: [1025, 452], hotelName: '廣島飯店',
+                bg: () => [[26, 'M640 100 C600 125 545 130 515 165 C490 200 500 240 512 290 C522 330 526 350 525 372 C520 400 490 425 474 470 C455 520 438 570 420 620 C400 690 405 740 395 800'],
+                    [18, 'M527 372 C545 395 560 420 561 455 C562 500 555 540 530 570 C500 605 480 640 478 690 C480 730 500 760 505 800'],
+                    [22, 'M868 140 C835 175 833 200 848 240 C870 285 893 315 892 352 C890 400 868 430 867 480 C866 530 885 570 880 615 C865 690 815 740 760 800'],
+                    [20, 'M893 345 C925 375 960 395 985 440 C1000 480 1020 525 1070 550 C1110 565 1150 575 1200 600']].map(r => mRoad(r[1], r[0], MAP_C.water)).join('')
+                    + mRail('M815 130 C860 190 890 260 985 350 C1030 385 1070 395 1110 405', 5)
+                    + mRoad('M380 345 L425 355 L540 380 L628 405 L755 440 L900 470 L975 365 M628 405 L605 490 L566 690', 5)
+                    + mSpot(668, 247, '廣島城', 23, 0, -16) + mSpot(548, 408, '原爆圓頂', 23, -15, 30, 'end') + mSpot(845, 284, '縮景園', 23, -16, 8, 'end') + mSpot(985, 345, '廣島站', 23, 16, -8, 'start')
+                    + mHotel(1025, 452, 23, 48, 'end', 58),
+                pts: [
+                    ['hiroshima_station', '廣島站周邊', 955, 385, '車站大樓和周邊，離飯店最近', [10, 72, 'end']],
+                    ['hatchobori', '八丁堀・幟町', 765, 415, '百貨公司集中區，餐廳和居酒屋都多'],
+                    ['tatemachi', '立町', 700, 447, '在八丁堀和本通之間，逛街順路', [-8, -66, 'middle']],
+                    ['hondori', '廣島本通', 648, 462, '有屋頂的商店街，下雨也好走', [-28, 12, 'end']],
+                    ['kamiyacho', '神谷町・元町', 606, 385, '百貨和地下街，離原爆圓頂最近'],
+                    ['fukuromachi', '并木・袋町', 680, 497, '小店和咖啡店多，適合下午', [-55, 21, 'end']],
+                    ['nakamachi', '中町', 652, 535, '靠近和平大道', [-34, 13, 'end']],
+                    ['nagarekawa', '流川', 758, 500, '市中心最大的夜生活區，居酒屋很多', [0, 96, 'middle']],
+                    ['yagenbori', '薬研堀', 802, 530, '流川隔壁，晚上很熱鬧。往南是成人店區，帶小孩走北側', [0, 96, 'middle']],
+                    ['komachi', '小町・地藏街', 624, 592, '離鬧區稍遠，比較安靜', [31, 12, 'start']],
+                    ['otemachi', '大手町・市政廳前', 566, 628, '市政廳一帶', [34, 32, 'start']],
+                    ['tokaichimachi', '十日市町', 425, 355, '原爆圓頂往西，過河就到', [-28, -40, 'start']]
+                ]
+            },
+            okayama: {
+                view: '270 205 590 470', mpp: 3.93, hotel: [408, 350], hotelName: '岡山飯店', station: true,
+                bg: () => mRoad('M645 200 C648 250 645 290 660 325 C680 360 720 355 752 385 C785 415 785 470 752 510 C710 550 680 590 660 640 C645 680 630 710 620 740', 30, MAP_C.water)
+                    + mRoad('M690 245 C740 265 785 310 797 360 C803 400 800 440 785 475', 14, MAP_C.water) + mRoad('M424 190 L424 700', 5, MAP_C.water)
+                    + mRail('M385 190 C365 250 340 330 313 385 C295 420 280 430 255 445', 6) + mRoad('M340 385 L600 380 L602 590', 6) + mRoad('M503 383 L503 700', 6)
+                    + mSpot(313, 372, '岡山站', 20, -14, 30, 'middle') + mSpot(725, 440, '岡山城', 20, 0, 32) + mSpot(735, 318, '後樂園', 20, 0, -15)
+                    + mHotel(408, 350, 20, -22),
+                pts: [
+                    ['1953', '岡山站', 352, 392, '離飯店很近，居酒屋和連鎖店多', [-6, 52, 'middle']],
+                    ['7388', '西川綠道公園', 438, 385, '水邊綠道旁的小店，就在飯店附近', [-6, 52, 'middle']],
+                    ['10200', '柳川', 503, 383, '車站和岡山城中間', [0, -34, 'middle']],
+                    ['5037', '城下', 600, 380, '去岡山城、後樂園的電車站', [0, -34, 'middle']],
+                    ['3728', '縣廳通', 602, 450, '表町商店街旁', [-32, 11, 'end']],
+                    ['10343', '郵局前', 503, 465, '從 AEON 往東走', [-32, 11, 'end']],
+                    ['6078', '田町', 503, 570, '岡山最大的夜生活區，居酒屋多', [-32, 11, 'end']],
+                    ['4191', '西大寺町', 603, 540, '表町商店街南段', [-6, 52, 'middle']]
+                ]
+            },
+            wide: {
+                view: '-130 265 1390 585',
+                bg: () => `<path d="M-130 690 L-60 672 L30 630 L82 650 L92 720 L172 765 L262 702 L392 655 L510 615 L610 602 L700 562 L762 548 L852 512 L962 482 L1062 470 L1260 430 L1260 860 L-130 860 Z" fill="${MAP_C.water}"/>`
+                    + mRail('M-120 655 L65 602 L240 590 L505 604 L588 596 L760 528 L1009 430 L1116 368 L1260 330', 9)
+                    + [['廣島', 65, 602], ['岡山', 1116, 368]].map(h => `<circle cx="${h[1]}" cy="${h[2]}" r="30" fill="${MAP_C.hotel}"/><circle cx="${h[1]}" cy="${h[2]}" r="11" fill="#fff"/>` + mText(h[1], h[2] - 48, h[0] + '（住宿）', 42, 'middle', MAP_C.ink, 700)).join(''),
+                big: 1.9,
+                pts: [
+                    ['miyajima', '宮島', -48, 740, '要搭渡輪，傍晚後店家很早關', [44, 16, 'start']],
+                    ['miyajimaguchi', '宮島口', -62, 668, '渡輪碼頭這一側，等船時可以吃', [0, -52, 'start']],
+                    ['onomichi', '尾道', 588, 599, '從廣島搭新幹線轉 JR，以拉麵出名', [0, 88, 'middle']],
+                    ['kurashiki', '倉敷', 1009, 430, '從岡山搭 JR，美觀地區一帶', [0, 92, 'middle']]
+                ]
+            }
+        };
+        // 不在簡圖裡的地區，只說往哪個方向
+        const FOOD_FAR = { hakushima: '廣島城北邊', funairi: '市區西南邊', naka_other: '市中心外圍', higashi_ku: '車站北邊、東邊', yokogawa: '市區西北邊', nishi_other: '市區西邊', ujina: '市區南邊的廣島港一帶', minami_other: '車站南邊到港口', itsukaichi: '西邊，往宮島的路上', saeki_other: '西邊的郊區', fuchu_cho: '車站東邊', kaita_funakoshi: '車站東邊', saka_yano: '東南邊的海岸', aki_other: '東邊的郊區', asaminami: '北邊的郊區', asakita: '北邊的山區' };
+        const foodMapOf = k => k === 'okayama_city' ? 'okayama' : FOOD_MAPS.wide.pts.some(p => p[0] === k) ? 'wide' : 'hiroshima';
+        const mDist = (m, a) => { const d = Math.hypot(a[0] - m.hotel[0], a[1] - m.hotel[1]) * m.mpp; return d < 950 ? Math.round(d / 50) * 50 + ' 公尺' : (d / 1000).toFixed(1) + ' 公里'; };
+        function renderFoodMap() {
+            const box = document.getElementById('foodMapBox');
+            if (!box) return;
+            const key = foodMapOf(ui.tb.areaKey), m = FOOD_MAPS[key], z = m.big || (key === 'okayama' ? .84 : 1);
+            const cur = key === 'okayama' ? ui.tb.stationId : ui.tb.areaKey, sel = m.pts.find(p => p[0] === cur);
+            const dots = m.pts.map((p, i) => `<g><circle cx="${p[2]}" cy="${p[3]}" r="${20 * z}" fill="${p === sel ? MAP_C.on : '#fff'}" stroke="${p === sel ? MAP_C.on : MAP_C.mute}" stroke-width="${2.5 * z}"/><text x="${p[2]}" y="${p[3] + 8.3 * z}" text-anchor="middle" font-size="${23 * z}" font-weight="700" stroke="none" fill="${p === sel ? '#fff' : MAP_C.ink}">${i + 1}</text></g>`).join('');
+            let over = '';
+            if (sel) {
+                const t = sel[5] || [0, -66, 'middle'];
+                over = (m.hotel ? `<line x1="${m.hotel[0]}" y1="${m.hotel[1]}" x2="${sel[2]}" y2="${sel[3]}" stroke="${MAP_C.on}" stroke-width="${4 * z}" stroke-dasharray="${4 * z} ${10 * z}" stroke-linecap="round"/>` : '')
+                    + `<circle cx="${sel[2]}" cy="${sel[3]}" r="${54 * z}" fill="${MAP_C.on}" fill-opacity=".2"/>`;
+                over = [over, mText(sel[2] + t[0], sel[3] + t[1], sel[1], 33 * z, t[2], MAP_C.on, 700)];
+            } else over = ['', ''];
+            const area = TABELOG_AREAS[ui.tb.areaKey] || {}, far = FOOD_FAR[ui.tb.areaKey];
+            const st = key === 'okayama' && !sel && ui.tb.stationId !== '0' ? (area.stations || []).find(s => s.id === ui.tb.stationId) : null;
+            const title = sel ? sel[1] : st ? st.name : area.name;
+            const text = sel ? sel[4] : far ? `在${far}，不在這張圖裡` : st ? '離市中心較遠，不在這張圖裡' : key === 'okayama' ? '點數字可以只找那一站附近' : '點數字選一個地區';
+            const q = key === 'okayama' ? (sel || st ? title.replace(' 車站', '') + '駅 岡山' : '岡山駅') : (MAPS_AREA_NAMES[ui.tb.areaKey] || title);
+            box.innerHTML = `<svg viewBox="${m.view}" class="map-svg" role="group" aria-label="地區示意圖" onclick="tapFoodMap(event)">${m.bg()}${over[0]}${dots}${over[1]}</svg>
+                <div class="flex items-start justify-between gap-2 pt-2" aria-live="polite">
+                    <div class="min-w-0"><div class="text-sm font-black text-jrNavy">${esc(title)}${sel && m.hotel ? `<span class="text-[11px] font-semibold text-slate-500 ml-1.5">離飯店直線約 ${mDist(m, [sel[2], sel[3]])}</span>` : ''}</div>
+                    <div class="text-xs text-slate-600 leading-relaxed">${esc(text)}</div></div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer" class="shrink-0 min-h-[40px] flex items-center px-2.5 rounded-lg text-[11px] font-bold bg-white border border-stone-300 text-jrBlue">Google 地圖</a>
+                </div>
+                <div class="text-[10px] text-slate-500 pt-1">示意圖，標的是大概位置。位置參考：國土地理院地圖</div>`;
+        }
+        function svgPoint(e) {
+            const svg = e.currentTarget, p = svg.createSVGPoint();
+            p.x = e.clientX; p.y = e.clientY;
+            return p.matrixTransform(svg.getScreenCTM().inverse());
+        }
+        window.tapFoodMap = function(e) {
+            const key = foodMapOf(ui.tb.areaKey), m = FOOD_MAPS[key], q = svgPoint(e);
+            const best = m.pts.map(p => [Math.hypot(p[2] - q.x, p[3] - q.y), p]).sort((a, b) => a[0] - b[0])[0];
+            if (best[0] > 60 * (m.big || 1)) return;
+            if (key === 'okayama') ui.tb.stationId = best[1][0];
+            else { ui.tb.areaKey = best[1][0]; ui.tb.stationId = '0'; document.getElementById('tbAreaSelect').value = ui.tb.areaKey; }
+            renderTbStationControl();
+            updateTabelogPreview();
+        };
+
+        /* ---------- 逛街地圖 ---------- */
+        const SHOP_CATS = ['全部', '想去', '唐吉訶德', '藥妝', '電器', '衣服', '生活雜貨', '百貨商場', '超市', '動漫扭蛋'];
+        // 品牌：顯示名稱（照招牌）、地圖上的短名、日文店名、分類、搜尋別名
+        const BRANDS = {
+            donki: ['唐吉訶德', '', 'ドン・キホーテ', '唐吉訶德 藥妝', 'donki don quijote 驚安 激安 唐吉軻德 唐吉柯德'],
+            matsukiyo: ['松本清', '', 'マツモトキヨシ', '藥妝', 'matsukiyo matsumoto kiyoshi 松清'],
+            cocokara: ['Cocokara Fine', 'Cocokara', 'ココカラファイン', '藥妝', '可可拉'],
+            sundrug: ['SunDrug', '', 'サンドラッグ', '藥妝', '尚都樂客'],
+            wants: ['Wants', '', 'ウォンツ', '藥妝', ''],
+            aeondrug: ['AEON 藥妝', '', 'イオンスタイル岡山', '藥妝', '永旺'],
+            bic: ['Bic Camera', '', 'ビックカメラ', '電器 藥妝 動漫扭蛋', 'biccamera 必酷 比酷'],
+            yamada: ['Yamada 電機', 'Yamada', 'ヤマダデンキ 広島本店', '電器', '山田電機 labi'],
+            edion: ['EDION', '', 'エディオン', '電器', '愛電王'],
+            uniqlo: ['UNIQLO', '', 'ユニクロ', '衣服', '優衣庫 優衣酷'],
+            gu: ['GU', '', 'ジーユー', '衣服', ''],
+            fast: ['ZARA、H&M、GAP', 'ZARA、H&M', 'ZARA', '衣服', ''],
+            abc: ['ABC-MART', '', 'ABCマート', '衣服', 'abcmart 鞋子 鞋'],
+            select: ['并木通的小店', '小店', '並木通り', '衣服', '並木通 選物'],
+            muji: ['無印良品', '', '無印良品', '生活雜貨 衣服', 'muji'],
+            daiso: ['大創 DAISO', '大創', 'ダイソー', '生活雜貨', '百元 100元 百圓'],
+            stdp: ['Standard Products', 'Standard P.', 'Standard Products', '生活雜貨', '大創 daiso'],
+            seria: ['Seria 百元店', 'Seria', 'セリア', '生活雜貨', '100元 百圓'],
+            watts: ['Watts 百元店', 'Watts', 'ワッツ', '生活雜貨', '100元 百圓'],
+            coins: ['3COINS', '', '3COINS', '生活雜貨', '三枚硬幣 三百元'],
+            hands: ['Hands', '', 'ハンズ', '生活雜貨', '東急手 台隆手創 tokyu'],
+            loft: ['Loft', '', 'ロフト', '生活雜貨', '樂夫特'],
+            nitori: ['NITORI 宜得利', '宜得利', 'ニトリ デコホーム', '生活雜貨', ''],
+            ikea: ['IKEA', '', 'IKEA岡山', '生活雜貨', '宜家'],
+            sogo: ['SOGO 百貨', 'SOGO', 'そごう広島店', '百貨商場', '崇光'],
+            parco: ['PARCO', '', '広島PARCO', '百貨商場', '巴而可'],
+            fukuya: ['福屋', '', '福屋', '百貨商場', 'fukuya'],
+            mitsukoshi: ['三越', '', '広島三越', '百貨商場', 'mitsukoshi'],
+            takashimaya: ['高島屋', '', '岡山高島屋', '百貨商場', 'takashimaya'],
+            minamoa: ['minamoa', '', 'minamoa 広島駅', '百貨商場', '車站大樓'],
+            ekie: ['ekie', '', 'ekie 広島駅', '百貨商場', '伴手禮 土產'],
+            aeon: ['AEON Mall', 'AEON', 'イオンモール岡山', '百貨商場', '永旺'],
+            ichiban: ['一番街、Sunste', '一番街', '岡山一番街', '百貨商場', '地下街 土產 伴手禮'],
+            yume: ['Yume Mart', '', 'ゆめマート', '超市', 'youme'],
+            yours: ['Yours', '', 'ユアーズ', '超市', ''],
+            avance: ['Avance', '', 'アバンセ', '超市', ''],
+            nichiee: ['Nichiee', '', 'ニチエー', '超市', ''],
+            happies: ['Happies', '', '天満屋ハピーズ', '超市', ''],
+            aeonfood: ['AEON 超市', '', 'イオンスタイル岡山', '超市', '永旺'],
+            animate: ['animate', '', 'アニメイト', '動漫扭蛋', '安利美特 動漫'],
+            gasha: ['扭蛋專門店', '扭蛋', 'ガシャポン', '動漫扭蛋', 'gashapon 轉蛋'],
+            cpla: ['扭蛋 C-pla', '扭蛋', 'シープラ', '動漫扭蛋', 'cpla 轉蛋 gashapon'],
+            pokemon: ['寶可夢中心', '', 'ポケモンセンターヒロシマ', '動漫扭蛋', 'pokemon 神奇寶貝'],
+            disney: ['迪士尼商店', '迪士尼', 'ディズニーストア', '動漫扭蛋', 'disney'],
+            sanrio: ['三麗鷗', '', 'サンリオ', '動漫扭蛋', 'sanrio hellokitty 凱蒂貓']
+        };
+        // 地點：[代號, 地圖名稱, 日文, x, y, 標籤dx, dy, 對齊, 時間, 裡面的店 [品牌, 時間, 樓層或說明]]
+        const SHOP_AREAS = [
+            {
+                name: '廣島市中心', view: '185 85 900 610', hotel: null,
+                bg: () => mRoad('M150 130 L410 212 L890 350 L1100 395', 16) + mRoad('M455 60 L410 212 L262 720', 16) + mRoad('M890 350 L862 520 L800 720', 12) + mRoad('M392 374 L560 424 L790 488', 12, '#B9D3EC')
+                    + mText(600, 236, '電車大道', 22) + mText(1070, 345, '往廣島站', 22, 'end') + mText(205, 300, '往原爆圓頂', 22, 'start'),
+                places: [
+                    ['pacela', 'PACELA', 'パセーラ', 292, 112, 22, 10, 'start', '10:00–19:30', [['yamada', '10:00–21:00', '1–6 樓，2026 年 11 月新開']]],
+                    ['sogo', 'SOGO', 'そごう広島店', 392, 165, 24, 9, 'start', '10:00–19:30', [['sogo', '10:00–19:30', '邊改裝邊營業'], ['loft', '約 10:00–19:30', '']]],
+                    ['edion', 'EDION 本店', '広島本店', 330, 222, -20, 9, 'end', '10:00–20:00', [['edion', '10:00–20:00', '']]],
+                    ['sunmall', 'Sunmall', '紙屋町サンモール', 326, 322, 22, 9, 'start', '10:30–20:00', [['uniqlo', '10:30–20:00', '2 樓'], ['gu', '10:30–20:00', '1 樓'], ['nitori', '10:30–20:00', '3 樓，小型店'], ['sundrug', '10:30–20:00', ''], ['yume', '10:30–22:00', '地下樓，週日到 21:00']]],
+                    ['animate', 'animate 大樓', '広島', 250, 400, -52, 44, 'start', '10:00–20:00', [['animate', '10:00–20:00', '平日 11:00 開'], ['gasha', '10:00–20:00', '1 樓，約 300 台，平日 11:00 開']]],
+                    ['hondori', '本通商店街', '広島本通', 590, 434, 70, -28, 'end', '依各店', [['cocokara', '9:00–22:30', '和松本清同集團'], ['wants', '9:00–22:00', ''], ['sundrug', '約 9:30–21:00', ''], ['coins', '10:00–20:30', ''], ['stdp', '10:00–21:00', '大創的質感品牌']]],
+                    ['livi', 'LIVI', 'LIVI広島本通店', 457, 472, 0, 44, 'middle', '9:00–22:00', [['yours', '9:00–22:00', '平日到 22:30']]],
+                    ['kinza', '金座街', '広島金座街店', 778, 420, -20, 2, 'end', '依各店', [['matsukiyo', '約 10:00–21:00', ''], ['daiso', '9:30–21:00', '']]],
+                    ['parco', 'PARCO', '広島PARCO', 800, 520, 26, 9, 'start', '10:00–20:30', [['parco', '10:00–20:30', '年輕品牌'], ['muji', '10:00–20:30', '新館 7–8 樓'], ['cpla', '10:00–20:30', '本館 8 樓，約 770 台']]],
+                    ['fukuya', '福屋', '八丁堀本店', 850, 385, -4, -26, 'middle', '10:30–19:30', [['fukuya', '10:30–19:30', '地下樓買廣島名產']]],
+                    ['mitsukoshi', '三越', '広島三越店', 958, 425, 0, 46, 'middle', '10:30–19:30', [['mitsukoshi', '10:30–19:30', ''], ['daiso', '10:30–19:30', '7 樓，大型店']]],
+                    ['donki', '八丁堀店', '広島八丁堀店', 799, 612, 26, 9, 'start', '10:00–隔天 5:00', [['donki', '10:00–隔天 5:00', '開到清晨，留到最後']]],
+                    ['donkiw', '八丁堀西店', '八丁堀西店', 782, 268, 0, -28, 'middle', '9:00–23:45', [['donki', '9:00–23:45', '']]],
+                    ['namiki', '并木通', '広島', 640, 606, 0, 44, 'middle', '依各店', [['select', '依各店', '選物店和咖啡店']]]
+                ]
+            },
+            {
+                name: '廣島站', view: '380 15 660 625', hotel: [790, 560, 48],
+                bg: () => mRoad('M250 240 L440 312 L600 420 L700 590 L760 760', 70, MAP_C.water) + mRail('M560 10 L800 168 L1060 395') + mRoad('M470 175 L690 300 L722 510', 14) + mText(1025, 130, '北口（新幹線）', 22, 'end') + mText(425, 130, '南口', 22),
+                places: [
+                    ['bic', '廣島站前店', '広島駅前店', 622, 338, 0, 46, 'middle', '10:00–20:00', [['bic', '10:00–20:00', '也賣藥、酒和玩具']]],
+                    ['minamoa', 'minamoa', 'minamoa', 612, 190, -24, 6, 'end', '10:00–20:00', [['minamoa', '10:00–20:00', '車站大樓'], ['uniqlo', '10:00–20:00', '5 樓'], ['muji', '10:00–20:00', '3 樓'], ['hands', '10:00–20:00', '5 樓'], ['coins', '10:00–20:00', '4 樓'], ['abc', '10:00–20:00', '賣鞋'], ['disney', '10:00–20:00', ''], ['cocokara', '8:00–21:00', '地下 1 樓，和松本清同集團'], ['watts', '7:30–21:00', '地下 1 樓'], ['avance', '7:30–22:00', '2 樓']]],
+                    ['ekie', 'ekie', 'ekie', 705, 80, 24, 6, 'start', '10:00–21:00', [['ekie', '8:00–21:00', '伴手禮在 2 樓'], ['pokemon', '10:00–20:00', '2 樓'], ['matsukiyo', '8:00–22:00', '1 樓'], ['yours', '7:30–22:00', '1 樓']]],
+                    ['fukuyae', '福屋 站前店', '広島駅前店', 508, 262, -6, 44, 'middle', '10:30–20:00', [['fukuya', '10:30–20:00', '地下樓買熟食'], ['seria', '約 10:30–20:00', '地下 2 樓']]],
+                    ['ekicity', 'EKICITY', 'エディオン蔦屋家電', 758, 326, 26, 9, 'start', '10:00–20:00', [['edion', '10:00–20:00', '蔦屋家電'], ['nichiee', '8:00–23:00', '離飯店最近，買宵夜順路']]]
+                ]
+            },
+            {
+                name: '岡山站', view: '325 95 630 645', hotel: [836, 169, -28],
+                bg: () => mRail('M590 60 L440 370 L330 490 L250 560') + mRoad('M580 297 L960 292', 16) + mRoad('M580 250 L578 780', 16) + mRoad('M880 60 L884 780', 9, MAP_C.water) + `<rect x="462" y="215" width="76" height="76" rx="8" fill="#fff" stroke="${MAP_C.mute}" stroke-width="4"/>` + mText(452, 262, '岡山站', 24, 'end') + mText(896, 560, '西川', 22, 'start'),
+                places: [
+                    ['mkeast', '岡山站東口', '岡山駅東口店', 618, 206, 22, 6, 'start', '9:00–22:00', [['matsukiyo', '9:00–22:00', '']]],
+                    ['bic', '岡山站前店', '岡山駅前店', 645, 258, 0, 44, 'middle', '10:00–20:30', [['bic', '10:00–20:30', '也賣藥、酒和玩具']]],
+                    ['taka', '高島屋', '岡山高島屋', 632, 368, 24, 9, 'start', '10:00–19:00', [['takashimaya', '10:00–19:00', '地下樓買岡山名產']]],
+                    ['donki', '唐吉訶德 站前店', '岡山駅前店', 633, 460, 24, 9, 'start', '9:00–隔天 2:00', [['donki', '9:00–隔天 2:00', '最晚打烊，留到最後'], ['animate', '11:00–19:00', '同棟 4 樓，很早關']]],
+                    ['aeon', 'AEON Mall', 'イオンモール岡山', 460, 626, 0, 48, 'middle', '10:00–21:00', [['aeon', '10:00–21:00', ''], ['uniqlo', '10:00–21:00', '4 樓'], ['muji', '10:00–21:00', '1 樓'], ['hands', '10:00–21:00', '4 樓'], ['daiso', '10:00–21:00', '4 樓'], ['coins', '10:00–21:00', '3 樓'], ['ikea', '10:00–21:00', '2 樓'], ['fast', '10:00–21:00', '2 樓'], ['abc', '10:00–21:00', '3 樓，賣鞋'], ['disney', '10:00–21:00', '3 樓'], ['sanrio', '10:00–21:00', '3 樓'], ['aeondrug', '9:00–23:00', '1 樓'], ['aeonfood', '7:00–23:00', '1 樓']]],
+                    ['icot', 'icotnicot', '岡山駅前店', 768, 254, 20, 9, 'start', '10:00–22:00', [['happies', '10:00–22:00', '地下 1 樓，離飯店最近']]],
+                    ['sunste', '車站商場', 'さんすて岡山', 516, 346, -20, 24, 'end', '10:00–20:00', [['ichiban', '10:00–20:00', '車站地下街和大樓'], ['gu', '10:00–20:00', ''], ['matsukiyo', '7:00–23:00', 'Sunste 館內']]]
+                ]
+            }
+        ];
+        ui.shop = { area: 0, cat: '全部', q: '', place: '' };
+        function shopPlaces(ai) {
+            const map = asMap(appData.shopsMap), own = [];
+            const list = SHOP_AREAS[ai].places.map(p => {
+                const [key, name, jp, x, y, dx, dy, an, hours, shops] = p;
+                return { key, name, x, y, dx, dy, an, hours, shops: shops.map(([b, h, note]) => { const B = BRANDS[b]; return { id: `${ai}_${key}_${b}`, name: B[0], short: B[1] || B[0], cats: B[3].split(' '), alias: B[4], hours: h, note, q: B[2] === jp ? jp : `${B[2]} ${jp}` }; }).filter(s => !(map['h_' + s.id] || {}).hidden) };
+            }).filter(p => p.shops.length);
+            Object.entries(map).forEach(([id, s]) => { if (s && s.name && Number(s.area) === ai) own.push({ id, name: String(s.name), short: '', cats: [s.cat], alias: '', hours: s.hours || '', note: s.note || '', q: '', url: s.mapsUrl, own: true }); });
+            if (own.length) list.push({ key: 'own', name: '自己新增', hours: '', shops: own });
+            return list;
+        }
+        const shopWho = id => { const w = asMap(asMap(appData.shopWants)[id]); return PEOPLE.filter(p => w[p.id]); };
+        const shopNorm = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[\s・\-]/g, '');
+        function shopHit(s) {
+            const q = shopNorm(ui.shop.q);
+            if (q) return shopNorm(s.name).includes(q) || s.alias.split(' ').some(a => a && (shopNorm(a).includes(q) || (a.length > 1 && q.includes(shopNorm(a)))));
+            if (ui.shop.cat === '全部') return true;
+            return ui.shop.cat === '想去' ? shopWho(s.id).length > 0 : s.cats.includes(ui.shop.cat);
+        }
+        function shopMatches(ai) {
+            const list = shopPlaces(ai), q = shopNorm(ui.shop.q);
+            return list.map(p => ({ p, hit: p.shops.filter(shopHit) })).map(r => r.hit.length || !q || !shopNorm(p0(r.p)).includes(q) ? r : { ...r, hit: r.p.shops });
+        }
+        const p0 = p => p.key === 'own' ? '' : p.name;
+        function renderShops() {
+            const box = document.getElementById('shopMap');
+            if (!box) return;
+            const S = ui.shop, A = SHOP_AREAS[S.area], res = shopMatches(S.area), all = S.cat === '全部' && !shopNorm(S.q);
+            if (S.place && !res.some(r => r.p.key === S.place && r.hit.length)) S.place = '';
+            document.getElementById('shopCats').innerHTML = SHOP_CATS.map(c => `<button onclick="setShopCat('${c}')" aria-pressed="${!shopNorm(S.q) && c === S.cat}" class="shop-btn">${c === '想去' ? '❤️ ' : ''}${c}</button>`).join('');
+            document.getElementById('shopAreas').innerHTML = SHOP_AREAS.map((a, i) => `<button onclick="setShopArea(${i})" aria-pressed="${i === S.area}" class="shop-btn flex-1 !px-1">${a.name} ${shopMatches(i).reduce((t, r) => t + r.hit.length, 0)}</button>`).join('');
+            const pins = res.filter(r => r.p.x).sort((a, b) => (!!a.hit.length - !!b.hit.length) || ((a.p.key === S.place) - (b.p.key === S.place))).map(({ p, hit }) => {
+                const on = hit.length, cur = p.key === S.place, c = on ? MAP_C.on : '#A8B0BC';
+                let a = '', b = '';
+                if (on && all) a = p.shops.length === 1 && /店$|東口$/.test(p.name) ? p.shops[0].short : p.shops.length === 1 && p.key === 'pacela' ? 'Yamada' : p.name;
+                else if (on) { a = hit.length > 2 ? `${hit[0].short} 等 ${hit.length} 間` : hit.map(h => h.short).join('、'); b = a === p.name || a.includes(p.name) || p.name.includes(a) ? '' : p.name; }
+                const s = cur ? 31 : 27, up = p.dy < -10, y = p.y + p.dy - (b ? (up ? 24 : p.dy > 30 ? 0 : 12) : 0);
+                return `<g class="cursor-pointer" ${on ? `tabindex="0" role="button" aria-label="${esc(a)}${b ? '，' + esc(b) : ''}" onclick="tapShop('${p.key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tapShop('${p.key}')}"` : 'aria-hidden="true"'}>
+                    <circle cx="${p.x}" cy="${p.y}" r="${cur ? 21 : on ? 14 : 7}" fill="${c}" stroke="#fff" stroke-width="4"/>
+                    ${a ? `<g class="shop-label">${mText(p.x + p.dx, y, a, s, p.an, cur ? MAP_C.on : MAP_C.ink, 700)}${b ? mText(p.x + p.dx, y + 24, b, 20, p.an) : ''}</g>` : ''}
+                    ${on ? `<rect x="${p.x - 36}" y="${p.y - 36}" width="72" height="72" fill="transparent"/>` : ''}</g>`;
+            }).join('');
+            box.innerHTML = `<svg viewBox="${A.view}" class="map-svg" role="group" aria-label="${A.name}逛街示意圖">${A.bg()}${A.hotel ? mHotel(A.hotel[0], A.hotel[1], 25, A.hotel[2]) : ''}${pins}</svg>`;
+            const shown = res.filter(r => r.hit.length && (!S.place || r.p.key === S.place)), n = shown.reduce((t, r) => t + r.hit.length, 0);
+            const place = S.place && shown[0] ? shown[0].p : null;
+            document.getElementById('shopMsg').innerHTML = place ? `<button onclick="tapShop('${place.key}')" class="min-h-[40px] font-bold text-jrBlue">← 看全部</button><span class="ml-2">${esc(place.name)}</span>`
+                : !n ? (S.cat === '想去' && !shopNorm(S.q) ? '這一區還沒有人標想去。點店家右邊的 ♡ 就能標。' : '這一區沒有，看看上方其他區的數字。') : all ? '點一列或地圖上的點，看裡面有哪些店' : `${A.name}共 ${n} 間，點地圖可以只看那一處`;
+            const line = (s, p) => {
+                const who = shopWho(s.id), mine = who.some(x => x.id === ui.memberId), sub = [p.name === s.name || place || p.key === 'own' ? '' : p.name, s.note].filter(Boolean).join('・');
+                const href = s.own ? (/^https?:\/\//.test(s.url || '') ? s.url : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + ' ' + A.name)}`) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q)}`;
+                return `<div class="flex items-center gap-1.5 py-2 border-b border-stone-200" data-shop="${esc(s.id)}">
+                    <div class="flex-1 min-w-0"><div class="text-sm font-black text-jrNavy break-words">${esc(s.name)}</div>
+                    <div class="text-xs text-slate-600">${esc(s.hours || '時間未填')}${sub ? '・' + esc(sub) : ''}</div>${who.length ? `<div class="text-xs font-bold text-jrRed">想去：${who.map(x => esc(x.name)).join('、')}</div>` : ''}</div>
+                    <button onclick="deleteShop('${esc(s.id)}')" aria-label="移除 ${esc(s.name)}" class="admin-only shrink-0 w-10 h-11 rounded-lg text-jrRed text-xs font-bold">移除</button>
+                    <a href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖看 ${esc(s.name)}" class="shrink-0 w-11 h-11 flex items-center justify-center rounded-lg bg-paper border border-stone-300">🗺️</a>
+                    <button onclick="toggleWant('${esc(s.id)}')" aria-pressed="${mine}" aria-label="${mine ? '取消想去' : '想去'} ${esc(s.name)}" class="shrink-0 min-w-[44px] h-11 px-2 rounded-lg border text-sm font-black ${mine ? 'bg-red-50 border-red-200 text-jrRed' : 'bg-white border-stone-300 text-slate-500'}">${mine ? '♥' : '♡'}${who.length ? ' ' + who.length : ''}</button></div>`;
+            };
+            document.getElementById('shopList').innerHTML = all && !place ? shown.map(({ p, hit }) => p.key === 'own' ? hit.map(s => line(s, p)).join('') : hit.length === 1 ? line(hit[0], p)
+                : `<button onclick="tapShop('${p.key}',1)" class="w-full text-left flex items-center gap-2 py-2.5 border-b border-stone-200"><span class="flex-1 min-w-0"><span class="block text-sm font-black text-jrNavy">${esc(p.name)}<span class="text-xs font-semibold text-slate-500 ml-1.5">${esc(p.hours)}</span></span><span class="block text-xs text-slate-600 leading-relaxed">${esc(hit.map(s => s.name).filter(x => x !== p.name).join('、'))}</span></span><span class="shrink-0 text-xs font-bold text-jrBlue">${hit.length} 間 ›</span></button>`).join('')
+                : shown.map(({ p, hit }) => hit.map(s => line(s, p)).join('')).join('');
+            const hidden = Object.values(asMap(appData.shopsMap)).filter(s => s && s.hidden).length;
+            document.getElementById('shopRestore').classList.toggle('hidden', !hidden);
+        }
+        window.setFoodView = function(v) {
+            ui.foodView = v === 'shop' ? 'shop' : 'food';
+            document.getElementById('foodMain').classList.toggle('hidden', ui.foodView !== 'food');
+            document.getElementById('shopMain').classList.toggle('hidden', ui.foodView !== 'shop');
+            document.querySelectorAll('.food-view-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ui.foodView));
+            if (ui.foodView === 'shop') renderShops();
+        };
+        window.setShopCat = c => { ui.shop.cat = c; ui.shop.q = ''; ui.shop.place = ''; document.getElementById('shopSearch').value = ''; renderShops(); };
+        window.setShopArea = i => { ui.shop.area = i; ui.shop.place = ''; renderShops(); };
+        window.tapShop = (k, open) => { ui.shop.place = ui.shop.place === k && !open ? '' : k; renderShops(); };
+        window.onShopSearch = function(v) {
+            ui.shop.q = v;
+            ui.shop.place = '';
+            const count = i => shopMatches(i).reduce((t, r) => t + r.hit.length, 0);
+            if (shopNorm(v) && !count(ui.shop.area)) { const j = SHOP_AREAS.findIndex((_, i) => count(i)); if (j >= 0) ui.shop.area = j; }
+            renderShops();
+        };
+        window.toggleWant = function(id) {
+            if (!requireMember()) return;
+            const all = appData.shopWants = asMap(appData.shopWants), mine = asMap(all[id]), on = !mine[ui.memberId];
+            if (on) mine[ui.memberId] = true; else delete mine[ui.memberId];
+            if (Object.keys(mine).length) all[id] = mine; else delete all[id];
+            cloudWrite(`shopWants/${id}/${ui.memberId}`, on ? true : null, 'set');
+            renderShops();
+        };
+        window.openShopForm = function() {
+            if (!requireAdmin()) return;
+            openSheet(`<form class="space-y-3" onsubmit="event.preventDefault();saveShop()">
+                <h3 class="text-base font-black text-jrNavy">新增店家</h3>
+                <input id="shName" maxlength="40" placeholder="店名" aria-label="店名" class="${sheetField}">
+                <div class="grid grid-cols-2 gap-2"><select id="shArea" aria-label="地區" class="${sheetField}">${SHOP_AREAS.map((a, i) => `<option value="${i}" ${i === ui.shop.area ? 'selected' : ''}>${a.name}</option>`).join('')}</select>
+                <select id="shCat" aria-label="分類" class="${sheetField}">${SHOP_CATS.slice(2).map(c => `<option>${c}</option>`).join('')}</select></div>
+                <input id="shHours" maxlength="30" placeholder="營業時間，例如 10:00–20:00（選填）" aria-label="營業時間" class="${sheetField}">
+                <input id="shNote" maxlength="60" placeholder="樓層或說明（選填）" aria-label="說明" class="${sheetField}">
+                <input id="shMap" maxlength="500" placeholder="Google 地圖連結（選填）" aria-label="地圖連結" class="${sheetField}">
+                <p class="text-xs text-slate-500">新增的店會出現在清單，不會標在示意圖上。</p>
+                <div class="flex gap-2">${sheetBtn('取消', "closeModal('modal-sheet')")}<button class="flex-1 min-h-[48px] rounded-xl text-sm font-black bg-jrBlue text-white">儲存</button></div></form>`);
+        };
+        window.saveShop = function() {
+            if (!requireAdmin()) return;
+            const g = id => document.getElementById(id).value.trim(), name = g('shName'), url = g('shMap');
+            if (!name) return showToast('請輸入店名');
+            if (url && !/^https?:\/\//.test(url)) return showToast('地圖連結要以 https:// 開頭');
+            const id = newId('shop'), rec = { name, area: Number(g('shArea')), cat: g('shCat'), hours: g('shHours'), note: g('shNote'), mapsUrl: url, createdBy: ui.memberId || null, updatedAt: Date.now() };
+            appData.shopsMap = asMap(appData.shopsMap);
+            appData.shopsMap[id] = rec;
+            cloudWrite('shopsMap/' + id, rec, 'new');
+            closeModal('modal-sheet');
+            ui.shop = { area: rec.area, cat: rec.cat, q: '', place: '' };
+            document.getElementById('shopSearch').value = '';
+            renderShops();
+            showToast('已新增');
+        };
+        window.deleteShop = function(id) {
+            if (!requireAdmin()) return;
+            const map = appData.shopsMap = asMap(appData.shopsMap), own = !!(map[id] && map[id].name);
+            if (!window.confirm(own ? '刪除這間店？' : '從清單移除這間店？之後可以按「還原移除的店」加回來。')) return;
+            if (own) {
+                delete map[id];
+                cloudWrite('shopsMap/' + id, null, 'del');
+                if (asMap(appData.shopWants)[id]) { delete appData.shopWants[id]; cloudWrite('shopWants/' + id, null, 'set'); }
+            }
+            else { const rec = { hidden: true, updatedAt: Date.now() }; map['h_' + id] = rec; cloudWrite('shopsMap/h_' + id, rec, 'set'); }
+            renderShops();
+            showToast(own ? '已刪除' : '已移除');
+        };
+        window.restoreShops = function() {
+            if (!requireAdmin()) return;
+            const map = asMap(appData.shopsMap);
+            Object.keys(map).filter(k => map[k] && map[k].hidden).forEach(k => { delete map[k]; cloudWrite('shopsMap/' + k, null, 'set'); });
+            renderShops();
+            showToast('已全部加回來');
         };
 
         /* =========================================================================
